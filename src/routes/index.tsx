@@ -1,8 +1,11 @@
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 
 import { CategoryRow, CategorySidebar } from "#/components/category-nav";
 import type { CategoryEntry } from "#/components/category-nav";
+import { ActiveFilters } from "#/components/product-list/active-filters";
+import { FilterGroups } from "#/components/product-list/filter-groups";
+import { FilterSheet, FiltersButton, FiltersPill } from "#/components/product-list/filter-sheet";
 import { ListToolbar } from "#/components/product-list/list-toolbar";
 import { ProductGrid } from "#/components/product-list/product-grid";
 import { ProductTable } from "#/components/product-list/product-table";
@@ -17,15 +20,26 @@ import { CATEGORIES } from "#/lib/categories";
 import type { Product } from "#/lib/catalogue";
 import { formatDate } from "#/lib/dates";
 import {
+  activeFilters,
+  brandSlug,
+  familyFor,
+  filterFacets,
+  filterProducts,
+  NO_FILTERS,
+} from "#/lib/list-filters";
+import type { ListFilters } from "#/lib/list-filters";
+import {
   ALL_CATEGORIES,
   DEFAULT_CATEGORY,
+  filtersFromSearch,
+  filtersToSearch,
   ListSearchSchema,
   resolveAmount,
   resolveSort,
   sortValue,
 } from "#/lib/list-search";
 import type { ListSearch } from "#/lib/list-search";
-import { lowestCostKey, matchesSearch, rankedFamily, sortRows, toRows } from "#/lib/product-list";
+import { lowestCostKey, matchesSearch, sortRows, toRows } from "#/lib/product-list";
 import { loadCatalogue } from "#/load-catalogue";
 
 const ALL_LABEL = "All";
@@ -59,18 +73,22 @@ interface ShellProps {
   categories: CategoryEntry[];
   current: ListSearch["cat"];
   search: React.ReactNode;
+  /** The sidebar's part under the categories. */
+  filters?: React.ReactNode;
   children?: React.ReactNode;
 }
 
-function Shell({ categories, current, search, children }: ShellProps): React.ReactNode {
+function Shell({ categories, current, search, filters, children }: ShellProps): React.ReactNode {
   return (
     <SidebarProvider style={SIDEBAR_WIDTH} className="min-h-dvh flex-col">
       <TopBar>{search}</TopBar>
       <div className="flex flex-1">
-        <CategorySidebar categories={categories} current={current} />
+        <CategorySidebar categories={categories} current={current}>
+          {filters}
+        </CategorySidebar>
         <div className="min-w-0 flex-1">
           <CategoryRow categories={categories} current={current} />
-          <main className="px-4 pb-12 md:px-8">{children}</main>
+          <main className="px-4 pb-24 md:px-8 md:pb-12">{children}</main>
         </div>
       </div>
     </SidebarProvider>
@@ -107,10 +125,21 @@ function ListPending(): React.ReactNode {
   );
 }
 
+function brandNamesOf(products: Product[]): Map<string, string> {
+  const names = new Map<string, string>();
+  for (const product of products) {
+    const slug = brandSlug(product);
+    if (slug && product.brand) names.set(slug, product.brand);
+  }
+  return names;
+}
+
 function ListPage(): React.ReactNode {
   const { products, checkedAt } = Route.useLoaderData();
-  const { cat, q, amount: amountInUrl, sort: sortInUrl, view: viewInUrl } = Route.useSearch();
+  const search = Route.useSearch();
+  const { cat, q, form, shop, brand, size, price, stock, sale } = search;
   const navigate = Route.useNavigate();
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
   const isWide = useMediaQuery("(min-width: 112.5rem)");
   const isPhone = useMediaQuery("(max-width: 47.99rem)");
 
@@ -120,29 +149,52 @@ function ListPage(): React.ReactNode {
       cat === ALL_CATEGORIES ? products : products.filter((product) => product.category === cat),
     [products, cat],
   );
-  const family = useMemo(
-    () => (cat === ALL_CATEGORIES ? null : rankedFamily(inCategory)),
-    [cat, inCategory],
+  const filters = useMemo(
+    () => filtersFromSearch({ form, shop, brand, size, price, stock, sale }),
+    [form, shop, brand, size, price, stock, sale],
   );
-  const amount = family ? resolveAmount(amountInUrl, family) : 0;
-  const sort = resolveSort(sortInUrl, family);
-  const view = isPhone ? "list" : (viewInUrl ?? (isWide ? "grid" : "list"));
+  const family = useMemo(
+    () => (cat === ALL_CATEGORIES ? null : familyFor(inCategory, filters.forms)),
+    [cat, inCategory, filters.forms],
+  );
+  const amount = family ? resolveAmount(search.amount, family) : 0;
+  const sort = resolveSort(search.sort, family);
+  const view = isPhone ? "list" : (search.view ?? (isWide ? "grid" : "list"));
 
+  const searched = useMemo(
+    () => (q ? inCategory.filter((product) => matchesSearch(product, q)) : inCategory),
+    [inCategory, q],
+  );
+  const facets = useMemo(
+    () => filterFacets(searched, filters, family),
+    [searched, filters, family],
+  );
   const { rows, lowestKey, offers } = useMemo(() => {
-    const found = q ? inCategory.filter((product) => matchesSearch(product, q)) : inCategory;
+    const found = filterProducts(searched, filters, family);
     const priced = toRows(found, family, amount);
     return {
       rows: sortRows(priced, sort),
       lowestKey: lowestCostKey(priced),
       offers: found.reduce((total, product) => total + product.offerCount, 0),
     };
-  }, [inCategory, q, family, amount, sort.key, sort.descending]);
+  }, [searched, filters, family, amount, sort.key, sort.descending]);
+  const active = useMemo(
+    () => activeFilters(filters, family, brandNamesOf(inCategory)),
+    [filters, family, inCategory],
+  );
 
   const update = (changes: Partial<ListSearch>): void => {
     void navigate({ search: (previous) => ({ ...previous, ...changes }), replace: true });
   };
+  const setFilters = (next: ListFilters): void => update(filtersToSearch(next));
+  const clearFilters = (): void => setFilters(NO_FILTERS);
   const title = categories.find((category) => category.id === cat)?.label ?? ALL_LABEL;
-  const summary = `${plural(rows.length, "product")} · ${plural(offers, "offer")} · checked ${formatDate(checkedAt)}`;
+  const found = plural(rows.length, "product");
+  const offersNote = filters.shops.length === 0 ? ` · ${plural(offers, "offer")}` : "";
+  const summary = `${found}${offersNote} · checked ${formatDate(checkedAt)}`;
+  const groups = (
+    <FilterGroups facets={facets} filters={filters} family={family} onChange={setFilters} />
+  );
 
   return (
     <Shell
@@ -150,6 +202,23 @@ function ListPage(): React.ReactNode {
       current={cat}
       search={
         <SearchField value={q ?? ""} onChange={(text) => update({ q: text.trim() || undefined })} />
+      }
+      filters={
+        <div className="mx-5 border-t pt-4 pb-6">
+          <div className="mb-3 flex h-6 items-center justify-between">
+            <h2 className="type-name font-bold">Filters</h2>
+            {active.length > 0 && (
+              <button
+                type="button"
+                className="rounded-sm font-medium text-link outline-none select-none focus-visible:ring-2 focus-visible:ring-ring"
+                onClick={clearFilters}
+              >
+                Clear
+              </button>
+            )}
+          </div>
+          {groups}
+        </div>
       }
     >
       <div className="max-w-280 ultra:max-w-368">
@@ -167,7 +236,10 @@ function ListPage(): React.ReactNode {
           }
           onSort={(next) => update({ sort: sortValue(next, family) })}
           onView={(next) => update({ view: next })}
-        />
+        >
+          <FiltersButton count={active.length} onClick={() => setIsSheetOpen(true)} />
+        </ListToolbar>
+        <ActiveFilters active={active} onChange={setFilters} />
         {rows.length > 0 && view === "list" && (
           <ProductTable
             rows={rows}
@@ -188,12 +260,32 @@ function ListPage(): React.ReactNode {
             <EmptyTitle>No offers match</EmptyTitle>
           </EmptyHeader>
           <EmptyContent>
-            <Button variant="outline" onClick={() => update({ q: undefined })}>
-              Clear search
-            </Button>
+            {active.length === 0 ? (
+              <Button variant="outline" onClick={() => update({ q: undefined })}>
+                Clear search
+              </Button>
+            ) : (
+              <Button
+                variant="outline"
+                onClick={() => setFilters(active.length === 1 ? active[0].rest : NO_FILTERS)}
+              >
+                {active.length === 1 ? `Remove "${active[0].label}"` : "Clear filters"}
+              </Button>
+            )}
           </EmptyContent>
         </Empty>
       )}
+      <FiltersPill count={active.length} onClick={() => setIsSheetOpen(true)} />
+      <FilterSheet
+        open={isSheetOpen}
+        onOpenChange={setIsSheetOpen}
+        side={isPhone ? "bottom" : "left"}
+        count={active.length}
+        onClear={clearFilters}
+        doneLabel={`Show ${found}`}
+      >
+        {groups}
+      </FilterSheet>
     </Shell>
   );
 }

@@ -21,7 +21,7 @@ Run `pnpm check`, `pnpm test run` and `pnpm build` before calling a change done.
 ## Layout
 
 - `src/lib` - the data model, shared by the site and the crawler: offer schema, pack-size parser, amount maths, shops, categories.
-- `src/lib/catalogue.ts` groups the snapshots' offers into products, one per product and pack size. `src/lib/product-list.ts` prices, sorts and searches them, and `src/lib/list-search.ts` holds the list's URL keys.
+- `src/lib/catalogue.ts` groups the snapshots' offers into products, one per product and pack size. `src/lib/product-list.ts` prices, sorts and searches them, `src/lib/list-filters.ts` filters them and counts each filter's options, and `src/lib/list-search.ts` holds the list's URL keys.
 - `src/routes`, `src/components`, `src/hooks` - the site. TanStack Start, prerendered, with TanStack Router search params as filter state. `src/load-catalogue.ts` loads the snapshots in the browser.
 - `crawler` - one folder per shop platform (`shopify`, `woocommerce`, `wix`), each with `feed.ts` (reads the shop), `rules.ts` (maps the shop's labels to categories) and `normalise.ts` (builds offers). Shared code sits next to `run.ts`.
 - `crawler/match` - works out which product a listing sells, so the same product gets one key at every shop: `brands.ts` (brand spellings), `vocabulary.ts` (flavour and noise words), `aliases.ts` (names shops write differently) and `product-key.ts` (builds the key).

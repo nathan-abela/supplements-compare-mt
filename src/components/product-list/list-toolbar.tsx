@@ -26,6 +26,8 @@ interface ListToolbarProps {
   onAmount: (amount: number) => void;
   onSort: (sort: Sort) => void;
   onView: (view: View) => void;
+  /** Sits before the Amount control, ex. the Filters button of a mid-width screen. */
+  children?: React.ReactNode;
 }
 
 /** Counts and drinks are bare numbers in the control. Their unit is in the column header. */
@@ -59,6 +61,7 @@ export function ListToolbar({
   onAmount,
   onSort,
   onView,
+  children,
 }: ListToolbarProps): React.ReactNode {
   const labels = Object.entries(sortLabels(family, amount)) as [SortKey, string][];
   return (
@@ -68,6 +71,7 @@ export function ListToolbar({
         <p className="type-meta text-muted-foreground">{summary}</p>
       </div>
       <div className="flex flex-wrap items-center gap-3 max-md:w-full md:ml-auto">
+        {children}
         {family && (
           <div className="flex items-center gap-3 max-md:w-full">
             <span className="text-muted-foreground max-md:sr-only">Amount</span>

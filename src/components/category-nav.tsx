@@ -26,6 +26,11 @@ interface CategoryNavProps {
   current: ListSearch["cat"];
 }
 
+interface CategorySidebarProps extends CategoryNavProps {
+  /** What follows the categories, ex. the filter groups of a list. */
+  children?: React.ReactNode;
+}
+
 function CategoryLink({
   id,
   ...props
@@ -34,13 +39,17 @@ function CategoryLink({
     <Link
       {...props}
       to="/"
-      search={(previous) => ({ cat: id, sort: previous.sort, view: previous.view })}
+      search={({ sort, view, shop, stock, sale }) => ({ cat: id, sort, view, shop, stock, sale })}
     />
   );
 }
 
 /** The categories as the pinned sidebar of wide screens. */
-export function CategorySidebar({ categories, current }: CategoryNavProps): React.ReactNode {
+export function CategorySidebar({
+  categories,
+  current,
+  children,
+}: CategorySidebarProps): React.ReactNode {
   return (
     <Sidebar
       collapsible="none"
@@ -72,6 +81,7 @@ export function CategorySidebar({ categories, current }: CategoryNavProps): Reac
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
+        {children}
       </SidebarContent>
     </Sidebar>
   );
