@@ -50,7 +50,7 @@ function normalise(...products: Record<string, unknown>[]): NormaliseResult {
     url: `${SITE}/${String(entry.urlPart)}`,
     product: entry,
   }));
-  const result = normaliseWix(shopById("js"), pages, "2026-12-23");
+  const result = normaliseWix(shopById("j-supps"), pages, "2026-12-23");
   ShopSnapshotSchema.parse(result.snapshot);
   return result;
 }
@@ -78,8 +78,8 @@ describe("normaliseWix", () => {
     const { snapshot } = normalise(product());
     expect(snapshot.offers).toEqual([
       {
-        id: "js:bulk-ashwagandha",
-        shop: "js",
+        id: "j-supps:bulk-ashwagandha",
+        shop: "j-supps",
         url: `${SITE}/bulk-ashwagandha`,
         title: "Bulk Ashwagandha KSM-66 (90 Capsules)",
         brand: "Bulk",
@@ -157,7 +157,7 @@ describe("normaliseWix", () => {
     );
     expect(snapshot.offers).toMatchObject([
       {
-        id: "js:grenade-bar:12-bars-2-50-each",
+        id: "j-supps:grenade-bar:12-bars-2-50-each",
         brand: "Grenade",
         category: "bars-snacks",
         form: "bar",
@@ -166,7 +166,7 @@ describe("normaliseWix", () => {
         flavours: [{ name: "Oreo", inStock: true }],
       },
       {
-        id: "js:grenade-bar:6-bars",
+        id: "j-supps:grenade-bar:6-bars",
         packSize: { family: "bars", amount: 6 },
         priceCents: 1600,
         flavours: [
@@ -198,8 +198,8 @@ describe("normaliseWix", () => {
     expect(
       snapshot.offers.map((offer) => [offer.id, offer.packSize?.amount ?? null, offer.priceCents]),
     ).toEqual([
-      ["js:an-creatine", null, 1999],
-      ["js:an-creatine:supersize-to-500g-creatine", 500, 2900],
+      ["j-supps:an-creatine", null, 1999],
+      ["j-supps:an-creatine:supersize-to-500g-creatine", 500, 2900],
     ]);
   });
 
@@ -215,7 +215,7 @@ describe("normaliseWix", () => {
         productItems: [item({ optionsSelections: [1] }), item({ optionsSelections: [2] })],
       }),
     );
-    expect(snapshot.offers.map((offer) => offer.id)).toEqual(["js:bulk-ashwagandha"]);
+    expect(snapshot.offers.map((offer) => offer.id)).toEqual(["j-supps:bulk-ashwagandha"]);
   });
 
   it("reads a size the title lacks from the first line of the description", () => {
@@ -271,8 +271,8 @@ describe("normaliseWix", () => {
       { url: `${SITE}/bundle`, product: bundle },
       { url: `${SITE}/gone`, product: null },
     ];
-    const { snapshot } = normaliseWix(shopById("js"), pages, "2026-12-23");
+    const { snapshot } = normaliseWix(shopById("j-supps"), pages, "2026-12-23");
     expect(snapshot.offers).toEqual([]);
-    expect(snapshot.bundles).toMatchObject([{ id: "js:bundle", priceCents: 3395 }]);
+    expect(snapshot.bundles).toMatchObject([{ id: "j-supps:bundle", priceCents: 3395 }]);
   });
 });

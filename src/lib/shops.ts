@@ -1,15 +1,25 @@
 /**
- * The shops that are compared. `id` is the short prefix of every offer id and
- * file name, and `platform` decides which crawler reads the shop.
+ * The shops that are compared. `id` prefixes every offer id and names the shop's
+ * files under `data`, so changing one needs a migration of those files.
+ * `platform` decides which crawler reads the shop.
  */
 export const SHOPS = [
-  { id: "pm", name: "Protein Malta", domain: "proteinmalta.com", platform: "shopify" },
-  { id: "mes", name: "Malta Elite Supps", domain: "maltaelitesupps.com", platform: "woocommerce" },
-  { id: "js", name: "J Supps Malta", domain: "jsuppsmalta.com", platform: "wix" },
-  { id: "ph", name: "Prime Health", domain: "primehealth.mt", platform: "shopify" },
+  { id: "protein-malta", name: "Protein Malta", domain: "proteinmalta.com", platform: "shopify" },
+  {
+    id: "malta-elite-supps",
+    name: "Malta Elite Supps",
+    domain: "maltaelitesupps.com",
+    platform: "woocommerce",
+  },
+  { id: "j-supps", name: "J Supps Malta", domain: "jsuppsmalta.com", platform: "wix" },
+  { id: "prime-health", name: "Prime Health", domain: "primehealth.mt", platform: "shopify" },
   { id: "boost", name: "Boost", domain: "boost.com.mt", platform: "shopify" },
-  { id: "sm", name: "Supplemented Malta", domain: "supplementedmalta.com", platform: "shopify" },
-  { id: "ntx", name: "Nutritix", domain: "nutritix.com.mt", platform: "woocommerce" },
+  {
+    id: "supplemented-malta",
+    name: "Supplemented Malta",
+    domain: "supplementedmalta.com",
+    platform: "shopify",
+  },
 ] as const;
 
 export type Shop = (typeof SHOPS)[number];

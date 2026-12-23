@@ -5,7 +5,10 @@ import { BUNDLE, offer, SKIP } from "../offer-parts.ts";
 import type { Classification, Rule } from "../offer-parts.ts";
 import type { ShopifyProduct } from "./feed.ts";
 
-type ShopifyShopId = Extract<ShopId, "pm" | "ph" | "boost" | "sm">;
+type ShopifyShopId = Extract<
+  ShopId,
+  "protein-malta" | "prime-health" | "boost" | "supplemented-malta"
+>;
 
 /** The rest of the first tag with this prefix, ex. "whey protein" for "subtype_whey protein". */
 function tagValue(tags: string[], prefix: string): string | null {
@@ -165,10 +168,10 @@ const CLASSIFIERS: Record<
   ShopifyShopId,
   (product: ShopifyProduct, tags: string[]) => Classification
 > = {
-  pm: classifyProteinMalta,
-  sm: classifySupplementedMalta,
+  "protein-malta": classifyProteinMalta,
+  "supplemented-malta": classifySupplementedMalta,
   boost: classifyBoost,
-  ph: classifyPrimeHealth,
+  "prime-health": classifyPrimeHealth,
 };
 
 function isShopifyShop(shop: ShopId): shop is ShopifyShopId {

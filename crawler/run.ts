@@ -31,7 +31,10 @@ const ADAPTERS: Record<Shop["platform"], Adapter> = {
 function selectShops(ids: string[]): Shop[] {
   if (ids.length === 0) return [...SHOPS];
   const unknown = ids.filter((id) => !SHOPS.some((shop) => shop.id === id));
-  if (unknown.length > 0) throw new Error(`Unknown shop id: ${unknown.join(", ")}`);
+  if (unknown.length > 0) {
+    const known = SHOPS.map((shop) => shop.id).join(", ");
+    throw new Error(`Unknown shop id: ${unknown.join(", ")}. Known ids: ${known}`);
+  }
   return SHOPS.filter((shop) => ids.includes(shop.id));
 }
 

@@ -7,14 +7,17 @@ import type { PackSize } from "./units.ts";
 
 /** Money is stored as whole cents, so prices never pick up rounding errors. */
 const cents = z.int().positive();
+/** Lower-case words joined by single hyphens, ex. "an-creatine-500g". */
 const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 
+/** Checks stored data against `PackSize`, which documents the units. */
 export const PackSizeSchema = z.object({
   family: z.enum(UNIT_FAMILIES),
   amount: z.number().positive(),
   each: z.object({ value: z.number().positive(), unit: z.enum(["g", "ml"]) }).optional(),
 }) satisfies z.ZodType<PackSize>;
 
+/** One flavour of an offer. Flavours share the offer's pack size but not its stock. */
 export const FlavourSchema = z.object({
   name: z.string().min(1),
   inStock: z.boolean(),
@@ -23,7 +26,10 @@ export const FlavourSchema = z.object({
 /** One product in one pack size at one shop. Flavours are collapsed into it. */
 export const OfferSchema = z
   .object({
-    /** The shop id, the shop's own product handle and, when needed, the pack label. */
+    /**
+     * The shop id, the shop's own product handle and, when needed, the pack label,
+     * ex. "protein-malta:creatine-monohydrate:500g". History is keyed on it.
+     */
     id: z.string().min(1),
     shop: z.enum(SHOP_IDS),
     url: z.url(),
@@ -54,11 +60,13 @@ export const OfferSchema = z
 
 /** Several products sold together at one price. */
 export const BundleSchema = z.object({
+  /** Built like an offer id, without a pack label. */
   id: z.string().min(1),
   shop: z.enum(SHOP_IDS),
   url: z.url(),
   title: z.string().min(1),
   priceCents: cents,
+  /** The shop's own "was" price. Null when the bundle is not reduced. */
   compareAtCents: cents.nullable(),
   inStock: z.boolean(),
   imageUrl: z.url().nullable(),
@@ -70,6 +78,7 @@ export const BundleSchema = z.object({
 export const ShopSnapshotSchema = z
   .object({
     shop: z.enum(SHOP_IDS),
+    /** The day the shop's feed was fetched, not the day it was normalised. */
     checkedAt: z.iso.date(),
     offers: z.array(OfferSchema),
     bundles: z.array(BundleSchema),

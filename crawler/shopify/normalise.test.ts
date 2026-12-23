@@ -43,11 +43,11 @@ function normalise(shop: ShopId, ...products: Record<string, unknown>[]): Normal
 
 describe("normaliseShopify", () => {
   it("turns a single-variant product into one offer", () => {
-    const { snapshot } = normalise("sm", product());
+    const { snapshot } = normalise("supplemented-malta", product());
     expect(snapshot.offers).toEqual([
       {
-        id: "sm:skull-labs-creatine",
-        shop: "sm",
+        id: "supplemented-malta:skull-labs-creatine",
+        shop: "supplemented-malta",
         url: "https://supplementedmalta.com/products/skull-labs-creatine",
         title: "Skull Labs Creatine (300g)",
         brand: "Skull Labs",
@@ -67,7 +67,7 @@ describe("normaliseShopify", () => {
 
   it("collapses flavours and leads with the cheapest one in stock", () => {
     const { snapshot } = normalise(
-      "sm",
+      "supplemented-malta",
       product({
         options: [{ name: "Flavour" }],
         variants: [
@@ -92,7 +92,7 @@ describe("normaliseShopify", () => {
 
   it("drops a compare-at price that is not above the price", () => {
     const { snapshot } = normalise(
-      "sm",
+      "supplemented-malta",
       product({ variants: [variant({ compare_at_price: "0.00" })] }),
     );
     expect(snapshot.offers[0]?.compareAtCents).toBeNull();
@@ -129,7 +129,7 @@ describe("normaliseShopify", () => {
 
   it("reads Protein Malta's tags and ignores its lone customer option", () => {
     const { snapshot } = normalise(
-      "pm",
+      "protein-malta",
       product({
         title: "Applied Nutrition Critical Mass OriginalVanilla6Kg",
         handle: "critical-mass-vanilla",
@@ -141,7 +141,7 @@ describe("normaliseShopify", () => {
       }),
     );
     expect(snapshot.offers[0]).toMatchObject({
-      id: "pm:critical-mass-vanilla",
+      id: "protein-malta:critical-mass-vanilla",
       title: "Applied Nutrition Critical Mass OriginalVanilla6Kg",
       brand: "Applied Nutrition",
       category: "protein",
@@ -152,7 +152,7 @@ describe("normaliseShopify", () => {
 
   it("trusts the shop's container count over a box size in the title", () => {
     const { snapshot } = normalise(
-      "pm",
+      "protein-malta",
       product({
         title: "ZAN Na11 Hydration Lime And Cucumber *12 330ml",
         tags: ["Type_Drinks", "Subtype_Isotonic Drinks", "with-deposit", "multiplier-1"],
@@ -169,7 +169,7 @@ describe("normaliseShopify", () => {
 
   it("flags a box title sold at a single-item price", () => {
     const { snapshot } = normalise(
-      "pm",
+      "protein-malta",
       product({
         title: "NT Excellent 25% Protein Bar Chocolate Coconut x30",
         tags: ["Type_Foods Snacks & Protein Bars", "Subtype_Protein Bars"],
@@ -184,32 +184,34 @@ describe("normaliseShopify", () => {
 
   it("keeps bundles apart from offers", () => {
     const { snapshot } = normalise(
-      "sm",
+      "supplemented-malta",
       product({ title: "ABE Bundle", handle: "abe-bundle", product_type: "Bundles" }),
     );
     expect(snapshot.offers).toEqual([]);
-    expect(snapshot.bundles).toMatchObject([{ id: "sm:abe-bundle", priceCents: 2499, items: [] }]);
+    expect(snapshot.bundles).toMatchObject([
+      { id: "supplemented-malta:abe-bundle", priceCents: 2499, items: [] },
+    ]);
   });
 
   it("skips gift cards, apparel and products outside supplements", () => {
     const giftCard = product({ handle: "gift", options: [{ name: "Denominations" }] });
     const shirt = product({ handle: "shirt", product_type: "Apparel" });
-    expect(normalise("sm", giftCard, shirt)).toMatchObject({
+    expect(normalise("supplemented-malta", giftCard, shirt)).toMatchObject({
       skipped: 2,
       snapshot: { offers: [] },
     });
 
     const soap = product({ handle: "soap", tags: ["cat_beauty"] });
     const whey = product({ handle: "whey", tags: ["cat_sports_nutrition", "whey_protein_sup"] });
-    const { snapshot, skipped } = normalise("ph", soap, whey);
+    const { snapshot, skipped } = normalise("prime-health", soap, whey);
     expect(skipped).toBe(1);
     expect(snapshot.offers.map((offer) => [offer.id, offer.category])).toEqual([
-      ["ph:whey", "protein"],
+      ["prime-health:whey", "protein"],
     ]);
   });
 
   it("leaves out the brand when the vendor is the shop itself", () => {
-    const { snapshot } = normalise("sm", product({ vendor: "Supplemented Malta" }));
+    const { snapshot } = normalise("supplemented-malta", product({ vendor: "Supplemented Malta" }));
     expect(snapshot.offers[0]?.brand).toBeNull();
   });
 });

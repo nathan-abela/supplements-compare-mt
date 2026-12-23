@@ -4,8 +4,8 @@ import { OfferSchema, ShopHistorySchema, ShopSnapshotSchema } from "./offer-sche
 import type { Offer } from "./offer-schema.ts";
 
 const offer: Offer = {
-  id: "pm:creatine-monohydrate:500g",
-  shop: "pm",
+  id: "protein-malta:creatine-monohydrate:500g",
+  shop: "protein-malta",
   url: "https://proteinmalta.com/products/creatine-monohydrate",
   title: "Applied Nutrition Creatine Monohydrate 500g",
   brand: "Applied Nutrition",
@@ -45,14 +45,14 @@ describe("OfferSchema", () => {
 });
 
 describe("ShopSnapshotSchema", () => {
-  const snapshot = { shop: "pm", checkedAt: "2026-12-23", offers: [offer], bundles: [] };
+  const snapshot = { shop: "protein-malta", checkedAt: "2026-12-23", offers: [offer], bundles: [] };
 
   it("accepts a snapshot", () => {
     expect(ShopSnapshotSchema.safeParse(snapshot).success).toBe(true);
   });
 
   it("rejects an offer from another shop", () => {
-    const stray = { ...offer, id: "mes:creatine:500g", shop: "mes" };
+    const stray = { ...offer, id: "malta-elite-supps:creatine:500g", shop: "malta-elite-supps" };
     expect(ShopSnapshotSchema.safeParse({ ...snapshot, offers: [offer, stray] }).success).toBe(
       false,
     );
@@ -74,7 +74,7 @@ describe("ShopSnapshotSchema", () => {
 describe("ShopHistorySchema", () => {
   it("accepts price points per offer", () => {
     const history = {
-      shop: "pm",
+      shop: "protein-malta",
       offers: {
         [offer.id]: [
           {
@@ -92,8 +92,8 @@ describe("ShopHistorySchema", () => {
   });
 
   it("rejects an offer with no points", () => {
-    expect(ShopHistorySchema.safeParse({ shop: "pm", offers: { [offer.id]: [] } }).success).toBe(
-      false,
-    );
+    expect(
+      ShopHistorySchema.safeParse({ shop: "protein-malta", offers: { [offer.id]: [] } }).success,
+    ).toBe(false);
   });
 });

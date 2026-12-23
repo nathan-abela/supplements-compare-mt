@@ -7,10 +7,9 @@ export interface WooLabels {
   names: string[];
   /** Category paths as the shop nests them, ex. "protein/whey-protein-powders". */
   paths: string[];
-  hasBrand: boolean;
 }
 
-type WooShopId = Extract<ShopId, "mes" | "ntx">;
+type WooShopId = Extract<ShopId, "malta-elite-supps">;
 
 function firstMatch(labels: string[], rules: [pattern: RegExp, rule: Rule][]): Rule | null {
   for (const [pattern, rule] of rules) {
@@ -47,24 +46,8 @@ function classifyElite(labels: WooLabels): Classification {
   return toClassification(firstMatch(labels.paths, ELITE_PATHS));
 }
 
-const NUTRITIX_NAMES: [pattern: RegExp, rule: Rule][] = [
-  [/^creatine$/, ["creatine", null]],
-  [/^protein$/, ["protein", "powder"]],
-  [/^(?:arginine|aakg|l-glutamine)$/, ["amino-acids", null]],
-  [/^pre workout booster$/, ["pre-workout", null]],
-  [/^(?:health|wellness)$/, ["vitamins", null]],
-  [/^amino acids$/, ["amino-acids", null]],
-];
-
-/** Nutritix still lists its theme's demo products. Only real ones carry a brand. */
-function classifyNutritix(labels: WooLabels): Classification {
-  if (!labels.hasBrand) return SKIP;
-  return toClassification(firstMatch(labels.names, NUTRITIX_NAMES));
-}
-
 const CLASSIFIERS: Record<WooShopId, (labels: WooLabels) => Classification> = {
-  mes: classifyElite,
-  ntx: classifyNutritix,
+  "malta-elite-supps": classifyElite,
 };
 
 function isWooShop(shop: ShopId): shop is WooShopId {

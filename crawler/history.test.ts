@@ -4,8 +4,8 @@ import type { Offer, ShopSnapshot } from "../src/lib/offer-schema.ts";
 import { recordSnapshot } from "./history.ts";
 
 const offer: Offer = {
-  id: "pm:creatine:500g",
-  shop: "pm",
+  id: "protein-malta:creatine:500g",
+  shop: "protein-malta",
   url: "https://proteinmalta.com/products/creatine",
   title: "Creatine 500g",
   brand: null,
@@ -22,13 +22,13 @@ const offer: Offer = {
 };
 
 function snapshot(checkedAt: string, patch: Partial<Offer> = {}): ShopSnapshot {
-  return { shop: "pm", checkedAt, offers: [{ ...offer, ...patch }], bundles: [] };
+  return { shop: "protein-malta", checkedAt, offers: [{ ...offer, ...patch }], bundles: [] };
 }
 
 describe("recordSnapshot", () => {
   it("starts a history with one point per offer", () => {
     expect(recordSnapshot(null, snapshot("2026-12-23"))).toEqual({
-      shop: "pm",
+      shop: "protein-malta",
       offers: {
         [offer.id]: [{ date: "2026-12-23", priceCents: 1799, compareAtCents: null, inStock: true }],
       },
@@ -66,7 +66,12 @@ describe("recordSnapshot", () => {
 
   it("keeps the history of offers missing from the new snapshot", () => {
     const first = recordSnapshot(null, snapshot("2026-09-20"));
-    const empty: ShopSnapshot = { shop: "pm", checkedAt: "2026-12-23", offers: [], bundles: [] };
+    const empty: ShopSnapshot = {
+      shop: "protein-malta",
+      checkedAt: "2026-12-23",
+      offers: [],
+      bundles: [],
+    };
     expect(recordSnapshot(first, empty)).toEqual(first);
   });
 });

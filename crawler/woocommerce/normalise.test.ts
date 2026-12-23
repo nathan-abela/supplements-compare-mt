@@ -62,11 +62,11 @@ function normalise(shop: ShopId, ...items: Record<string, unknown>[]): Normalise
 
 describe("normaliseWoo", () => {
   it("turns a simple product into one offer", () => {
-    const { snapshot } = normalise("mes", item());
+    const { snapshot } = normalise("malta-elite-supps", item());
     expect(snapshot.offers).toEqual([
       {
-        id: "mes:qnt-creatine-300g",
-        shop: "mes",
+        id: "malta-elite-supps:qnt-creatine-300g",
+        shop: "malta-elite-supps",
         url: `${SITE}/product/qnt-creatine-300g/`,
         title: "QNT Creatine Monohydrate – 300g",
         brand: "QNT",
@@ -86,7 +86,7 @@ describe("normaliseWoo", () => {
 
   it("keeps the regular price when the product is reduced", () => {
     const prices = { price: "1599", regular_price: "1999", currency_minor_unit: 2 };
-    expect(normalise("mes", item({ prices })).snapshot.offers[0]).toMatchObject({
+    expect(normalise("malta-elite-supps", item({ prices })).snapshot.offers[0]).toMatchObject({
       priceCents: 1599,
       compareAtCents: 1999,
     });
@@ -94,7 +94,7 @@ describe("normaliseWoo", () => {
 
   it("prices each pack of a variable product from its own variations", () => {
     const { snapshot } = normalise(
-      "mes",
+      "malta-elite-supps",
       item({
         type: "variable",
         name: "Nutrend Deluxe Protein Bars",
@@ -114,7 +114,7 @@ describe("normaliseWoo", () => {
     );
     expect(snapshot.offers).toMatchObject([
       {
-        id: "mes:nutrend-deluxe:box-of-12",
+        id: "malta-elite-supps:nutrend-deluxe:box-of-12",
         title: "Nutrend Deluxe Protein Bars - Box of 12",
         form: "bar",
         packSize: { family: "bars", amount: 12 },
@@ -122,7 +122,7 @@ describe("normaliseWoo", () => {
         flavours: [{ name: "Choc Brownie", inStock: true }],
       },
       {
-        id: "mes:nutrend-deluxe:individual",
+        id: "malta-elite-supps:nutrend-deluxe:individual",
         packSize: { family: "bars", amount: 1 },
         priceCents: 225,
         flavours: [
@@ -135,14 +135,14 @@ describe("normaliseWoo", () => {
 
   it("treats an option without pack values as flavours of one offer", () => {
     const { snapshot } = normalise(
-      "mes",
+      "malta-elite-supps",
       item({ type: "variable", attributes: [{ name: "Smooth or Crunchy", has_variations: true }] }),
       variation("Smooth or Crunchy: Smooth", "1999"),
       variation("Smooth or Crunchy: Crunchy", "2099"),
     );
     expect(snapshot.offers).toHaveLength(1);
     expect(snapshot.offers[0]).toMatchObject({
-      id: "mes:qnt-creatine-300g",
+      id: "malta-elite-supps:qnt-creatine-300g",
       priceCents: 1999,
       flavours: [
         { name: "Smooth", inStock: true },
@@ -153,7 +153,7 @@ describe("normaliseWoo", () => {
 
   it("reads a size option as the pack", () => {
     const { snapshot } = normalise(
-      "mes",
+      "malta-elite-supps",
       item({
         type: "variable",
         name: "7Nutrition CreaCrystal",
@@ -165,8 +165,8 @@ describe("normaliseWoo", () => {
     expect(
       snapshot.offers.map((offer) => [offer.id, offer.packSize?.amount, offer.priceCents]),
     ).toEqual([
-      ["mes:qnt-creatine-300g:300g", 300, 2999],
-      ["mes:qnt-creatine-300g:500g", 500, 3999],
+      ["malta-elite-supps:qnt-creatine-300g:300g", 300, 2999],
+      ["malta-elite-supps:qnt-creatine-300g:500g", 500, 3999],
     ]);
   });
 
@@ -179,29 +179,9 @@ describe("normaliseWoo", () => {
       slug: "sauce",
       categories: [category("Sauces", "healthy-foods-snacks/sauces-syrups")],
     });
-    const { snapshot, skipped } = normalise("mes", bundle, sauce);
+    const { snapshot, skipped } = normalise("malta-elite-supps", bundle, sauce);
     expect(skipped).toBe(1);
     expect(snapshot.offers).toEqual([]);
-    expect(snapshot.bundles).toMatchObject([{ id: "mes:offer", priceCents: 1999 }]);
-  });
-
-  it("skips Nutritix demo products, which have no brand", () => {
-    const demo = item({ slug: "demo", categories: [category("Protein", "protein")], brands: [] });
-    const real = item({
-      slug: "critical-whey",
-      name: "APPLIED NUTRITION CRITICAL WHEY &#8211; 2000 G",
-      categories: [category("Protein", "protein")],
-      brands: [{ name: "Applied Nutrition" }],
-    });
-    const { snapshot, skipped } = normalise("ntx", demo, real);
-    expect(skipped).toBe(1);
-    expect(snapshot.offers).toMatchObject([
-      {
-        id: "ntx:critical-whey",
-        brand: "Applied Nutrition",
-        category: "protein",
-        packSize: { family: "weight", amount: 2000 },
-      },
-    ]);
+    expect(snapshot.bundles).toMatchObject([{ id: "malta-elite-supps:offer", priceCents: 1999 }]);
   });
 });
