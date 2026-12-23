@@ -1,26 +1,33 @@
 {
+  // Formatting: oxfmt on save, through Oxc extension.
+  // The per-language entry wins over a formatter set in user settings.
   "editor.defaultFormatter": "oxc.oxc-vscode",
-  "[javascript]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
-  "[javascriptreact]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
-  "[typescript]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
-  "[typescriptreact]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
-  "[json]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
-  "[css]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
-  "oxc.disableNestedConfig": true,
-  "oxc.fmt.disableNestedConfig": true,
+  "[javascript][javascriptreact][typescript][typescriptreact][json][jsonc][css]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode"
+  },
   "editor.formatOnSave": true,
   "editor.formatOnSaveMode": "file",
+
+  // Linting: oxlint fixes on save.
   "editor.codeActionsOnSave": {
     "source.fixAll.oxc": "explicit"
   },
+
+  // Vite+ keeps the oxfmt and oxlint config in vite.config.ts.
+  "oxc.disableNestedConfig": true,
+  "oxc.fmt.disableNestedConfig": true,
+
+  // TypeScript: the project's version, so the editor and `pnpm check` agree.
   "typescript.tsdk": "node_modules/typescript/lib",
+
+  // The generated route tree: read-only, unwatched and out of search.
+  "files.readonlyInclude": {
+    "**/routeTree.gen.ts": true
+  },
   "files.watcherExclude": {
     "**/routeTree.gen.ts": true
   },
   "search.exclude": {
-    "**/routeTree.gen.ts": true
-  },
-  "files.readonlyInclude": {
     "**/routeTree.gen.ts": true
   }
 }
