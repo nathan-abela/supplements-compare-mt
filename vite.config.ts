@@ -1,5 +1,6 @@
 import { defineConfig } from "vite-plus";
 
+import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 
 import viteReact from "@vitejs/plugin-react";
@@ -13,6 +14,7 @@ const config = defineConfig({
   fmt: { ignorePatterns: ["src/routeTree.gen.ts", "design/**", "design.md"] },
   resolve: { tsconfigPaths: true },
   plugins: [
+    tailwindcss(),
     tanstackStart({
       prerender: { enabled: true, crawlLinks: true },
       spa: { enabled: true, maskPath: "/404", prerender: { outputPath: "/404.html" } },
