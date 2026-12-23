@@ -1,5 +1,7 @@
 import { HeadContent, Scripts, createRootRoute } from "@tanstack/react-router";
 
+import { NotFound } from "#/components/not-found";
+
 import appCss from "../styles.css?url";
 
 export const Route = createRootRoute({
@@ -11,6 +13,10 @@ export const Route = createRootRoute({
       {
         name: "viewport",
         content: "width=device-width, initial-scale=1",
+      },
+      {
+        name: "robots",
+        content: "noindex, nofollow",
       },
       {
         title: "Supplement Prices Malta",
@@ -28,6 +34,7 @@ export const Route = createRootRoute({
     ],
   }),
   shellComponent: RootDocument,
+  notFoundComponent: NotFound,
 });
 
 function RootDocument({ children }: { children: React.ReactNode }) {
