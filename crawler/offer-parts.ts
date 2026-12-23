@@ -4,6 +4,8 @@ import { parsePackSize } from "../src/lib/pack-size.ts";
 import type { ParsedPackSize } from "../src/lib/pack-size.ts";
 import type { Shop } from "../src/lib/shops.ts";
 import type { Form, PackSize, PackSizeFlag, UnitFamily } from "../src/lib/units.ts";
+import { identifyProduct } from "./match/product-key.ts";
+import { slugify } from "./text.ts";
 
 /** What a shop's own labels say a product is. */
 export type Classification =
@@ -78,14 +80,6 @@ const FAMILY_FORMS: Partial<Record<UnitFamily, Form>> = { bars: "bar", drinks: "
 const MIN_ITEM_CENTS = 40;
 /** Pack labels that mean one item, as against a box. */
 const SINGLE_ITEM = /^(?:individual|single(?: (?:tub|unit|bar|can))?|1 unit)$/i;
-
-/** Lower-case words joined by dashes, for the readable part of an offer id. */
-export function slugify(text: string): string {
-  return text
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-}
 
 /**
  * Cleans a vendor name into a brand. Names in capitals are title-cased, and the
@@ -176,7 +170,11 @@ function pricing(
   };
 }
 
-/** One offer per pack label, with the flavours sold in that pack collapsed into it. */
+/**
+ * One offer per pack label, with the flavours sold in that pack collapsed into
+ * it. A listing that is one flavour of a product gets that flavour from its
+ * title, and the brand is written the way the matcher spells it.
+ */
 export function buildOffers(
   shop: Shop,
   listing: Listing,
@@ -190,22 +188,35 @@ export function buildOffers(
     const parsed =
       readPackSize(label, listing.title, rule) ??
       (listing.sizeHint && !label ? parsePackSize(listing.sizeHint, rule.form) : null);
-    const flavours: Flavour[] = group
+    const title = label ? `${listing.title} - ${label}` : listing.title;
+    const form = formOf(parsed, rule);
+    const packSize = parsed?.size ?? null;
+    const product = identifyProduct({
+      title,
+      brand: listing.brand,
+      category: rule.category,
+      form,
+      packSize,
+    });
+    const chosen: Flavour[] = group
       .filter((sellable) => sellable.flavour)
       .map((sellable) => ({ name: sellable.flavour, inStock: sellable.inStock }));
+    const titled: Flavour[] = product?.flavour
+      ? [{ name: product.flavour, inStock: price.inStock }]
+      : [];
     return {
       id: [shop.id, listing.key, slugify(label)].filter(Boolean).join(":"),
       shop: shop.id,
       url: listing.url,
-      title: label ? `${listing.title} - ${label}` : listing.title,
-      brand: listing.brand,
+      title,
+      brand: product?.brand ?? listing.brand,
       category: rule.category,
-      form: formOf(parsed, rule),
-      packSize: parsed?.size ?? null,
+      form,
+      packSize,
       packSizeFlags: flagsOf(parsed, price.priceCents),
-      flavours,
+      flavours: chosen.length > 0 ? chosen : titled,
       ...price,
-      productKey: null,
+      productKey: product?.key ?? null,
     };
   });
 }

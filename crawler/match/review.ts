@@ -3,7 +3,7 @@ import type { Offer } from "../../src/lib/offer-schema.ts";
 import { shopById } from "../../src/lib/shops.ts";
 import { identifyProduct } from "./product-key.ts";
 import type { ProductIdentity } from "./product-key.ts";
-import { editDistance, squash } from "./text.ts";
+import { editDistance, squash } from "../text.ts";
 
 interface Listing {
   offer: Offer;

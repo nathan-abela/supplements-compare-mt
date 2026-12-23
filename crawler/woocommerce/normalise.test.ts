@@ -79,7 +79,7 @@ describe("normaliseWoo", () => {
         compareAtCents: null,
         inStock: true,
         imageUrl: IMAGE,
-        productKey: null,
+        productKey: "qnt-creatine-monohydrate-300g",
       },
     ]);
   });

@@ -92,7 +92,7 @@ describe("normaliseWix", () => {
         compareAtCents: null,
         inStock: true,
         imageUrl: IMAGE,
-        productKey: null,
+        productKey: "bulk-ashwagandha-ksm-66-90-count",
       },
     ]);
   });

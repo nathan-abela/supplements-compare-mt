@@ -42,8 +42,8 @@ describe("identifyProduct", () => {
       name: "critical whey",
       flavour: "White Chocolate Pistachio",
     });
-    expect(identifyProduct(source("AN Critical Whey Rasberry Ripple 2Kg"))?.flavour).toBe(
-      "Rasberry Ripple",
+    expect(identifyProduct(source("AN Critical Whey Strawbery Ripple 2Kg"))?.flavour).toBe(
+      "Strawbery Ripple",
     );
   });
 
@@ -131,6 +131,37 @@ describe("identifyProduct", () => {
     ).toBe("qnt-sugar-stop-90-count");
     expect(keyOf("ABE Pre-Workout Fruit Punch 375g", { brand: "ABE", packSize: grams(375) })).toBe(
       "applied-nutrition-abe-preworkout-375g",
+    );
+  });
+
+  it("reads one name as two products when an alias is tied to the pack", () => {
+    const can: PackSize = { family: "drinks", amount: 1, each: { value: 330, unit: "ml" } };
+    expect(keyOf("Applied Nutrition ABE Cherry Cola 375g", { packSize: grams(375) })).toBe(
+      "applied-nutrition-abe-preworkout-375g",
+    );
+    expect(
+      keyOf("Applied Nutrition ABE Can Cherry Cola 330mL", { form: "drink", packSize: can }),
+    ).toBe("applied-nutrition-abe-energy-drink-1-drink-330ml");
+  });
+
+  it("keeps cans of different volumes apart", () => {
+    const shake = (ml: number): Partial<ProductSource> => ({
+      form: "drink",
+      packSize: { family: "drinks", amount: 1, each: { value: ml, unit: "ml" } },
+    });
+    expect(keyOf("AN High Protein Shake Banana 330ml", shake(330))).not.toBe(
+      keyOf("AN High Protein Shake Banana 500ml", shake(500)),
+    );
+  });
+
+  it("drops a price written into the title", () => {
+    const box: Partial<ProductSource> = {
+      brand: "Grenade",
+      form: "bar",
+      packSize: { family: "bars", amount: 12 },
+    };
+    expect(keyOf("Grenade Protein Bar - 12 Bars (€2.50 Each)", box)).toBe(
+      keyOf("Grenade Protein Bar - Box of 12", box),
     );
   });
 

@@ -1,10 +1,9 @@
 import type { Offer } from "../../src/lib/offer-schema.ts";
 import type { PackSize } from "../../src/lib/units.ts";
-import { slugify } from "../offer-parts.ts";
 import { NAME_ALIASES } from "./aliases.ts";
 import { brandPrefixLength, resolveBrand } from "./brands.ts";
 import type { Brand } from "./brands.ts";
-import { editDistance } from "./text.ts";
+import { editDistance, slugify } from "../text.ts";
 import {
   FLAVOUR_PHRASES,
   FLAVOUR_STARTERS,
@@ -31,15 +30,17 @@ export interface ProductIdentity {
 const NUMBER = String.raw`\d+(?:[.,]\d+)?`;
 /** Strengths stay in the name, since 500mg and 1000mg are different products. */
 const STRENGTH = new RegExp(String.raw`(${NUMBER})\s*(mg|mcg|ug|iu|billion)\b`, "g");
+/** A price written into a title, ex. "(€2.50 Each)". */
+const PRICE = /€\s*\d+(?:[.,]\d+)?(?:\s*each)?/g;
 /** A deal bolted onto a title, ex. "+ FREE Shaker". */
 const PROMO = /[-–+]\s*free\b.*$/;
 /** Everything a read pack size already holds, so it must not split a product in two. */
 const SIZES = [
   /\b\d+\s*(?:servings?|serv|doses?|portions?)\b/g,
   /\b(?:box|pack|case|tray)\s+of\s+\d+\b/g,
-  /\b(?:x\s*\d+|\d+\s*x)\b/g,
+  /(?:\bx|\*)\s*\d+\b|\b\d+\s*x\b/g,
   new RegExp(
-    String.raw`(?<![\d.,])${NUMBER}\s*(?:kgs?|g|gr|grams?|ml|l|lt|ltr|litres?|lbs?|oz)\b`,
+    String.raw`(?<![\d.,])${NUMBER}\s*(?:kgs?|g|gr|gms?|grams?|ml|l|lt|ltr|litres?|lbs?|oz)\b`,
     "g",
   ),
   /\b\d+\s*(?:veg(?:e|an|gie)?\s*)?(?:v?caps?|capsules?|tabs?|tablets?|soft\s?gels?|gels|gummies|chewables?|lozenges|sachets?|sticks?|pcs|pieces|bars?|shots?|cans?|bottles?|ampoules?|pack)\b/g,
@@ -68,7 +69,9 @@ function toWords(title: string, hasPackSize: boolean): string[] {
   let text = title
     .replace(/(?<=[a-zA-Z][a-z])(?=[A-Z])/g, " ")
     .toLowerCase()
-    .replace(/['’‘`]/g, "")
+    .normalize("NFD")
+    .replace(/\p{M}|['’‘`]/gu, "")
+    .replace(PRICE, " ")
     .replace(PROMO, " ")
     .replace(
       STRENGTH,
@@ -157,11 +160,25 @@ function titleCase(words: string[]): string {
   return words.map((word) => word[0].toUpperCase() + word.slice(1)).join(" ");
 }
 
+/** Ex. "2kg", "60-count" or "12-drinks-330ml". A can's volume counts, since 330ml and 500ml are two products. */
 function sizeSlug(packSize: PackSize): string {
-  const { family, amount } = packSize;
+  const { family, amount, each } = packSize;
   if (family === "weight") return slugify(amount >= 1000 ? `${amount / 1000}kg` : `${amount}g`);
   if (family === "count") return `${amount}-count`;
-  return `${amount}-${amount === 1 ? family.slice(0, -1) : family}`;
+  const items = `${amount}-${amount === 1 ? family.slice(0, -1) : family}`;
+  return each ? `${items}-${slugify(`${each.value}${each.unit}`)}` : items;
+}
+
+/**
+ * The name an alias gives, if any. An alias can be tied to one pack size or
+ * one unit family, ex. "abe @drinks", for a name that means two products.
+ */
+function resolveAlias(brand: Brand, written: string, packSize: PackSize | null): string {
+  const aliases = NAME_ALIASES[brand.slug];
+  if (!aliases) return written;
+  const scopes = packSize ? [sizeSlug(packSize), packSize.family] : ["unsized"];
+  const scoped = scopes.map((scope) => aliases[`${written} @${scope}`]).find(Boolean);
+  return scoped ?? aliases[written] ?? written;
 }
 
 /**
@@ -180,7 +197,7 @@ export function identifyProduct(source: ProductSource): ProductIdentity | null {
   const written = (hasName ? split.name : named).join(" ");
   if (!written) return null;
 
-  const name = NAME_ALIASES[brand.slug]?.[written] ?? written;
+  const name = resolveAlias(brand, written, source.packSize);
   const size = source.packSize ? sizeSlug(source.packSize) : "";
   return {
     key: [brand.slug, slugify(name), size].filter(Boolean).join("-"),

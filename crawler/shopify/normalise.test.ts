@@ -60,7 +60,7 @@ describe("normaliseShopify", () => {
         compareAtCents: null,
         inStock: true,
         imageUrl: IMAGE,
-        productKey: null,
+        productKey: "skull-labs-creatine-300g",
       },
     ]);
   });
@@ -87,6 +87,23 @@ describe("normaliseShopify", () => {
         { name: "Mango", inStock: true },
         { name: "Peach", inStock: true },
       ],
+    });
+  });
+
+  it("takes the flavour and the brand spelling from the title of a one-flavour listing", () => {
+    const { snapshot } = normalise(
+      "protein-malta",
+      product({
+        title: "AN Critical Whey White Choc Pistachio 2Kg",
+        handle: "an-critical-whey-white-choc-pistachio",
+        vendor: "APPLIED NUTRITION",
+        product_type: "Protein",
+      }),
+    );
+    expect(snapshot.offers[0]).toMatchObject({
+      brand: "Applied Nutrition",
+      flavours: [{ name: "White Chocolate Pistachio", inStock: true }],
+      productKey: "applied-nutrition-critical-whey-2kg",
     });
   });
 

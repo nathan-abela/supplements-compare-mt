@@ -1,5 +1,4 @@
-import { slugify } from "../offer-parts.ts";
-import { editDistance, squash } from "./text.ts";
+import { editDistance, slugify, squash } from "../text.ts";
 
 interface BrandEntry {
   /** The spelling the site shows. */
@@ -83,12 +82,20 @@ const MAX_PREFIX_WORDS = 4;
  * letter in a long name, ex. "Applied Nutriton".
  */
 function leadingWords(words: string[], spellings: string[]): number {
+  const openings = Array.from({ length: Math.min(MAX_PREFIX_WORDS, words.length) }, (_, index) =>
+    words
+      .slice(0, index + 1)
+      .map(squash)
+      .join(""),
+  );
   for (const expected of spellings) {
-    for (let count = Math.min(MAX_PREFIX_WORDS, words.length); count >= 1; count--) {
-      const actual = words.slice(0, count).map(squash).join("");
-      if (actual === expected) return count;
-      if (expected.length >= TYPO_MIN_LENGTH && editDistance(actual, expected) <= 1) return count;
-    }
+    const exact = openings.indexOf(expected);
+    if (exact >= 0) return exact + 1;
+  }
+  for (const expected of spellings) {
+    if (expected.length < TYPO_MIN_LENGTH) continue;
+    const typo = openings.findIndex((actual) => editDistance(actual, expected) <= 1);
+    if (typo >= 0) return typo + 1;
   }
   return 0;
 }

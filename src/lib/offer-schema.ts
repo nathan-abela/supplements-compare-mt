@@ -23,7 +23,11 @@ export const FlavourSchema = z.object({
   inStock: z.boolean(),
 });
 
-/** One product in one pack size at one shop. Flavours are collapsed into it. */
+/**
+ * One listing in one pack size at one shop. Flavours picked on the listing's
+ * own page are collapsed into it. A shop that lists each flavour on its own
+ * has one offer per flavour, all with the same `productKey`.
+ */
 export const OfferSchema = z
   .object({
     /**
@@ -50,7 +54,10 @@ export const OfferSchema = z
     /** True when at least one flavour can be bought. */
     inStock: z.boolean(),
     imageUrl: z.url().nullable(),
-    /** Identity shared by the same product and pack size across shops. */
+    /**
+     * Brand, product name and pack size as one slug, the same at every shop and in
+     * every flavour, ex. "applied-nutrition-critical-whey-2kg". Null without a brand.
+     */
     productKey: slug.nullable(),
   })
   .refine((offer) => offer.compareAtCents === null || offer.compareAtCents > offer.priceCents, {
