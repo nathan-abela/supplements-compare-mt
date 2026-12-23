@@ -1,0 +1,127 @@
+import type { Shop } from "../src/lib/shops.ts";
+import { assemble, tidyBrand } from "./offer-parts.ts";
+import type { NormaliseResult, Sellable } from "./offer-parts.ts";
+import { classifyWoo } from "./woo-rules.ts";
+import type { WooLabels } from "./woo-rules.ts";
+import { WooItemSchema } from "./woocommerce.ts";
+import type { WooItem } from "./woocommerce.ts";
+
+const NAMED_ENTITIES: Record<string, string> = { amp: "&", quot: '"', lt: "<", gt: ">", nbsp: " " };
+const FLAVOUR_ATTRIBUTE = /flavou?r|taste|colou?r/i;
+/** An option value that names a pack: anything with a number, or a single item. */
+const PACK_VALUE = /\d|^(?:individual|single)/i;
+/** Malta Elite Supps files each brand as a category under "brands". */
+const BRAND_PATH = /^brands\/[^/]+$/;
+
+/** The Store API returns names with HTML entities, ex. "&#8211;" for a dash. */
+function decodeEntities(text: string): string {
+  return text
+    .replace(/&#(\d+);/g, (_match, code: string) => String.fromCodePoint(Number(code)))
+    .replace(/&([a-z]+);/g, (match, name: string) => NAMED_ENTITIES[name] ?? match);
+}
+
+function tidyTitle(name: string): string {
+  return decodeEntities(name).replace(/\s+/g, " ").trim();
+}
+
+/** The nested path of a category taken from its link, ex. "protein/whey-protein-powders". */
+function categoryPath(link: string): string {
+  return new URL(link).pathname.replace(/^\/product-category\//, "").replace(/\/$/, "");
+}
+
+/** Woo prices come as integers in the currency's minor unit, which is cents for euro. */
+function toCents(amount: string, minorUnit: number): number {
+  return Math.round(Number(amount) * 10 ** (2 - minorUnit));
+}
+
+/** Splits "Flavour: Cola, Size: 500g" by the option names the product declares. */
+function variationValues(variation: string, names: string[]): Map<string, string> {
+  const found = names
+    .map((name) => ({ name, at: variation.indexOf(`${name}: `) }))
+    .filter((entry) => entry.at >= 0)
+    .sort((a, b) => a.at - b.at);
+  return new Map(
+    found.map((entry, index) => {
+      const end = found[index + 1]?.at ?? variation.length;
+      const value = variation.slice(entry.at + entry.name.length + 2, end);
+      return [entry.name, value.replace(/,\s*$/, "").trim()];
+    }),
+  );
+}
+
+/** Options whose values name a pack, ex. "Box of 12" or "500g", and not a flavour. */
+function packOptions(options: Map<string, string>[]): Set<string> {
+  const names = new Set<string>();
+  for (const [name, value] of options.flatMap((values) => [...values])) {
+    if (!FLAVOUR_ATTRIBUTE.test(name) && PACK_VALUE.test(value)) names.add(name);
+  }
+  return names;
+}
+
+function toSellable(item: WooItem, label = "", flavour = ""): Sellable {
+  const { price, regular_price: regularPrice, currency_minor_unit: minorUnit } = item.prices;
+  return {
+    label,
+    flavour,
+    priceCents: toCents(price, minorUnit),
+    compareAtCents: toCents(regularPrice, minorUnit),
+    inStock: item.is_in_stock,
+    imageUrl: item.images[0]?.src ?? null,
+  };
+}
+
+function toSellables(product: WooItem, variations: WooItem[]): Sellable[] {
+  if (variations.length === 0) return [toSellable(product)];
+  const names = product.attributes
+    .filter((attribute) => attribute.has_variations)
+    .map((attribute) => decodeEntities(attribute.name));
+  const options = variations.map((item) => variationValues(decodeEntities(item.variation), names));
+  const packNames = packOptions(options);
+  return variations.map((item, index) => {
+    const values = [...(options[index] ?? [])];
+    const pick = (isPack: boolean): string =>
+      values
+        .filter(([name]) => packNames.has(name) === isPack)
+        .map(([, value]) => value)
+        .join(" ");
+    return toSellable(item, pick(true), pick(false));
+  });
+}
+
+function labelsOf(product: WooItem): WooLabels {
+  return {
+    names: product.categories.map((category) => decodeEntities(category.name).toLowerCase()),
+    paths: product.categories.map((category) => categoryPath(category.link)),
+    hasBrand: Boolean(product.brands?.length),
+  };
+}
+
+/** The brand comes from Woo's own brand field, or from a category filed under "brands". */
+function brandOf(product: WooItem, shop: Shop): string | null {
+  const category = product.categories.find((entry) => BRAND_PATH.test(categoryPath(entry.link)));
+  const name = product.brands?.[0]?.name ?? category?.name;
+  return name ? tidyBrand(decodeEntities(name), shop.name) : null;
+}
+
+/** Turns one WooCommerce shop's raw product list into offers and bundles. */
+export function normaliseWoo(shop: Shop, rawItems: unknown[], checkedAt: string): NormaliseResult {
+  const items = rawItems.map((raw) => WooItemSchema.parse(raw));
+  const variations = Map.groupBy(
+    items.filter((item) => item.type === "variation"),
+    (item) => item.parent,
+  );
+  const products = items
+    .filter((item) => item.type !== "variation")
+    .map((product) => ({
+      listing: {
+        key: product.slug,
+        url: product.permalink,
+        title: tidyTitle(product.name),
+        brand: brandOf(product, shop),
+        imageUrl: product.images[0]?.src ?? null,
+      },
+      rule: classifyWoo(shop.id, labelsOf(product)),
+      sellables: toSellables(product, variations.get(product.id) ?? []),
+    }));
+  return assemble(shop, checkedAt, products);
+}

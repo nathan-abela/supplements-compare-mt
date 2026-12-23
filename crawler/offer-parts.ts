@@ -1,0 +1,249 @@
+import type { CategoryId } from "../src/lib/categories.ts";
+import type { Bundle, Flavour, Offer, ShopSnapshot } from "../src/lib/offer-schema.ts";
+import { parsePackSize } from "../src/lib/pack-size.ts";
+import type { ParsedPackSize } from "../src/lib/pack-size.ts";
+import type { Shop } from "../src/lib/shops.ts";
+import type { Form, PackSize, PackSizeFlag, UnitFamily } from "../src/lib/units.ts";
+
+/** What a shop's own labels say a product is. */
+export type Classification =
+  | { kind: "skip" }
+  | { kind: "bundle" }
+  | {
+      kind: "offer";
+      category: CategoryId | null;
+      /** What the shop's own labels say the form is, when they say it. */
+      form: Form | null;
+      /** Number of cans or bottles, when the shop states it outside the title. */
+      containers: number | null;
+    };
+
+export type OfferClassification = Extract<Classification, { kind: "offer" }>;
+/** One line of a shop's mapping: the category and form its label stands for, or skip. */
+export type Rule = [category: CategoryId | null, form: Form | null] | "skip";
+
+export interface NormaliseResult {
+  snapshot: ShopSnapshot;
+  skipped: number;
+}
+
+/** What both platforms know about a product, whatever they call it. */
+export interface Listing {
+  /** The shop's own handle or slug, the stable part of the offer id. */
+  key: string;
+  url: string;
+  title: string;
+  brand: string | null;
+  imageUrl: string | null;
+  /**
+   * Text that may state the pack size when the title does not, ex. the first
+   * line of the shop's description. Only read for an offer without a pack label.
+   */
+  sizeHint?: string | null;
+}
+
+/** One thing that can be put in the basket: a variant, a variation or the product itself. */
+export interface Sellable {
+  /** What tells this pack apart from the product's other packs, ex. "Box of 12". */
+  label: string;
+  flavour: string;
+  priceCents: number;
+  compareAtCents: number | null;
+  inStock: boolean;
+  imageUrl: string | null;
+}
+
+export const SKIP: Classification = { kind: "skip" };
+export const BUNDLE: Classification = { kind: "bundle" };
+
+/** Shorthand for an offer classification. */
+export function offer(
+  category: CategoryId | null,
+  form: Form | null = null,
+  containers: number | null = null,
+): Classification {
+  return { kind: "offer", category, form, containers };
+}
+
+/** Categories where a product sold by weight is a powder. */
+const POWDER_CATEGORIES: ReadonlySet<CategoryId> = new Set([
+  "protein",
+  "creatine",
+  "pre-workout",
+  "amino-acids",
+  "endurance",
+]);
+const FAMILY_FORMS: Partial<Record<UnitFamily, Form>> = { bars: "bar", drinks: "drink" };
+/** No bar, can or sachet in these shops sells for less than this. */
+const MIN_ITEM_CENTS = 40;
+/** Pack labels that mean one item, as against a box. */
+const SINGLE_ITEM = /^(?:individual|single(?: (?:tub|unit|bar|can))?|1 unit)$/i;
+
+/** Lower-case words joined by dashes, for the readable part of an offer id. */
+export function slugify(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+/**
+ * Cleans a vendor name into a brand. Names in capitals are title-cased, and the
+ * shop's own name is not a brand.
+ */
+export function tidyBrand(vendor: string, shopName: string): string | null {
+  const name = vendor.trim().replace(/\s+/g, " ");
+  if (!name || name.toLowerCase().startsWith(shopName.toLowerCase())) return null;
+  const isShouting = name === name.toUpperCase() && name.replace(/[^A-Z]/g, "").length > 4;
+  if (!isShouting) return name;
+  return name.toLowerCase().replace(/(^|[\s-])[a-z]/g, (letter) => letter.toUpperCase());
+}
+
+/** Reads the size from the pack's own label first, then from the product title. */
+export function readPackSize(
+  label: string,
+  title: string,
+  rule: OfferClassification,
+): ParsedPackSize | null {
+  const parsed =
+    (label ? parsePackSize(label, rule.form) : null) ??
+    parsePackSize(label ? `${title} ${label}` : title, rule.form) ??
+    singleItem(label, rule);
+  if (!rule.containers) return parsed;
+  if (!parsed && rule.form === "drink") {
+    return { size: { family: "drinks", amount: rule.containers }, flags: [] };
+  }
+  if (parsed?.size.family !== "drinks") return parsed;
+  return { ...parsed, size: { ...parsed.size, amount: rule.containers }, flags: [] };
+}
+
+function singleItem(label: string, rule: OfferClassification): ParsedPackSize | null {
+  if (!SINGLE_ITEM.test(label)) return null;
+  if (rule.form === "bar") return { size: { family: "bars", amount: 1 }, flags: [] };
+  if (rule.form === "drink") return { size: { family: "drinks", amount: 1 }, flags: [] };
+  return null;
+}
+
+/** How many separate items a pack holds, 1 for a single tub or bottle. */
+function itemCount(size: PackSize): number {
+  if (size.family === "bars" || size.family === "drinks") return size.amount;
+  return size.family === "weight" && size.each ? size.amount / size.each.value : 1;
+}
+
+/** A box title on a single-item price would put the offer at the top of every list. */
+export function flagsOf(parsed: ParsedPackSize | null, priceCents: number): PackSizeFlag[] {
+  if (!parsed) return [];
+  const items = itemCount(parsed.size);
+  const isSuspect = items > 1 && priceCents / items < MIN_ITEM_CENTS;
+  return isSuspect ? [...parsed.flags, "suspect-multipack"] : parsed.flags;
+}
+
+/** The form named in the text wins, then the shop's label, then a guess from the unit family. */
+export function formOf(parsed: ParsedPackSize | null, rule: OfferClassification): Form | null {
+  if (parsed?.detectedForm) return parsed.detectedForm;
+  if (rule.form) return rule.form;
+  if (!parsed) return null;
+  if (parsed.size.family === "weight") {
+    return rule.category && POWDER_CATEGORIES.has(rule.category) ? "powder" : null;
+  }
+  return FAMILY_FORMS[parsed.size.family] ?? null;
+}
+
+function byId(a: { id: string }, b: { id: string }): number {
+  return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+}
+
+/** The sellable whose price stands for the group: the cheapest one that can be bought. */
+function leadOf(sellables: Sellable[]): Sellable {
+  const inStock = sellables.filter((sellable) => sellable.inStock);
+  const pool = inStock.length > 0 ? inStock : sellables;
+  return pool.reduce((cheapest, sellable) =>
+    sellable.priceCents < cheapest.priceCents ? sellable : cheapest,
+  );
+}
+
+function pricing(
+  sellables: Sellable[],
+  listing: Listing,
+): Pick<Offer, "priceCents" | "compareAtCents" | "inStock" | "imageUrl"> {
+  const lead = leadOf(sellables);
+  const { priceCents, compareAtCents } = lead;
+  return {
+    priceCents,
+    compareAtCents: compareAtCents && compareAtCents > priceCents ? compareAtCents : null,
+    inStock: sellables.some((sellable) => sellable.inStock),
+    imageUrl: lead.imageUrl ?? listing.imageUrl,
+  };
+}
+
+/** One offer per pack label, with the flavours sold in that pack collapsed into it. */
+export function buildOffers(
+  shop: Shop,
+  listing: Listing,
+  rule: OfferClassification,
+  sellables: Sellable[],
+): Offer[] {
+  const groups = Map.groupBy(sellables, (sellable) => sellable.label);
+  return [...groups].flatMap(([label, group]) => {
+    const price = pricing(group, listing);
+    if (price.priceCents <= 0) return [];
+    const parsed =
+      readPackSize(label, listing.title, rule) ??
+      (listing.sizeHint && !label ? parsePackSize(listing.sizeHint, rule.form) : null);
+    const flavours: Flavour[] = group
+      .filter((sellable) => sellable.flavour)
+      .map((sellable) => ({ name: sellable.flavour, inStock: sellable.inStock }));
+    return {
+      id: [shop.id, listing.key, slugify(label)].filter(Boolean).join(":"),
+      shop: shop.id,
+      url: listing.url,
+      title: label ? `${listing.title} - ${label}` : listing.title,
+      brand: listing.brand,
+      category: rule.category,
+      form: formOf(parsed, rule),
+      packSize: parsed?.size ?? null,
+      packSizeFlags: flagsOf(parsed, price.priceCents),
+      flavours,
+      ...price,
+      productKey: null,
+    };
+  });
+}
+
+export function buildBundle(shop: Shop, listing: Listing, sellables: Sellable[]): Bundle | null {
+  const price = pricing(sellables, listing);
+  if (price.priceCents <= 0) return null;
+  return {
+    id: `${shop.id}:${listing.key}`,
+    shop: shop.id,
+    url: listing.url,
+    title: listing.title,
+    ...price,
+    items: [],
+  };
+}
+
+/** Sorts what a crawl found into offers, bundles and skipped products. */
+export function assemble(
+  shop: Shop,
+  checkedAt: string,
+  products: { listing: Listing; rule: Classification; sellables: Sellable[] }[],
+): NormaliseResult {
+  const offers: Offer[] = [];
+  const bundles: Bundle[] = [];
+  let skipped = 0;
+  for (const { listing, rule, sellables } of products) {
+    if (rule.kind === "skip" || sellables.length === 0) {
+      skipped++;
+    } else if (rule.kind === "bundle") {
+      const bundle = buildBundle(shop, listing, sellables);
+      if (bundle) bundles.push(bundle);
+    } else {
+      offers.push(...buildOffers(shop, listing, rule, sellables));
+    }
+  }
+  return {
+    snapshot: { shop: shop.id, checkedAt, offers: offers.sort(byId), bundles: bundles.sort(byId) },
+    skipped,
+  };
+}

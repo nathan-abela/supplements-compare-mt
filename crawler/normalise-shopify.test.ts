@@ -1,0 +1,215 @@
+import { describe, expect, it } from "vite-plus/test";
+
+import { ShopSnapshotSchema } from "../src/lib/offer-schema.ts";
+import { shopById } from "../src/lib/shops.ts";
+import type { ShopId } from "../src/lib/shops.ts";
+import { normaliseShopify } from "./normalise-shopify.ts";
+import type { NormaliseResult } from "./offer-parts.ts";
+
+const IMAGE = "https://cdn.shopify.com/s/files/1/pack.jpg";
+
+function variant(patch: Record<string, unknown> = {}): Record<string, unknown> {
+  return {
+    option1: "Default Title",
+    option2: null,
+    option3: null,
+    price: "24.99",
+    compare_at_price: null,
+    available: true,
+    featured_image: null,
+    ...patch,
+  };
+}
+
+function product(patch: Record<string, unknown> = {}): Record<string, unknown> {
+  return {
+    title: "Skull Labs Creatine (300g)",
+    handle: "skull-labs-creatine",
+    vendor: "Skull Labs",
+    product_type: "Creatine",
+    tags: [],
+    variants: [variant()],
+    images: [{ src: IMAGE }],
+    options: [{ name: "Title" }],
+    ...patch,
+  };
+}
+
+function normalise(shop: ShopId, ...products: Record<string, unknown>[]): NormaliseResult {
+  const result = normaliseShopify(shopById(shop), products, "2026-12-23");
+  ShopSnapshotSchema.parse(result.snapshot);
+  return result;
+}
+
+describe("normaliseShopify", () => {
+  it("turns a single-variant product into one offer", () => {
+    const { snapshot } = normalise("sm", product());
+    expect(snapshot.offers).toEqual([
+      {
+        id: "sm:skull-labs-creatine",
+        shop: "sm",
+        url: "https://supplementedmalta.com/products/skull-labs-creatine",
+        title: "Skull Labs Creatine (300g)",
+        brand: "Skull Labs",
+        category: "creatine",
+        form: "powder",
+        packSize: { family: "weight", amount: 300 },
+        packSizeFlags: [],
+        flavours: [],
+        priceCents: 2499,
+        compareAtCents: null,
+        inStock: true,
+        imageUrl: IMAGE,
+        productKey: null,
+      },
+    ]);
+  });
+
+  it("collapses flavours and leads with the cheapest one in stock", () => {
+    const { snapshot } = normalise(
+      "sm",
+      product({
+        options: [{ name: "Flavour" }],
+        variants: [
+          variant({ option1: "Cola", price: "19.99", available: false }),
+          variant({ option1: "Mango", price: "24.99", compare_at_price: "32.99" }),
+          variant({ option1: "Peach", price: "26.99" }),
+        ],
+      }),
+    );
+    expect(snapshot.offers).toHaveLength(1);
+    expect(snapshot.offers[0]).toMatchObject({
+      priceCents: 2499,
+      compareAtCents: 3299,
+      inStock: true,
+      flavours: [
+        { name: "Cola", inStock: false },
+        { name: "Mango", inStock: true },
+        { name: "Peach", inStock: true },
+      ],
+    });
+  });
+
+  it("drops a compare-at price that is not above the price", () => {
+    const { snapshot } = normalise(
+      "sm",
+      product({ variants: [variant({ compare_at_price: "0.00" })] }),
+    );
+    expect(snapshot.offers[0]?.compareAtCents).toBeNull();
+  });
+
+  it("splits a product into one offer per pack size", () => {
+    const { snapshot } = normalise(
+      "boost",
+      product({
+        title: "NOW Foods NAC 600mg",
+        handle: "now-foods-nac-600mg",
+        vendor: "Now Foods",
+        product_type: "",
+        tags: ["Antioxidants", "Veg Capsules"],
+        options: [{ name: "Size" }],
+        variants: [
+          variant({ option1: "100 Veg Capsules", price: "23.99" }),
+          variant({ option1: "250 Veg Capsules", price: "50.99" }),
+        ],
+      }),
+    );
+    expect(
+      snapshot.offers.map((offer) => [offer.id, offer.packSize?.amount, offer.priceCents]),
+    ).toEqual([
+      ["boost:now-foods-nac-600mg:100-veg-capsules", 100, 2399],
+      ["boost:now-foods-nac-600mg:250-veg-capsules", 250, 5099],
+    ]);
+    expect(snapshot.offers[0]).toMatchObject({
+      category: "vitamins",
+      form: "capsules",
+      flavours: [],
+    });
+  });
+
+  it("reads Protein Malta's tags and ignores its lone customer option", () => {
+    const { snapshot } = normalise(
+      "pm",
+      product({
+        title: "Applied Nutrition Critical Mass OriginalVanilla6Kg",
+        handle: "critical-mass-vanilla",
+        vendor: "APPLIED NUTRITION",
+        product_type: "Protein",
+        tags: ["Brand_Applied Nutrition", "Type_Protein", "Subtype_Weight Gainers"],
+        options: [{ name: "Customer" }],
+        variants: [variant({ option1: "GS", price: "62.50" })],
+      }),
+    );
+    expect(snapshot.offers[0]).toMatchObject({
+      id: "pm:critical-mass-vanilla",
+      title: "Applied Nutrition Critical Mass OriginalVanilla6Kg",
+      brand: "Applied Nutrition",
+      category: "protein",
+      form: "powder",
+      packSize: { family: "weight", amount: 6000 },
+    });
+  });
+
+  it("trusts the shop's container count over a box size in the title", () => {
+    const { snapshot } = normalise(
+      "pm",
+      product({
+        title: "ZAN Na11 Hydration Lime And Cucumber *12 330ml",
+        tags: ["Type_Drinks", "Subtype_Isotonic Drinks", "with-deposit", "multiplier-1"],
+        variants: [variant({ price: "2.89" })],
+      }),
+    );
+    expect(snapshot.offers[0]).toMatchObject({
+      category: "drinks",
+      form: "drink",
+      packSize: { family: "drinks", amount: 1, each: { value: 330, unit: "ml" } },
+      packSizeFlags: [],
+    });
+  });
+
+  it("flags a box title sold at a single-item price", () => {
+    const { snapshot } = normalise(
+      "pm",
+      product({
+        title: "NT Excellent 25% Protein Bar Chocolate Coconut x30",
+        tags: ["Type_Foods Snacks & Protein Bars", "Subtype_Protein Bars"],
+        variants: [variant({ price: "1.75" })],
+      }),
+    );
+    expect(snapshot.offers[0]).toMatchObject({
+      packSize: { family: "bars", amount: 30 },
+      packSizeFlags: ["suspect-multipack"],
+    });
+  });
+
+  it("keeps bundles apart from offers", () => {
+    const { snapshot } = normalise(
+      "sm",
+      product({ title: "ABE Bundle", handle: "abe-bundle", product_type: "Bundles" }),
+    );
+    expect(snapshot.offers).toEqual([]);
+    expect(snapshot.bundles).toMatchObject([{ id: "sm:abe-bundle", priceCents: 2499, items: [] }]);
+  });
+
+  it("skips gift cards, apparel and products outside supplements", () => {
+    const giftCard = product({ handle: "gift", options: [{ name: "Denominations" }] });
+    const shirt = product({ handle: "shirt", product_type: "Apparel" });
+    expect(normalise("sm", giftCard, shirt)).toMatchObject({
+      skipped: 2,
+      snapshot: { offers: [] },
+    });
+
+    const soap = product({ handle: "soap", tags: ["cat_beauty"] });
+    const whey = product({ handle: "whey", tags: ["cat_sports_nutrition", "whey_protein_sup"] });
+    const { snapshot, skipped } = normalise("ph", soap, whey);
+    expect(skipped).toBe(1);
+    expect(snapshot.offers.map((offer) => [offer.id, offer.category])).toEqual([
+      ["ph:whey", "protein"],
+    ]);
+  });
+
+  it("leaves out the brand when the vendor is the shop itself", () => {
+    const { snapshot } = normalise("sm", product({ vendor: "Supplemented Malta" }));
+    expect(snapshot.offers[0]?.brand).toBeNull();
+  });
+});

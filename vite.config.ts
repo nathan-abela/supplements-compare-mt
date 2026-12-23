@@ -11,7 +11,7 @@ const config = defineConfig({
     ignorePatterns: ["src/routeTree.gen.ts", "design/**"],
     options: { typeAware: true, typeCheck: true },
   },
-  fmt: { ignorePatterns: ["src/routeTree.gen.ts", "design/**", "design.md"] },
+  fmt: { ignorePatterns: ["src/routeTree.gen.ts", "design/**", "design.md", "data/**"] },
   resolve: { tsconfigPaths: true },
   plugins: [
     tailwindcss(),
