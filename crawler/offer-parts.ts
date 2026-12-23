@@ -5,7 +5,7 @@ import type { ParsedPackSize } from "../src/lib/pack-size.ts";
 import type { Shop } from "../src/lib/shops.ts";
 import type { Form, PackSize, PackSizeFlag, UnitFamily } from "../src/lib/units.ts";
 import { identifyProduct } from "./match/product-key.ts";
-import { slugify } from "./text.ts";
+import { slugify } from "../src/lib/slug.ts";
 
 /** What a shop's own labels say a product is. */
 export type Classification =

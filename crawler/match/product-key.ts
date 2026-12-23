@@ -4,7 +4,8 @@ import type { PackSize } from "../../src/lib/units.ts";
 import { NAME_ALIASES } from "./aliases.ts";
 import { brandPrefixLength, resolveBrand } from "./brands.ts";
 import type { Brand } from "./brands.ts";
-import { editDistance, slugify } from "../text.ts";
+import { slugify } from "../../src/lib/slug.ts";
+import { editDistance } from "../text.ts";
 import {
   FLAVOUR_PHRASES,
   FLAVOUR_STARTERS,

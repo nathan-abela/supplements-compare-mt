@@ -1,4 +1,5 @@
-import { editDistance, slugify, squash } from "../text.ts";
+import { slugify } from "../../src/lib/slug.ts";
+import { editDistance, squash } from "../text.ts";
 
 interface BrandEntry {
   /** The spelling the site shows. */
