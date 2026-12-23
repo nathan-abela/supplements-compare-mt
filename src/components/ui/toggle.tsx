@@ -11,6 +11,7 @@ const toggleVariants = cva(
         segment:
           "px-3 font-normal text-muted-foreground transition-none hover:bg-transparent aria-pressed:bg-background aria-pressed:font-semibold aria-pressed:text-foreground",
         outline: "border border-input bg-transparent hover:bg-muted",
+        chip: "border border-input bg-background px-2.5 type-meta font-medium transition-none select-none hover:border-muted-foreground hover:bg-background aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:font-semibold aria-pressed:text-primary-foreground max-pinned:h-11 max-pinned:px-3 max-pinned:text-[0.9375rem]",
       },
       size: {
         default:
