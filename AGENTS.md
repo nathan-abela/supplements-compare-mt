@@ -21,7 +21,8 @@ Run `pnpm check`, `pnpm test run` and `pnpm build` before calling a change done.
 ## Layout
 
 - `src/lib` - the data model, shared by the site and the crawler: offer schema, pack-size parser, amount maths, shops, categories.
-- `src/routes`, `src/components` - the site. TanStack Start, prerendered, with TanStack Router search params as filter state.
+- `src/lib/catalogue.ts` groups the snapshots' offers into products, one per product and pack size. `src/lib/product-list.ts` prices, sorts and searches them, and `src/lib/list-search.ts` holds the list's URL keys.
+- `src/routes`, `src/components`, `src/hooks` - the site. TanStack Start, prerendered, with TanStack Router search params as filter state. `src/load-catalogue.ts` loads the snapshots in the browser.
 - `crawler` - one folder per shop platform (`shopify`, `woocommerce`, `wix`), each with `feed.ts` (reads the shop), `rules.ts` (maps the shop's labels to categories) and `normalise.ts` (builds offers). Shared code sits next to `run.ts`.
 - `crawler/match` - works out which product a listing sells, so the same product gets one key at every shop: `brands.ts` (brand spellings), `vocabulary.ts` (flavour and noise words), `aliases.ts` (names shops write differently) and `product-key.ts` (builds the key).
 - `data/snapshots/<shop>.json` - the latest state of each shop. `data/history/<shop>.json` - price changes over time. Both are committed and are the site's only data source.
@@ -38,12 +39,14 @@ Run `pnpm check`, `pnpm test run` and `pnpm build` before calling a change done.
 ## Conventions
 
 - The site has no server at runtime. Anything that needs one does not fit.
+- A route whose content depends on the query string is client-only (`ssr: false`), because a static host serves the same HTML for every query string. Its `pendingComponent` is what gets prerendered.
+- Pictures load only from the hosts `thumbnailUrl` in `src/lib/images.ts` knows, which are platform image networks. A picture on a shop's own server is never loaded.
 - Files in `src/lib` and `crawler` import each other with relative paths ending in `.ts`, because Node runs the crawler without a build step. The `#/` alias is for the site only.
 - Money is whole cents. Pack sizes are grams or item counts. See `src/lib/units.ts`.
 - Snapshots hold only what a shop states. A size taken from the same product at another listing is added after loading, by `borrowSizes` in `src/lib/borrow-sizes.ts`. Anything that compares offers runs them through it first.
 - Offer ids are `<shop>:<the shop's product handle>[:<pack label>]`. History is keyed on them, so changing how an id is built needs a migration of `data/history`.
 - Exported functions, types and constants get TSDoc when it says more than the name does, ex. units, what is skipped, why. No comments that repeat the code.
 - Tests sit next to the file they cover, as `<name>.test.ts`.
-- UI: shadcn components on Base UI, added with `npx shadcn@latest add <name>`. Icons from `@tabler/icons-react`. Colours, type and radius come from the tokens in `src/styles.css`. Tailwind's default palette is removed on purpose.
+- UI: shadcn components on Base UI, added with `yes n | npx shadcn@latest add <name>`, which keeps the files already edited here. Icons from `@tabler/icons-react`. Colours, type and radius come from the tokens in `src/styles.css`. Tailwind's default palette is removed on purpose.
 - Writing, in code and docs: "-" in place of em dashes, "ex." in place of "e.g.", no semicolons in sentences.
 - Commits: `<type>: <description>`, lowercase, present tense, no trailing period, backticks around code identifiers.
