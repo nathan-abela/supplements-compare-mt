@@ -1,0 +1,162 @@
+import { describe, expect, it } from "vite-plus/test";
+
+import type { PackSize } from "../../src/lib/units.ts";
+import { identifyProduct } from "./product-key.ts";
+import type { ProductSource } from "./product-key.ts";
+
+const grams = (amount: number): PackSize => ({ family: "weight", amount });
+const capsules = (amount: number): PackSize => ({ family: "count", amount });
+
+function source(title: string, patch: Partial<ProductSource> = {}): ProductSource {
+  return {
+    title,
+    brand: "Applied Nutrition",
+    category: "protein",
+    form: "powder",
+    packSize: grams(2000),
+    ...patch,
+  };
+}
+
+function keyOf(title: string, patch: Partial<ProductSource> = {}): string | undefined {
+  return identifyProduct(source(title, patch))?.key;
+}
+
+describe("identifyProduct", () => {
+  it("gives one key to one product, however the shop writes brand, flavour and size", () => {
+    const titles = [
+      "AN Critical Whey White Chocolate Hazelnut 2Kg",
+      "Applied Nutrition Critical Whey – 2KG – Funky Flavours + FREE Critical Whey 132g",
+      "Applied Nutriton Critical whey Strawberry Milkshake 2kg",
+      "Applied Nutrition Critical Whey Protein Cookies 'N' Cream 2kg",
+    ];
+    expect(new Set(titles.map((title) => keyOf(title)))).toEqual(
+      new Set(["applied-nutrition-critical-whey-2kg"]),
+    );
+  });
+
+  it("names the flavour it took out of the title", () => {
+    expect(identifyProduct(source("AN Critical Whey White Choc Pistachio 2Kg"))).toEqual({
+      key: "applied-nutrition-critical-whey-2kg",
+      brand: "Applied Nutrition",
+      name: "critical whey",
+      flavour: "White Chocolate Pistachio",
+    });
+    expect(identifyProduct(source("AN Critical Whey Rasberry Ripple 2Kg"))?.flavour).toBe(
+      "Rasberry Ripple",
+    );
+  });
+
+  it("keeps pack sizes and lookalike products apart", () => {
+    expect(keyOf("AN Critical Whey Vanilla 825g", { packSize: grams(825) })).toBe(
+      "applied-nutrition-critical-whey-825g",
+    );
+    expect(keyOf("AN Critical Mass Original Vanilla 6Kg", { packSize: grams(6000) })).toBe(
+      "applied-nutrition-critical-mass-original-6kg",
+    );
+    expect(keyOf("AN Critical Mass Professional Vanilla 6Kg", { packSize: grams(6000) })).toBe(
+      "applied-nutrition-critical-mass-professional-6kg",
+    );
+  });
+
+  it("keeps flavour words that are the product", () => {
+    const tub = { brand: "Trained by JP", packSize: grams(2000) };
+    expect(keyOf("TBJP - Cream of Rice 2Kg", tub)).toBe("trained-by-jp-cream-of-rice-2kg");
+    expect(keyOf("Trained by JP Nutrition Cream of Rice Chocolate Hazelnut 2kg", tub)).toBe(
+      "trained-by-jp-cream-of-rice-2kg",
+    );
+    expect(keyOf("Protein Brownie Chocolate Brownie 60g", { packSize: grams(60) })).toBe(
+      "applied-nutrition-protein-brownie-60g",
+    );
+    expect(
+      identifyProduct(
+        source("Leap Nutrition Peanut Butter Smooth 1kg", {
+          brand: "Leap Nutrition",
+          packSize: grams(1000),
+        }),
+      ),
+    ).toMatchObject({ key: "leap-nutrition-peanut-butter-1kg", flavour: "Smooth" });
+  });
+
+  it("reads no flavours into capsules, and keeps strengths", () => {
+    const pills: Partial<ProductSource> = {
+      brand: "Now Foods",
+      category: "vitamins",
+      form: "capsules",
+      packSize: capsules(100),
+    };
+    expect(keyOf("NOW Foods Cranberry Caps 100 Veg Capsules", pills)).toBe(
+      "now-foods-cranberry-100-count",
+    );
+    expect(keyOf("Now Foods Vitamin C 1,000 mg - 100 Tablets", pills)).toBe(
+      "now-foods-vitamin-c-1000mg-100-count",
+    );
+    expect(keyOf("Now Foods Vit C 500mg 100 tabs", pills)).toBe(
+      "now-foods-vitamin-c-500mg-100-count",
+    );
+  });
+
+  it("keeps the size in the name when no pack size was read", () => {
+    const loose: Partial<ProductSource> = {
+      category: "accessories",
+      form: "other",
+      packSize: null,
+    };
+    expect(keyOf("Applied Nutrition ABE Shaker Black 400ml", loose)).toBe(
+      "applied-nutrition-abe-shaker-400ml",
+    );
+    expect(keyOf("Applied Nutrition ABE Shaker 700 ml", loose)).toBe(
+      "applied-nutrition-abe-shaker-700ml",
+    );
+    expect(keyOf("Applied Nutrition Sparkling Protein Water - Box of 12", loose)).toBe(
+      "applied-nutrition-sparkling-protein-water-box-of-12",
+    );
+    expect(keyOf("Applied Nutrition Sparkling Protein Water - Individual", loose)).toBe(
+      "applied-nutrition-sparkling-protein-water",
+    );
+  });
+
+  it("brings brand spellings and sub-brands together", () => {
+    const tub = { packSize: grams(300) };
+    expect(identifyProduct(source("7N MSM 300G", { ...tub, brand: "7 Nutrition" }))).toMatchObject({
+      key: "7nutrition-msm-300g",
+      brand: "7Nutrition",
+    });
+    expect(
+      keyOf("QNT – Care By QNT – Sugar Stop 90caps", {
+        brand: "QNT",
+        form: "capsules",
+        packSize: capsules(90),
+      }),
+    ).toBe("qnt-sugar-stop-90-count");
+    expect(keyOf("ABE Pre-Workout Fruit Punch 375g", { brand: "ABE", packSize: grams(375) })).toBe(
+      "applied-nutrition-abe-preworkout-375g",
+    );
+  });
+
+  it("finds a listed brand in the title when the shop names none", () => {
+    expect(
+      keyOf("Per4m KSM-66 Ashwagandha – 60 caps", {
+        brand: null,
+        form: "capsules",
+        packSize: capsules(60),
+      }),
+    ).toBe("per4m-ksm-66-ashwagandha-60-count");
+    expect(
+      identifyProduct(source("Extra Large Ice Bath", { brand: null, packSize: null })),
+    ).toBeNull();
+  });
+
+  it("applies the aliases for names that shops write differently", () => {
+    const leap = { brand: "Leap Nutrition", category: "creatine" as const };
+    expect(keyOf("Leap Nutrition CreAhead 300g", { ...leap, packSize: grams(300) })).toBe(
+      "leap-nutrition-cre-ahead-300g",
+    );
+    expect(
+      keyOf("Leap Nutrition Cre Ahead 300g (Creatine)", { ...leap, packSize: grams(300) }),
+    ).toBe("leap-nutrition-cre-ahead-300g");
+    expect(
+      keyOf("Leap Nutrition Creahead CREATINE Monohydrate 1kg", { ...leap, packSize: grams(1000) }),
+    ).toBe("leap-nutrition-cre-ahead-1kg");
+  });
+});

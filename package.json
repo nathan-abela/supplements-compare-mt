@@ -13,7 +13,8 @@
     "fix": "vp check --fix",
     "test": "vp test",
     "crawl": "node crawler/run.ts crawl",
-    "normalise": "node crawler/run.ts normalise"
+    "normalise": "node crawler/run.ts normalise",
+    "review": "node crawler/run.ts review"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",

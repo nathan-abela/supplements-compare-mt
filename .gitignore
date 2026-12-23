@@ -20,6 +20,9 @@ playwright-report
 # Raw shop feeds, kept on disk so snapshots can be rebuilt without a new crawl
 data/raw
 
+# Reports for reading, rebuilt by `pnpm review`
+data/review
+
 # Local working files
 TODO.md
 design

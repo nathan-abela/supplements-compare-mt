@@ -36,6 +36,23 @@ export async function writeSnapshot(snapshot: ShopSnapshot): Promise<void> {
   await write(path.join(DATA_DIR, "snapshots", `${valid.shop}.json`), serialiseSnapshot(valid));
 }
 
+/** The shop's latest snapshot, or null before its first crawl. */
+export async function readSnapshot(shop: ShopId): Promise<ShopSnapshot | null> {
+  const file = path.join(DATA_DIR, "snapshots", `${shop}.json`);
+  const text = await readFile(file, "utf8").catch(() => null);
+  return text === null ? null : ShopSnapshotSchema.parse(JSON.parse(text));
+}
+
+/**
+ * Writes a report made for reading, not for the site, to `data/review/<name>`.
+ * The folder is git-ignored.
+ */
+export async function writeReview(name: string, content: string): Promise<string> {
+  const file = path.join(DATA_DIR, "review", name);
+  await write(file, content);
+  return file;
+}
+
 /** The shop's price history so far, or null before its first crawl. */
 export async function readHistory(shop: ShopId): Promise<ShopHistory | null> {
   const file = path.join(DATA_DIR, "history", `${shop}.json`);

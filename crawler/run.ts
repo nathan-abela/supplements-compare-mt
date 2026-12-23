@@ -4,12 +4,19 @@ import type { Shop } from "../src/lib/shops.ts";
 import { openPacedBrowser } from "./browser.ts";
 import type { PacedBrowser } from "./browser.ts";
 import { recordSnapshot } from "./history.ts";
+import { buildMatchingReview } from "./match/review.ts";
 import type { NormaliseResult } from "./offer-parts.ts";
 import { loadLatestRaw, openCheckpoint, saveRaw } from "./raw-store.ts";
 import type { Checkpoint } from "./raw-store.ts";
 import { fetchShopifyFeed } from "./shopify/feed.ts";
 import { normaliseShopify } from "./shopify/normalise.ts";
-import { readHistory, writeHistory, writeSnapshot } from "./snapshot-store.ts";
+import {
+  readHistory,
+  readSnapshot,
+  writeHistory,
+  writeReview,
+  writeSnapshot,
+} from "./snapshot-store.ts";
 import { fetchWixFeed } from "./wix/feed.ts";
 import { normaliseWix } from "./wix/normalise.ts";
 import { fetchWooFeed } from "./woocommerce/feed.ts";
@@ -91,12 +98,21 @@ async function crawl(shops: Shop[]): Promise<void> {
   await normalise(shops);
 }
 
+/** Writes a report on how listings match across all shops. Contacts no shop. */
+async function review(): Promise<void> {
+  const snapshots = await Promise.all(SHOPS.map((shop) => readSnapshot(shop.id)));
+  const offers = snapshots.flatMap((snapshot) => snapshot?.offers ?? []);
+  console.log(`Wrote ${await writeReview("matching.md", buildMatchingReview(offers))}`);
+}
+
 const [command, ...ids] = process.argv.slice(2);
 if (command === "crawl") {
   await crawl(selectShops(ids));
 } else if (command === "normalise") {
   await normalise(selectShops(ids));
+} else if (command === "review") {
+  await review();
 } else {
-  console.error("Usage: node crawler/run.ts <crawl|normalise> [shop ids]");
+  console.error("Usage: node crawler/run.ts <crawl|normalise|review> [shop ids]");
   process.exitCode = 1;
 }

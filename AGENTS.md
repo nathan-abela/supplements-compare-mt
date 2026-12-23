@@ -12,6 +12,7 @@ A static site that compares gym supplement prices across Maltese online shops, w
 | `pnpm test run`      | Runs the tests once                                                  |
 | `pnpm normalise`     | Rebuilds snapshots and history from saved feeds. Contacts no shop    |
 | `pnpm crawl [shops]` | Fetches the shops' feeds, then normalises. See the crawling rules    |
+| `pnpm review`        | Writes `data/review/matching.md`, a report on how listings match     |
 
 Run `pnpm check`, `pnpm test run` and `pnpm build` before calling a change done.
 
@@ -22,8 +23,10 @@ Run `pnpm check`, `pnpm test run` and `pnpm build` before calling a change done.
 - `src/lib` - the data model, shared by the site and the crawler: offer schema, pack-size parser, amount maths, shops, categories.
 - `src/routes`, `src/components` - the site. TanStack Start, prerendered, with TanStack Router search params as filter state.
 - `crawler` - one folder per shop platform (`shopify`, `woocommerce`, `wix`), each with `feed.ts` (reads the shop), `rules.ts` (maps the shop's labels to categories) and `normalise.ts` (builds offers). Shared code sits next to `run.ts`.
+- `crawler/match` - works out which product a listing sells, so the same product gets one key at every shop: `brands.ts` (brand spellings), `vocabulary.ts` (flavour and noise words), `aliases.ts` (names shops write differently) and `product-key.ts` (builds the key).
 - `data/snapshots/<shop>.json` - the latest state of each shop. `data/history/<shop>.json` - price changes over time. Both are committed and are the site's only data source.
 - `data/raw` - the feeds as fetched, git-ignored. `pnpm normalise` reads them.
+- `data/review` - reports for a person to read, git-ignored. `pnpm review` writes them.
 
 ## Crawling rules
 
