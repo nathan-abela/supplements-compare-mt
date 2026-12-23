@@ -51,7 +51,6 @@ export const NAME_ALIASES: Record<string, Record<string, string>> = {
     "applied nutritition shred x": "shred x",
 
     "creatine @count": "creatine 3000",
-    "creatine hcl capsules": "creatine hcl",
     "creatine monohydrate effervescent tablets": "creatine monohydrate effervescent",
     "creatine monohydrate micronised": "creatine monohydrate",
     "creatine monohydrate micronized": "creatine monohydrate",
@@ -94,6 +93,7 @@ export const NAME_ALIASES: Record<string, Record<string, string>> = {
 
     "breathe easy performance nasal strips 30 strips": "performance nasal strips",
     "nasal strips": "performance nasal strips",
+    "vitamin c with rose hips": "vitamin c 1000mg rose hips",
     "zinc magnesium vitamin b6": "zinc magnesium vitamin b6 with ashwagandha",
 
     "body fuel shot raspberry60ml": "body fuel shot",
@@ -102,10 +102,9 @@ export const NAME_ALIASES: Record<string, Record<string, string>> = {
     "high protein shake drink": "high protein shake",
     "hydration orange": "hydration electrolyte tablets",
     "l carnitine liquid 3000 pbl rberry 480ml": "liquid l carnitine 3000",
-    "tri magnesium blue raspberry 200mg": "tri magnesium",
-    "tri magnesium lemon lime200mg": "tri magnesium",
-    "tri magnesium strawberry raspberry 200mg": "tri magnesium",
-    "tri magnesium tropical vibes 200mg": "tri magnesium",
+    "sea moss vitamin b12120capsules": "sea moss vitamin b12",
+    "tri magnesium 200mg": "tri magnesium",
+    "tri magnesium lime200mg": "tri magnesium",
     "velocity fuel energy gel variety pack bx6gel":
       "velocity fuel energy gel variety pack box of 6 gel",
   },
@@ -148,7 +147,7 @@ export const NAME_ALIASES: Record<string, Record<string, string>> = {
     "legend preworkout bubblicious": "legend preworkout",
     "legend preworkout warheads": "legend preworkout",
     "legend preworkout welchs": "legend preworkout",
-    "pump 40servings natty": "pump 40servings",
+    "pump natty": "pump",
     "whey protein peanut butter cereal milk": "whey protein",
   },
   grenade: {
@@ -283,5 +282,11 @@ export const NAME_ALIASES: Record<string, Record<string, string>> = {
     "dream sleep 30servings": "dream sleep",
     "oats so creamy peanut butter cup": "oats so creamy",
     "the one multi vitamin 30servings": "the one multi vitamin",
+  },
+  "yaya-kombucha": {
+    "hi five organic": "hi five",
+    "hi five organic ginger": "hi five ginger",
+    "hi five organic yuzu green tea": "hi five yuzu green tea",
+    "organic kombucha honeybush 330m": "organic kombucha honeybush",
   },
 };

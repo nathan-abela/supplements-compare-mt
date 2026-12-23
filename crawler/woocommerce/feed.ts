@@ -18,6 +18,8 @@ export const WooItemSchema = z.object({
   /** A variation's own options as text, ex. "Flavour: Cola, Size: 500g". */
   variation: z.string(),
   permalink: z.url(),
+  /** As HTML, read only for a pack size the name leaves out. */
+  description: z.string().nullish(),
   prices: z.object({
     price: z.string(),
     regular_price: z.string(),

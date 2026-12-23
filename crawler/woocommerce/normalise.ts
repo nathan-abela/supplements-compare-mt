@@ -1,6 +1,7 @@
 import type { Shop } from "../../src/lib/shops.ts";
 import { assemble, tidyBrand } from "../offer-parts.ts";
 import type { NormaliseResult, Sellable } from "../offer-parts.ts";
+import { specSizes } from "../size-hint.ts";
 import { classifyWoo } from "./rules.ts";
 import type { WooLabels } from "./rules.ts";
 import { WooItemSchema } from "./feed.ts";
@@ -118,6 +119,7 @@ export function normaliseWoo(shop: Shop, rawItems: unknown[], checkedAt: string)
         title: tidyTitle(product.name),
         brand: brandOf(product, shop),
         imageUrl: product.images[0]?.src ?? null,
+        sizeHint: specSizes(product.description, tidyTitle(product.name)),
       },
       rule: classifyWoo(shop.id, labelsOf(product)),
       sellables: toSellables(product, variations.get(product.id) ?? []),

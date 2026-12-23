@@ -1,3 +1,4 @@
+import { borrowSizes } from "../../src/lib/borrow-sizes.ts";
 import { formatEuro } from "../../src/lib/money.ts";
 import type { Offer } from "../../src/lib/offer-schema.ts";
 import { shopById } from "../../src/lib/shops.ts";
@@ -8,6 +9,8 @@ import { editDistance, squash } from "../text.ts";
 interface Listing {
   offer: Offer;
   identity: ProductIdentity;
+  /** The key after sizes were borrowed, which is how the site groups listings. */
+  key: string;
 }
 
 /** A match whose dearest listing costs this many times its cheapest is worth a look. */
@@ -76,22 +79,36 @@ function nearMisses(listings: Listing[]): string[] {
 }
 
 /**
+ * Keys are worked out afresh, so an alias shows in the report as soon as it is
+ * written, and sizes are borrowed the way the site borrows them.
+ */
+function toListings(offers: Offer[]): Listing[] {
+  const identified = offers.flatMap((offer) => {
+    const identity = identifyProduct(offer);
+    return identity ? [{ offer: { ...offer, productKey: identity.key }, identity }] : [];
+  });
+  const withSizes = borrowSizes(identified.map(({ offer }) => offer));
+  return identified.map(({ identity }, index) => {
+    const offer = withSizes[index] ?? identified[index].offer;
+    return { offer, identity, key: offer.productKey ?? identity.key };
+  });
+}
+
+/**
  * A report of how listings were matched, for a person to check: what matched
  * across shops, which matches look wrong and which names nearly matched.
  */
 export function buildMatchingReview(offers: Offer[]): string {
-  const listings = offers.flatMap((offer) => {
-    const identity = identifyProduct(offer);
-    return identity ? [{ offer, identity }] : [];
-  });
-  const products = [...Map.groupBy(listings, ({ identity }) => identity.key)].sort(([a], [b]) =>
+  const listings = toListings(offers);
+  const borrowed = listings.filter(({ offer }) => offer.packSizeFlags.includes("borrowed"));
+  const products = [...Map.groupBy(listings, ({ key }) => key)].sort(([a], [b]) =>
     a.localeCompare(b),
   );
   const shared = products.filter(([, group]) => shopsOf(group).length > 1);
   const suspects = products.filter(([, group]) => isSuspect(group));
 
   const perShop = [...Map.groupBy(listings, ({ offer }) => offer.shop)].map(([shop, mine]) => {
-    const keys = new Set(mine.map(({ identity }) => identity.key));
+    const keys = new Set(mine.map(({ key }) => key));
     return `| ${shopById(shop).name} | ${mine.length} | ${keys.size} |`;
   });
   const section = (title: string, groups: typeof products): string[] => [
@@ -106,6 +123,7 @@ export function buildMatchingReview(offers: Offer[]): string {
     "",
     `${offers.length} offers, ${offers.length - listings.length} without a brand and so without a key.`,
     `${products.length} products, ${shared.length} of them sold by more than one shop.`,
+    `${borrowed.length} listings state no pack size and borrow it from the same product elsewhere.`,
     "",
     "| Shop | Listings | Products |",
     "| --- | --- | --- |",

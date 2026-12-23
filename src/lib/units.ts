@@ -25,12 +25,15 @@ export type Form = (typeof FORMS)[number];
  * - `multiplier`: the size was multiplied, ex. "x2" or "box of 6"
  * - `out-of-range`: the size is implausible for its family
  * - `suspect-multipack`: the title names a box but the price fits one item
+ * - `borrowed`: the listing states no size, and `borrowSizes` took it from the
+ *   same product listed elsewhere. Never stored in a snapshot.
  */
 export const PACK_SIZE_FLAGS = [
   "ambiguous",
   "multiplier",
   "out-of-range",
   "suspect-multipack",
+  "borrowed",
 ] as const;
 export type PackSizeFlag = (typeof PACK_SIZE_FLAGS)[number];
 
@@ -41,4 +44,17 @@ export interface PackSize {
   amount: number;
   /** Size of one item inside a multipack, ex. a 60g bar in a box of 12. */
   each?: { value: number; unit: "g" | "ml" };
+}
+
+/**
+ * A pack size as it ends a product key, ex. "2kg", "1-6kg", "60-count" or
+ * "12-drinks-330ml". A can's volume counts, since 330ml and 500ml are two products.
+ */
+export function packSizeSlug({ family, amount, each }: PackSize): string {
+  if (family === "weight") {
+    return (amount >= 1000 ? `${amount / 1000}kg` : `${amount}g`).replace(".", "-");
+  }
+  if (family === "count") return `${amount}-count`;
+  const items = `${amount}-${amount === 1 ? family.slice(0, -1) : family}`;
+  return each ? `${items}-${each.value}${each.unit}` : items;
 }

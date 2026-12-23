@@ -40,6 +40,7 @@ Run `pnpm check`, `pnpm test run` and `pnpm build` before calling a change done.
 - The site has no server at runtime. Anything that needs one does not fit.
 - Files in `src/lib` and `crawler` import each other with relative paths ending in `.ts`, because Node runs the crawler without a build step. The `#/` alias is for the site only.
 - Money is whole cents. Pack sizes are grams or item counts. See `src/lib/units.ts`.
+- Snapshots hold only what a shop states. A size taken from the same product at another listing is added after loading, by `borrowSizes` in `src/lib/borrow-sizes.ts`. Anything that compares offers runs them through it first.
 - Offer ids are `<shop>:<the shop's product handle>[:<pack label>]`. History is keyed on them, so changing how an id is built needs a migration of `data/history`.
 - Exported functions, types and constants get TSDoc when it says more than the name does, ex. units, what is skipped, why. No comments that repeat the code.
 - Tests sit next to the file they cover, as `<name>.test.ts`.

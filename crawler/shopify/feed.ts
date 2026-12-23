@@ -26,6 +26,8 @@ export const ShopifyProductSchema = z.object({
   handle: z.string().min(1),
   vendor: z.string(),
   product_type: z.string(),
+  /** The description, read only for a pack size the title leaves out. */
+  body_html: z.string().nullish(),
   tags: z.array(z.string()),
   variants: z.array(ShopifyVariantSchema).min(1),
   images: z.array(z.object({ src: z.url() })),

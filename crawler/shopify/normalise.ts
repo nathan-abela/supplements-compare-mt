@@ -1,6 +1,7 @@
 import type { Shop } from "../../src/lib/shops.ts";
 import { assemble, tidyBrand } from "../offer-parts.ts";
 import type { NormaliseResult, Sellable } from "../offer-parts.ts";
+import { specSizes } from "../size-hint.ts";
 import { classify } from "./rules.ts";
 import { ShopifyProductSchema } from "./feed.ts";
 import type { ShopifyProduct, ShopifyVariant } from "./feed.ts";
@@ -65,6 +66,7 @@ export function normaliseShopify(
         title: product.title,
         brand: tidyBrand(product.vendor, shop.name),
         imageUrl: product.images[0]?.src ?? null,
+        sizeHint: specSizes(product.body_html, product.title),
       },
       rule: classify(shop.id, product),
       sellables: toSellables(product),

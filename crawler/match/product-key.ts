@@ -1,4 +1,5 @@
 import type { Offer } from "../../src/lib/offer-schema.ts";
+import { packSizeSlug } from "../../src/lib/units.ts";
 import type { PackSize } from "../../src/lib/units.ts";
 import { NAME_ALIASES } from "./aliases.ts";
 import { brandPrefixLength, resolveBrand } from "./brands.ts";
@@ -43,7 +44,7 @@ const SIZES = [
     String.raw`(?<![\d.,])${NUMBER}\s*(?:kgs?|g|gr|gms?|grams?|ml|l|lt|ltr|litres?|lbs?|oz)\b`,
     "g",
   ),
-  /\b\d+\s*(?:veg(?:e|an|gie)?\s*)?(?:v?caps?|capsules?|tabs?|tablets?|soft\s?gels?|gels|gummies|chewables?|lozenges|sachets?|sticks?|pcs|pieces|bars?|shots?|cans?|bottles?|ampoules?|pack)\b/g,
+  /\b\d+\s*(?:veg(?:e|an|gie)?\s*)?(?:v?caps?|capsules?|tabs?|tablets?|tbl|soft\s?gels?|gels|gummies|chewables?|lozenges|sachets?|sticks?|pcs|pieces|bars?|shots?|cans?|bottles?|ampoules?|pack)\b/g,
 ];
 /** Units that follow a number, for closing the gap in "500 ml". */
 const SPACED_UNIT = /(\d)\s+(kg|g|ml|l|caps|capsules|tabs|tablets|servings)\b/g;
@@ -160,15 +161,6 @@ function titleCase(words: string[]): string {
   return words.map((word) => word[0].toUpperCase() + word.slice(1)).join(" ");
 }
 
-/** Ex. "2kg", "60-count" or "12-drinks-330ml". A can's volume counts, since 330ml and 500ml are two products. */
-function sizeSlug(packSize: PackSize): string {
-  const { family, amount, each } = packSize;
-  if (family === "weight") return slugify(amount >= 1000 ? `${amount / 1000}kg` : `${amount}g`);
-  if (family === "count") return `${amount}-count`;
-  const items = `${amount}-${amount === 1 ? family.slice(0, -1) : family}`;
-  return each ? `${items}-${slugify(`${each.value}${each.unit}`)}` : items;
-}
-
 /**
  * The name an alias gives, if any. An alias can be tied to one pack size or
  * one unit family, ex. "abe @drinks", for a name that means two products.
@@ -176,7 +168,7 @@ function sizeSlug(packSize: PackSize): string {
 function resolveAlias(brand: Brand, written: string, packSize: PackSize | null): string {
   const aliases = NAME_ALIASES[brand.slug];
   if (!aliases) return written;
-  const scopes = packSize ? [sizeSlug(packSize), packSize.family] : ["unsized"];
+  const scopes = packSize ? [packSizeSlug(packSize), packSize.family] : ["unsized"];
   const scoped = scopes.map((scope) => aliases[`${written} @${scope}`]).find(Boolean);
   return scoped ?? aliases[written] ?? written;
 }
@@ -198,7 +190,7 @@ export function identifyProduct(source: ProductSource): ProductIdentity | null {
   if (!written) return null;
 
   const name = resolveAlias(brand, written, source.packSize);
-  const size = source.packSize ? sizeSlug(source.packSize) : "";
+  const size = source.packSize ? packSizeSlug(source.packSize) : "";
   return {
     key: [brand.slug, slugify(name), size].filter(Boolean).join("-"),
     brand: brand.name,

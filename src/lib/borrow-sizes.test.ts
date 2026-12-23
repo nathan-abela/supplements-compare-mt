@@ -1,0 +1,95 @@
+import { describe, expect, it } from "vite-plus/test";
+
+import { borrowSizes } from "./borrow-sizes.ts";
+import type { Offer } from "./offer-schema.ts";
+import type { ShopId } from "./shops.ts";
+
+const CAPSULES_60: Offer["packSize"] = { family: "count", amount: 60 };
+
+function offer(shop: ShopId, priceCents: number, patch: Partial<Offer> = {}): Offer {
+  return {
+    id: `${shop}:vitality-d3-k2:${priceCents}`,
+    shop,
+    url: "https://example.com/product",
+    title: "Applied Nutrition Vitality Vitamin D3 & Vitamin K2",
+    brand: "Applied Nutrition",
+    category: "vitamins",
+    form: null,
+    packSize: null,
+    packSizeFlags: [],
+    flavours: [],
+    priceCents,
+    compareAtCents: null,
+    inStock: true,
+    imageUrl: null,
+    productKey: "applied-nutrition-vitality-vitamin-d3-vitamin-k2",
+    ...patch,
+  };
+}
+
+function sized(shop: ShopId, priceCents: number, patch: Partial<Offer> = {}): Offer {
+  return offer(shop, priceCents, {
+    form: "capsules",
+    packSize: CAPSULES_60,
+    productKey: "applied-nutrition-vitality-vitamin-d3-vitamin-k2-60-count",
+    ...patch,
+  });
+}
+
+function borrowed(offers: Offer[]): Offer | undefined {
+  return borrowSizes(offers).find((entry) => entry.packSizeFlags.includes("borrowed"));
+}
+
+describe("borrowSizes", () => {
+  it("copies the size and key of the same product at another shop", () => {
+    expect(
+      borrowed([sized("malta-elite-supps", 1750), offer("protein-malta", 1750)]),
+    ).toMatchObject({
+      shop: "protein-malta",
+      packSize: CAPSULES_60,
+      packSizeFlags: ["borrowed"],
+      productKey: "applied-nutrition-vitality-vitamin-d3-vitamin-k2-60-count",
+    });
+  });
+
+  it("accepts a close price for a shop's only unsized listing, and no more than close", () => {
+    expect(borrowed([sized("malta-elite-supps", 1750), offer("j-supps", 1399)])).toBeDefined();
+    expect(borrowed([sized("malta-elite-supps", 1750), offer("j-supps", 899)])).toBeUndefined();
+  });
+
+  it("wants an equal price when the shop lists the name twice without a size", () => {
+    const result = borrowSizes([
+      sized("malta-elite-supps", 1750),
+      offer("protein-malta", 1750),
+      offer("protein-malta", 1599),
+    ]);
+    expect(result.map((entry) => entry.packSize)).toEqual([CAPSULES_60, CAPSULES_60, null]);
+  });
+
+  it("wants an equal price next to a sized listing in the same shop", () => {
+    expect(borrowed([sized("protein-malta", 1750), offer("protein-malta", 1750)])).toBeDefined();
+    expect(borrowed([sized("protein-malta", 1750), offer("protein-malta", 1699)])).toBeUndefined();
+  });
+
+  it("borrows nothing when the sized listings disagree", () => {
+    const tub = sized("prime-health", 1750, {
+      packSize: { family: "count", amount: 120 },
+      productKey: "applied-nutrition-vitality-vitamin-d3-vitamin-k2-120-count",
+    });
+    expect(
+      borrowed([sized("malta-elite-supps", 1750), tub, offer("protein-malta", 1750)]),
+    ).toBeUndefined();
+  });
+
+  it("borrows nothing that does not fit the form, or from a flagged size", () => {
+    const powder = offer("protein-malta", 1750, { form: "powder" });
+    expect(borrowed([sized("malta-elite-supps", 1750), powder])).toBeUndefined();
+    const doubtful = sized("malta-elite-supps", 1750, { packSizeFlags: ["ambiguous"] });
+    expect(borrowed([doubtful, offer("protein-malta", 1750)])).toBeUndefined();
+  });
+
+  it("leaves offers that have a size as they are", () => {
+    const offers = [sized("malta-elite-supps", 1750), sized("protein-malta", 1750)];
+    expect(borrowSizes(offers)).toEqual(offers);
+  });
+});

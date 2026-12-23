@@ -39,7 +39,8 @@ export interface Listing {
   imageUrl: string | null;
   /**
    * Text that may state the pack size when the title does not, ex. the first
-   * line of the shop's description. Only read for an offer without a pack label.
+   * line of the shop's description. Only read for an offer without a pack
+   * label, and only believed when the parser has no doubt about it.
    */
   sizeHint?: string | null;
 }
@@ -118,6 +119,21 @@ function singleItem(label: string, rule: OfferClassification): ParsedPackSize | 
   return null;
 }
 
+/**
+ * The size a description states, for an offer whose title and label state
+ * none. A flagged reading is dropped, since no size is better than a wrong
+ * one. Accessories are skipped: a shaker's volume is not a pack size.
+ */
+function hintedSize(
+  listing: Listing,
+  label: string,
+  rule: OfferClassification,
+): ParsedPackSize | null {
+  if (!listing.sizeHint || label || rule.category === "accessories") return null;
+  const parsed = parsePackSize(listing.sizeHint, rule.form);
+  return parsed && parsed.flags.length === 0 ? parsed : null;
+}
+
 /** How many separate items a pack holds, 1 for a single tub or bottle. */
 function itemCount(size: PackSize): number {
   if (size.family === "bars" || size.family === "drinks") return size.amount;
@@ -185,9 +201,7 @@ export function buildOffers(
   return [...groups].flatMap(([label, group]) => {
     const price = pricing(group, listing);
     if (price.priceCents <= 0) return [];
-    const parsed =
-      readPackSize(label, listing.title, rule) ??
-      (listing.sizeHint && !label ? parsePackSize(listing.sizeHint, rule.form) : null);
+    const parsed = readPackSize(label, listing.title, rule) ?? hintedSize(listing, label, rule);
     const title = label ? `${listing.title} - ${label}` : listing.title;
     const form = formOf(parsed, rule);
     const packSize = parsed?.size ?? null;

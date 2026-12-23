@@ -53,7 +53,7 @@ const ML_PER_UNIT: Record<string, number> = {
 const COUNT_NOUN_FORMS: [RegExp, Form][] = [
   [/^(?:soft|gel)/, "softgels"],
   [/^gumm/, "gummies"],
-  [/^(?:tab|chew|lozenge|pill)/, "tablets"],
+  [/^(?:tab|tbl|chew|lozenge|pill)/, "tablets"],
   [/^(?:cap|vcap)/, "capsules"],
 ];
 
@@ -81,9 +81,10 @@ const MULTIPACK_REVERSED = new RegExp(
   "g",
 );
 const COUNT_NOUN =
-  "(capsules?|caps?|v-?caps?|tablets?|tabs?|soft\\s?gels?|gel\\s?caps?|gummies|gummy|chewables?|chews|lozenges?|pills?)";
+  "(capsules?|caps?|v-?caps?|tablets?|tabs?|tbl|soft\\s?gels?|gel\\s?caps?|gummies|gummy|chewables?|chews|lozenges?|pills?)";
+/** A count, also when written as a multiplier, ex. "x90 caps". In "3 x 60 caps" the 3 stays a multiplier. */
 const COUNT = new RegExp(
-  `(?<![\\w.-])(\\d+)\\s*(?:veg(?:e|gie|an|etarian)?\\.?\\s*)?${COUNT_NOUN}${END}`,
+  `(?<![\\w.-])(?:(?<!\\d\\s?)x\\s?)?(\\d+)\\s*(?:veg(?:e|gie|an|etarian)?\\.?\\s*)?${COUNT_NOUN}${END}`,
   "g",
 );
 /** The count written after the noun, ex. "Tablets 60s". */
@@ -105,7 +106,7 @@ const BARE_MULTIPLIER = new RegExp(
 );
 
 const BAR_WORD = /\bbars?\b/;
-const DRINK_WORD = /\b(?:cans?|bottles?|rtd|drinks?|shots?)\b/;
+const DRINK_WORD = /\b(?:cans?|bottles?|rtd|drinks?|shots?|waters?|kombucha|tea)\b/;
 /** A weight followed by a nutrient word is a serving fact up to this size, ex. "35g protein". */
 const NUTRIENT_MAX_GRAMS = 100;
 

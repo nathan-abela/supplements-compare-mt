@@ -1,0 +1,41 @@
+import { describe, expect, it } from "vite-plus/test";
+
+import { specSizes } from "./size-hint.ts";
+
+describe("specSizes", () => {
+  it("takes the sizes out of a spec line and leaves servings and nutrients", () => {
+    expect(
+      specSizes("<h2>Vitamin D3</h2><p>90 TABLETS | 97G | 90 SERVINGS</p>", "AN Vitamin D3"),
+    ).toBe("90 TABLETS 97G");
+    expect(
+      specSizes(
+        "<p>Creatine Chews</p><p>3g Creatine | 30 Servings | 0g Sugar</p>",
+        "Creatine Chews",
+      ),
+    ).toBeNull();
+  });
+
+  it("reads a heading that repeats the title with a size", () => {
+    expect(
+      specSizes(
+        "<h1>BOUNTY PROTEIN POWDER 455G</h1><p>Helps enrich diets.</p>",
+        "Bounty Protein Powder",
+      ),
+    ).toBe("455G");
+    expect(specSizes("<p>Premium powder</p><p>120g tub</p>", "7Nutrition D-Mannose")).toBe("120g");
+  });
+
+  it("ignores doses, serving sizes and mixing instructions", () => {
+    const description = [
+      "<p>A powerful antioxidant.</p>",
+      "<p>Mix 1 level scoop (5g) with 250ml of cold water.</p>",
+      "<p>Each 50g serving provides 48g of carbohydrates.</p>",
+    ].join("");
+    expect(specSizes(description, "Applied Nutrition Critical Greens")).toBeNull();
+  });
+
+  it("stops reading spec lines after the top of the description", () => {
+    const filler = "<p>Supports recovery.</p>".repeat(10);
+    expect(specSizes(`${filler}<p>300g | 30 Servings</p>`, "Joint Complex")).toBeNull();
+  });
+});

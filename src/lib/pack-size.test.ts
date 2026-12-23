@@ -55,6 +55,10 @@ describe("counts", () => {
     ["Ashwagandha 600mg 60 V-Caps", ["count", 60]],
     ["Multivitamin Gummies 60 gummies", ["count", 60]],
     ["Magnesium Citrate 200 mg, 100 Tablets", ["count", 100]],
+    ["Bloat Aid x90 caps", ["count", 90]],
+    ["Melatonin Tablets X30 tabs", ["count", 30]],
+    ["Vitamin D3+K2 200tbl", ["count", 200]],
+    ["Vitamin C+ Zinc (120 tbl)", ["count", 120]],
     ["Animal Pak 44 packs", null],
   ])("%s", (text, expected) => check(text, expected));
 
@@ -98,6 +102,10 @@ describe("drinks", () => {
     ["Protein Shake RTD 330ml", ["drinks", 1]],
     ["Nocco BCAA 330ml cans - 12 pack", ["drinks", 12]],
     ["Pre-Workout Shot 60ml x 12", ["drinks", 12]],
+    ["Sparkling Protein Water 330ml Box of 12", ["drinks", 12]],
+    ["Organic Kombucha Yuzu 330ml", ["drinks", 1]],
+    ["Hi-Five Peach White Tea 250ml", ["drinks", 1]],
+    ["Green Tea Extract 500mg 60 caps", ["count", 60]],
   ])("%s", (text, expected) => check(text, expected));
 
   it("does not guess a family for a lone volume", () => {
