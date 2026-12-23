@@ -1,0 +1,354 @@
+import { AMOUNT_PRESETS, unitPriceCents } from "./amount.ts";
+import type { Product } from "./catalogue.ts";
+import { formatEuro } from "./money.ts";
+import { rankedFamily } from "./product-list.ts";
+import { SHOPS, shopById } from "./shops.ts";
+import type { ShopId } from "./shops.ts";
+import { slugify } from "./slug.ts";
+import { FORMS } from "./units.ts";
+import type { Form, UnitFamily } from "./units.ts";
+
+/** A unit price range in cents for the family's unit basis. A null end is open. */
+export interface PriceRange {
+  minCents: number | null;
+  /** Exclusive, so ranges that share an end do not overlap. */
+  maxCents: number | null;
+}
+
+/** What the visitor narrowed a category down to. Empty lists and nulls filter nothing. */
+export interface ListFilters {
+  forms: Form[];
+  shops: ShopId[];
+  /** Brand slugs, see `brandSlug`. */
+  brands: string[];
+  /** Ids of `SIZE_BUCKETS` of the ranked family. */
+  sizes: string[];
+  price: PriceRange | null;
+  inStock: boolean;
+  onSale: boolean;
+}
+
+export const NO_FILTERS: ListFilters = {
+  forms: [],
+  shops: [],
+  brands: [],
+  sizes: [],
+  price: null,
+  inStock: false,
+  onSale: false,
+};
+
+export const FORM_LABELS: Record<Form, string> = {
+  powder: "Powder",
+  capsules: "Capsules",
+  tablets: "Tablets",
+  softgels: "Softgels",
+  gummies: "Gummies",
+  bar: "Bars",
+  drink: "Drinks",
+  liquid: "Liquid",
+  other: "Other",
+};
+
+/** A pack size range in the family's base unit. `min` is inclusive, `max` exclusive, null is open. */
+export interface SizeBucket {
+  id: string;
+  label: string;
+  min: number | null;
+  max: number | null;
+}
+
+export const SIZE_BUCKETS: Record<UnitFamily, SizeBucket[]> = {
+  weight: [
+    { id: "under-300", label: "Under 300g", min: null, max: 300 },
+    { id: "300-600", label: "300-600g", min: 300, max: 600 },
+    { id: "600-1500", label: "600g-1.5kg", min: 600, max: 1500 },
+    { id: "over-1500", label: "Over 1.5kg", min: 1500, max: null },
+  ],
+  count: [
+    { id: "under-60", label: "Under 60", min: null, max: 60 },
+    { id: "60-120", label: "60-119", min: 60, max: 120 },
+    { id: "over-120", label: "120 or more", min: 120, max: null },
+  ],
+  bars: [
+    { id: "single", label: "Single bar", min: null, max: 2 },
+    { id: "box", label: "Box", min: 2, max: null },
+  ],
+  drinks: [
+    { id: "single", label: "Single drink", min: null, max: 2 },
+    { id: "box", label: "Pack", min: 2, max: null },
+  ],
+};
+
+/** The brand as it sits in the URL, ex. "applied-nutrition". Null for a product without a brand. */
+export function brandSlug({ brand }: Product): string | null {
+  return brand ? slugify(brand) : null;
+}
+
+/**
+ * The unit family a list is ranked in once Form is chosen: the family most
+ * listings of those forms are sold in. Only Form moves it, so ticking a shop
+ * or a brand never changes what the prices are compared on.
+ */
+export function familyFor(products: Product[], forms: Form[]): UnitFamily | null {
+  return rankedFamily(products.filter((product) => hasForm(product, forms)));
+}
+
+function hasForm({ form }: Product, forms: Form[]): boolean {
+  return forms.length === 0 || (form !== null && forms.includes(form));
+}
+
+function inBucket(amount: number, { min, max }: SizeBucket): boolean {
+  return (min === null || amount >= min) && (max === null || amount < max);
+}
+
+function hasSize({ packSize }: Product, sizes: string[], family: UnitFamily | null): boolean {
+  const buckets = family ? SIZE_BUCKETS[family].filter((bucket) => sizes.includes(bucket.id)) : [];
+  if (buckets.length === 0) return true;
+  return packSize?.family === family && buckets.some((bucket) => inBucket(packSize.amount, bucket));
+}
+
+/** The unit price of the product's shown shop, or null when it is not sold in the family. */
+function unitPriceOf({ packSize, shops }: Product, family: UnitFamily | null): number | null {
+  return packSize?.family === family ? unitPriceCents(shops[0].priceCents, packSize) : null;
+}
+
+function inPriceRange(cents: number | null, { minCents, maxCents }: PriceRange): boolean {
+  if (cents === null) return false;
+  return (minCents === null || cents >= minCents) && (maxCents === null || cents < maxCents);
+}
+
+/** A reduced price counts only while it can be bought, which is also when a row shows it. */
+function isReduced({ shops: [best] }: Product): boolean {
+  return best.inStock && best.compareAtCents !== null && best.compareAtCents > best.priceCents;
+}
+
+/**
+ * The products that pass every filter. With shops ticked, a product keeps only
+ * those shops' prices, so the price it shows and is ranked by is one the
+ * visitor can use. Stock, sale and unit price are then judged on that price.
+ *
+ * @param family The family unit prices and pack sizes are read in, see `familyFor`.
+ */
+export function filterProducts(
+  products: Product[],
+  filters: ListFilters,
+  family: UnitFamily | null,
+): Product[] {
+  const { forms, shops, brands, sizes, price, inStock, onSale } = filters;
+  return products
+    .map((product) =>
+      shops.length === 0
+        ? product
+        : { ...product, shops: product.shops.filter(({ shop }) => shops.includes(shop)) },
+    )
+    .filter(
+      (product) =>
+        product.shops.length > 0 &&
+        hasForm(product, forms) &&
+        (brands.length === 0 || brands.includes(brandSlug(product) ?? "")) &&
+        hasSize(product, sizes, family) &&
+        (!inStock || product.shops[0].inStock) &&
+        (!onSale || isReduced(product)) &&
+        (!price || inPriceRange(unitPriceOf(product, family), price)),
+    );
+}
+
+/** One choice of a filter group, with how many products it would list. */
+export interface FilterOption<Id extends string = string> {
+  id: Id;
+  label: string;
+  count: number;
+}
+
+/**
+ * Unit prices as bars of equal width. The last bar also holds everything above
+ * it, so a few dear outliers do not flatten the rest.
+ */
+export interface PriceHistogram {
+  /** The low end of the first bar, in cents. */
+  startCents: number;
+  /** The width of one bar, in cents. */
+  stepCents: number;
+  /** Products per bar. Empty when nothing has a unit price. */
+  bars: number[];
+  /** The highest unit price, which can sit far above the last bar's low end. */
+  maxCents: number;
+}
+
+/** Every group's choices for the sidebar, counted with the other groups' filters applied. */
+export interface FilterFacets {
+  forms: FilterOption<Form>[];
+  shops: FilterOption<ShopId>[];
+  /** Most products first. */
+  brands: FilterOption[];
+  sizes: FilterOption[];
+  histogram: PriceHistogram;
+}
+
+const BAR_COUNT = 20;
+/** The share of unit prices the bars are spread over. The rest lands in the last bar. */
+const SPREAD_SHARE = 0.95;
+
+/** The smallest of 1, 2 and 5 times a power of ten that is at least `cents`. */
+function roundStep(cents: number): number {
+  const magnitude = 10 ** Math.floor(Math.log10(Math.max(cents, 1)));
+  return [1, 2, 5, 10].map((factor) => factor * magnitude).find((step) => step >= cents) ?? 1;
+}
+
+/** Spreads unit prices, in cents, over at most 20 bars with a round width. */
+export function priceHistogram(unitPrices: number[]): PriceHistogram {
+  if (unitPrices.length === 0) return { startCents: 0, stepCents: 1, bars: [], maxCents: 0 };
+  const sorted = unitPrices.toSorted((a, b) => a - b);
+  const spreadEnd = sorted[Math.ceil(sorted.length * SPREAD_SHARE) - 1];
+  const stepCents = roundStep((spreadEnd - sorted[0]) / BAR_COUNT);
+  const startCents = Math.floor(sorted[0] / stepCents) * stepCents;
+  const lastBar = Math.min(BAR_COUNT - 1, Math.floor((spreadEnd - startCents) / stepCents));
+  const bars = Array.from({ length: lastBar + 1 }, () => 0);
+  for (const cents of sorted) {
+    bars[Math.min(lastBar, Math.floor((cents - startCents) / stepCents))] += 1;
+  }
+  return { startCents, stepCents, bars, maxCents: sorted.at(-1) ?? 0 };
+}
+
+/**
+ * A price range as the two bar edges it covers, 0 to the number of bars.
+ * An open end sits at the outer edge.
+ */
+export function rangeToEdges(
+  price: PriceRange | null,
+  histogram: PriceHistogram,
+): [number, number] {
+  const { startCents, stepCents, bars } = histogram;
+  const edge = (cents: number | null, open: number): number =>
+    cents === null
+      ? open
+      : Math.min(bars.length, Math.max(0, Math.round((cents - startCents) / stepCents)));
+  return [edge(price?.minCents ?? null, 0), edge(price?.maxCents ?? null, bars.length)];
+}
+
+/** The price range between two bar edges. Null when it covers every bar. */
+export function edgesToRange(
+  [low, high]: readonly number[],
+  { startCents, stepCents, bars }: PriceHistogram,
+): PriceRange | null {
+  if (low <= 0 && high >= bars.length) return null;
+  return {
+    minCents: low <= 0 ? null : startCents + low * stepCents,
+    maxCents: high >= bars.length ? null : startCents + high * stepCents,
+  };
+}
+
+function countBy<Id extends string>(ids: (Id | null)[]): Map<Id, number> {
+  const counts = new Map<Id, number>();
+  for (const id of ids) if (id !== null) counts.set(id, (counts.get(id) ?? 0) + 1);
+  return counts;
+}
+
+/**
+ * The choices of every filter group. A group's counts ignore its own filter,
+ * so they say what ticking one more choice would list. Form is counted without
+ * pack size and unit price, which mean something else in another family, and
+ * always lists the forms in force so they can be turned off.
+ */
+export function filterFacets(
+  products: Product[],
+  filters: ListFilters,
+  family: UnitFamily | null,
+): FilterFacets {
+  const without = (patch: Partial<ListFilters>): Product[] =>
+    filterProducts(products, { ...filters, ...patch }, family);
+
+  const formCounts = countBy(
+    without({ forms: [], sizes: [], price: null }).map(({ form }) => form),
+  );
+  const brandPool = without({ brands: [] });
+  const brandCounts = countBy(brandPool.map(brandSlug));
+  const brandNames = new Map(brandPool.map((product) => [brandSlug(product), product.brand]));
+  const sized = without({ sizes: [] });
+  const unitPrices = without({ price: null })
+    .map((product) => unitPriceOf(product, family))
+    .filter((cents) => cents !== null);
+
+  return {
+    forms: FORMS.filter((id) => formCounts.has(id) || filters.forms.includes(id))
+      .map((id) => ({ id, label: FORM_LABELS[id], count: formCounts.get(id) ?? 0 }))
+      .sort((a, b) => b.count - a.count || FORMS.indexOf(a.id) - FORMS.indexOf(b.id)),
+    shops: SHOPS.map(({ id, name }) => ({
+      id,
+      label: name,
+      count: without({ shops: [id] }).length,
+    })),
+    brands: [...brandCounts]
+      .map(([id, count]) => ({ id, label: brandNames.get(id) ?? id, count }))
+      .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label)),
+    sizes: (family ? SIZE_BUCKETS[family] : []).map((bucket) => ({
+      id: bucket.id,
+      label: bucket.label,
+      count: sized.filter(
+        ({ packSize }) => packSize?.family === family && inBucket(packSize.amount, bucket),
+      ).length,
+    })),
+    histogram: priceHistogram(unitPrices),
+  };
+}
+
+/** One filter in force, as the removable chip under the toolbar. */
+export interface ActiveFilter {
+  /** Unique among the active filters, ex. "shop:boost". */
+  key: string;
+  label: string;
+  /** The filters with this one taken out. */
+  rest: ListFilters;
+}
+
+function priceLabel({ minCents, maxCents }: PriceRange, family: UnitFamily | null): string {
+  const unit = family ? ` per ${AMOUNT_PRESETS[family].unitLabel}` : "";
+  if (minCents === null) return `Under ${formatEuro(maxCents ?? 0)}${unit}`;
+  if (maxCents === null) return `From ${formatEuro(minCents)}${unit}`;
+  return `${formatEuro(minCents)}-${formatEuro(maxCents)}${unit}`;
+}
+
+/**
+ * Every filter in force, in the sidebar's order. A pack size of another
+ * family is skipped, since it filters nothing.
+ *
+ * @param brandNames Brand slug to the brand as written, for the chip's text.
+ */
+export function activeFilters(
+  filters: ListFilters,
+  family: UnitFamily | null,
+  brandNames: ReadonlyMap<string, string>,
+): ActiveFilter[] {
+  const { forms, shops, brands, sizes, price, inStock, onSale } = filters;
+  const drop = <Value>(values: Value[], value: Value): Value[] =>
+    values.filter((other) => other !== value);
+  const buckets = (family ? SIZE_BUCKETS[family] : []).filter(({ id }) => sizes.includes(id));
+  return [
+    ...(price
+      ? [{ key: "price", label: priceLabel(price, family), rest: { ...filters, price: null } }]
+      : []),
+    ...forms.map((form) => ({
+      key: `form:${form}`,
+      label: `Form: ${FORM_LABELS[form]}`,
+      rest: { ...filters, forms: drop(forms, form) },
+    })),
+    ...shops.map((shop) => ({
+      key: `shop:${shop}`,
+      label: `Shop: ${shopById(shop).name}`,
+      rest: { ...filters, shops: drop(shops, shop) },
+    })),
+    ...brands.map((brand) => ({
+      key: `brand:${brand}`,
+      label: `Brand: ${brandNames.get(brand) ?? brand}`,
+      rest: { ...filters, brands: drop(brands, brand) },
+    })),
+    ...buckets.map(({ id, label }) => ({
+      key: `size:${id}`,
+      label: `Size: ${label}`,
+      rest: { ...filters, sizes: drop(sizes, id) },
+    })),
+    ...(inStock ? [{ key: "stock", label: "In stock", rest: { ...filters, inStock: false } }] : []),
+    ...(onSale ? [{ key: "sale", label: "On sale", rest: { ...filters, onSale: false } }] : []),
+  ];
+}

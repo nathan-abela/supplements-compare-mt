@@ -2,8 +2,11 @@ import * as z from "zod";
 
 import { AMOUNT_PRESETS } from "./amount.ts";
 import { CATEGORY_IDS } from "./categories.ts";
+import type { ListFilters, PriceRange } from "./list-filters.ts";
 import { SORT_KEYS } from "./product-list.ts";
 import type { Sort, SortKey } from "./product-list.ts";
+import { SHOP_IDS } from "./shops.ts";
+import { FORMS } from "./units.ts";
 import type { UnitFamily } from "./units.ts";
 
 /** Every category at once. It mixes unit families, so nothing in it is ranked by amount. */
@@ -13,6 +16,16 @@ export const VIEWS = ["list", "grid"] as const;
 export type View = (typeof VIEWS)[number];
 
 const SORT_VALUES = SORT_KEYS.flatMap((key) => [key, `-${key}`] as const);
+
+/**
+ * A comma separated list or a range. The router reads a value that looks like
+ * a number as one, ex. a brand called "1883", so those are turned back.
+ */
+const text = z
+  .union([z.string().min(1), z.number().transform(String)])
+  .optional()
+  .catch(undefined);
+const flag = z.literal(1).optional().catch(undefined);
 
 /**
  * The list's state as it sits in the URL. Anything that does not parse falls
@@ -30,6 +43,20 @@ export const ListSearchSchema = z.object({
   /** A sort key, with a leading "-" for descending. */
   sort: z.enum(SORT_VALUES).optional().catch(undefined),
   view: z.enum(VIEWS).optional().catch(undefined),
+  /** Forms, ex. "powder,capsules". */
+  form: text,
+  /** Shop ids, ex. "protein-malta,boost". */
+  shop: text,
+  /** Brand slugs, ex. "applied-nutrition". */
+  brand: text,
+  /** Pack size bucket ids of the ranked family, ex. "300-600". */
+  size: text,
+  /** A unit price range in euros, ex. "3.6-8". "0-8" has no low end and "3.6-" no high end. */
+  price: text,
+  /** In stock only. */
+  stock: flag,
+  /** On sale only. */
+  sale: flag,
 });
 
 export type ListSearch = z.infer<typeof ListSearchSchema>;
@@ -56,4 +83,69 @@ export function sortValue(sort: Sort, family: UnitFamily | null): ListSearch["so
 export function resolveAmount(value: number | undefined, family: UnitFamily): number {
   const { presets, default: fallback } = AMOUNT_PRESETS[family];
   return value !== undefined && presets.includes(value) ? value : fallback;
+}
+
+/** The URL keys that hold filters. Clearing these clears every filter. */
+export type FilterSearch = Pick<
+  ListSearch,
+  "form" | "shop" | "brand" | "size" | "price" | "stock" | "sale"
+>;
+
+const PRICE_RANGE = /^(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)?$/;
+
+function listOf(value: string | undefined): string[] {
+  return value?.split(",").filter(Boolean) ?? [];
+}
+
+function known<Id extends string>(value: string | undefined, ids: readonly Id[]): Id[] {
+  return ids.filter((id) => listOf(value).includes(id));
+}
+
+function priceOf(value: string | undefined): PriceRange | null {
+  const [, low, high] = value?.match(PRICE_RANGE) ?? [];
+  if (low === undefined) return null;
+  const minCents = Math.round(Number(low) * 100);
+  return {
+    minCents: minCents === 0 ? null : minCents,
+    maxCents: high === undefined ? null : Math.round(Number(high) * 100),
+  };
+}
+
+/** The filters a URL asks for. Forms and shops that do not exist are dropped. */
+export function filtersFromSearch(search: FilterSearch): ListFilters {
+  return {
+    forms: known(search.form, FORMS),
+    shops: known(search.shop, SHOP_IDS),
+    brands: listOf(search.brand),
+    sizes: listOf(search.size),
+    price: priceOf(search.price),
+    inStock: search.stock === 1,
+    onSale: search.sale === 1,
+  };
+}
+
+/** Every filter key, present even when undefined, so writing it to the URL removes what was there. */
+export interface FilterSearchPatch {
+  form: string | undefined;
+  shop: string | undefined;
+  brand: string | undefined;
+  size: string | undefined;
+  price: string | undefined;
+  stock: 1 | undefined;
+  sale: 1 | undefined;
+}
+
+/** Filters as URL values. A filter that narrows nothing is undefined, which leaves its key out. */
+export function filtersToSearch(filters: ListFilters): FilterSearchPatch {
+  const { forms, shops, brands, sizes, price, inStock, onSale } = filters;
+  const euros = (cents: number | null): string => (cents === null ? "" : String(cents / 100));
+  return {
+    form: forms.join(",") || undefined,
+    shop: shops.join(",") || undefined,
+    brand: brands.join(",") || undefined,
+    size: sizes.join(",") || undefined,
+    price: price ? `${euros(price.minCents) || "0"}-${euros(price.maxCents)}` : undefined,
+    stock: inStock ? 1 : undefined,
+    sale: onSale ? 1 : undefined,
+  };
 }

@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { ListSearchSchema, resolveAmount, resolveSort, sortValue } from "./list-search.ts";
+import {
+  filtersFromSearch,
+  filtersToSearch,
+  ListSearchSchema,
+  resolveAmount,
+  resolveSort,
+  sortValue,
+} from "./list-search.ts";
 
 describe("ListSearchSchema", () => {
   it("falls back to defaults for values it does not know", () => {
@@ -42,5 +49,47 @@ describe("resolveAmount", () => {
     expect(resolveAmount(500, "weight")).toBe(500);
     expect(resolveAmount(1000, "count")).toBe(120);
     expect(resolveAmount(undefined, "bars")).toBe(12);
+  });
+});
+
+describe("filters in the URL", () => {
+  it("reads lists, a price range and the two switches", () => {
+    const search = ListSearchSchema.parse({
+      form: "powder,nonsense",
+      shop: "boost,protein-malta",
+      brand: 1883,
+      size: "300-600",
+      price: "3.6-8",
+      stock: 1,
+      sale: "yes",
+    });
+    expect(filtersFromSearch(search)).toEqual({
+      forms: ["powder"],
+      shops: ["protein-malta", "boost"],
+      brands: ["1883"],
+      sizes: ["300-600"],
+      price: { minCents: 360, maxCents: 800 },
+      inStock: true,
+      onSale: false,
+    });
+  });
+
+  it("reads open price ranges", () => {
+    expect(filtersFromSearch({ price: "0-8" }).price).toEqual({ minCents: null, maxCents: 800 });
+    expect(filtersFromSearch({ price: "3.6-" }).price).toEqual({ minCents: 360, maxCents: null });
+    expect(filtersFromSearch({ price: "cheap" }).price).toBeNull();
+  });
+
+  it("writes filters back, leaving out what narrows nothing", () => {
+    const filters = filtersFromSearch({ shop: "boost", price: "0-8", stock: 1 });
+    expect(filtersToSearch(filters)).toEqual({
+      form: undefined,
+      shop: "boost",
+      brand: undefined,
+      size: undefined,
+      price: "0-8",
+      stock: 1,
+      sale: undefined,
+    });
   });
 });

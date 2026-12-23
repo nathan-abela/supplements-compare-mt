@@ -1,0 +1,208 @@
+import { describe, expect, it } from "vite-plus/test";
+
+import type { Product, ShopPrice } from "./catalogue.ts";
+import {
+  activeFilters,
+  edgesToRange,
+  familyFor,
+  filterFacets,
+  filterProducts,
+  NO_FILTERS,
+  priceHistogram,
+  rangeToEdges,
+} from "./list-filters.ts";
+import type { ShopId } from "./shops.ts";
+
+function price(shop: ShopId, priceCents: number, patch: Partial<ShopPrice> = {}): ShopPrice {
+  return {
+    shop,
+    url: "https://example.com",
+    priceCents,
+    compareAtCents: null,
+    inStock: true,
+    ...patch,
+  };
+}
+
+function product(key: string, shops: ShopPrice[], patch: Partial<Product> = {}): Product {
+  return {
+    key,
+    brand: "Applied Nutrition",
+    name: key,
+    category: "creatine",
+    form: "powder",
+    packSize: { family: "weight", amount: 500 },
+    flavours: [],
+    imageUrl: null,
+    shops,
+    offerCount: shops.length,
+    ...patch,
+  };
+}
+
+const tub = product("tub", [price("prime-health", 2000), price("protein-malta", 2500)]);
+const smallTub = product("small-tub", [price("protein-malta", 1500, { compareAtCents: 1800 })], {
+  brand: "Leap Nutrition",
+  packSize: { family: "weight", amount: 250 },
+});
+const capsules = product("capsules", [price("boost", 1200, { inStock: false })], {
+  brand: "Now Foods",
+  form: "capsules",
+  packSize: { family: "count", amount: 120 },
+});
+const unsized = product("unsized", [price("boost", 900)], { brand: null, packSize: null });
+const all = [tub, smallTub, capsules, unsized];
+
+const keys = (products: Product[]): string[] => products.map(({ key }) => key);
+
+describe("familyFor", () => {
+  it("follows the Form filter and nothing else", () => {
+    expect(familyFor(all, [])).toBe("weight");
+    expect(familyFor(all, ["capsules"])).toBe("count");
+  });
+});
+
+describe("filterProducts", () => {
+  it("keeps everything without filters", () => {
+    expect(filterProducts(all, NO_FILTERS, "weight")).toEqual(all);
+  });
+
+  it("shows a ticked shop's own price, not a cheaper one elsewhere", () => {
+    const [found] = filterProducts(all, { ...NO_FILTERS, shops: ["protein-malta"] }, "weight");
+    expect(found.key).toBe("tub");
+    expect(found.shops).toEqual([price("protein-malta", 2500)]);
+  });
+
+  it("filters by form, brand, stock and sale", () => {
+    expect(keys(filterProducts(all, { ...NO_FILTERS, forms: ["capsules"] }, "count"))).toEqual([
+      "capsules",
+    ]);
+    expect(
+      keys(filterProducts(all, { ...NO_FILTERS, brands: ["leap-nutrition"] }, "weight")),
+    ).toEqual(["small-tub"]);
+    expect(keys(filterProducts(all, { ...NO_FILTERS, inStock: true }, "weight"))).toEqual([
+      "tub",
+      "small-tub",
+      "unsized",
+    ]);
+    expect(keys(filterProducts(all, { ...NO_FILTERS, onSale: true }, "weight"))).toEqual([
+      "small-tub",
+    ]);
+    const soldOut = product("sold-out", [
+      price("boost", 900, { compareAtCents: 1200, inStock: false }),
+    ]);
+    expect(filterProducts([soldOut], { ...NO_FILTERS, onSale: true }, "weight")).toEqual([]);
+  });
+
+  it("reads pack sizes in the ranked family only", () => {
+    expect(keys(filterProducts(all, { ...NO_FILTERS, sizes: ["under-300"] }, "weight"))).toEqual([
+      "small-tub",
+    ]);
+    expect(keys(filterProducts(all, { ...NO_FILTERS, sizes: ["300-600"] }, "weight"))).toEqual([
+      "tub",
+    ]);
+    expect(filterProducts(all, { ...NO_FILTERS, sizes: ["300-600"] }, "count")).toEqual(all);
+  });
+
+  it("drops what has no unit price when a price range is set", () => {
+    const range = { minCents: 400, maxCents: 600 };
+    expect(keys(filterProducts(all, { ...NO_FILTERS, price: range }, "weight"))).toEqual(["tub"]);
+    const open = { minCents: 600, maxCents: null };
+    expect(keys(filterProducts(all, { ...NO_FILTERS, price: open }, "weight"))).toEqual([
+      "small-tub",
+    ]);
+  });
+});
+
+describe("priceHistogram", () => {
+  it("spreads prices over round steps", () => {
+    expect(priceHistogram([360, 400, 480, 560, 600])).toEqual({
+      startCents: 360,
+      stepCents: 20,
+      bars: [1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1],
+      maxCents: 600,
+    });
+  });
+
+  it("puts dear outliers in the last bar", () => {
+    const prices = [...Array.from({ length: 40 }, (_, index) => 300 + index * 10), 9000];
+    const { bars, stepCents } = priceHistogram(prices);
+    expect(stepCents).toBe(20);
+    expect(bars).toHaveLength(20);
+    expect(bars.at(-1)).toBe(3);
+  });
+
+  it("is empty without prices", () => {
+    expect(priceHistogram([]).bars).toEqual([]);
+  });
+});
+
+describe("price range and bar edges", () => {
+  const histogram = {
+    startCents: 300,
+    stepCents: 20,
+    bars: Array.from({ length: 20 }, () => 1),
+    maxCents: 700,
+  };
+
+  it("turns edges into a range, open at the outer edges", () => {
+    expect(edgesToRange([0, 20], histogram)).toBeNull();
+    expect(edgesToRange([2, 20], histogram)).toEqual({ minCents: 340, maxCents: null });
+    expect(edgesToRange([0, 5], histogram)).toEqual({ minCents: null, maxCents: 400 });
+  });
+
+  it("puts a range back on the nearest edges", () => {
+    expect(rangeToEdges(null, histogram)).toEqual([0, 20]);
+    expect(rangeToEdges({ minCents: 340, maxCents: null }, histogram)).toEqual([2, 20]);
+    expect(rangeToEdges({ minCents: 0, maxCents: 99_999 }, histogram)).toEqual([0, 20]);
+  });
+});
+
+describe("filterFacets", () => {
+  it("counts a group without its own filter", () => {
+    const { shops, forms, brands } = filterFacets(
+      all,
+      { ...NO_FILTERS, shops: ["boost"] },
+      "weight",
+    );
+    expect(shops.map(({ id, count }) => [id, count])).toContainEqual(["protein-malta", 2]);
+    expect(shops.map(({ id, count }) => [id, count])).toContainEqual(["boost", 2]);
+    expect(forms).toEqual([
+      { id: "powder", label: "Powder", count: 1 },
+      { id: "capsules", label: "Capsules", count: 1 },
+    ]);
+    expect(brands).toEqual([{ id: "now-foods", label: "Now Foods", count: 1 }]);
+  });
+
+  it("counts pack sizes and unit prices in the ranked family", () => {
+    const { sizes, histogram } = filterFacets(all, NO_FILTERS, "weight");
+    expect(sizes.map(({ id, count }) => [id, count])).toEqual([
+      ["under-300", 1],
+      ["300-600", 1],
+      ["600-1500", 0],
+      ["over-1500", 0],
+    ]);
+    expect(histogram.bars.reduce((sum, bar) => sum + bar, 0)).toBe(2);
+  });
+});
+
+describe("activeFilters", () => {
+  it("lists each filter with what is left without it", () => {
+    const filters = {
+      ...NO_FILTERS,
+      shops: ["boost" as const, "protein-malta" as const],
+      sizes: ["300-600", "under-60"],
+      price: { minCents: 360, maxCents: null },
+      inStock: true,
+    };
+    const active = activeFilters(filters, "weight", new Map());
+    expect(active.map(({ label }) => label)).toEqual([
+      "From €3.60 per 100g",
+      "Shop: Boost",
+      "Shop: Protein Malta",
+      "Size: 300-600g",
+      "In stock",
+    ]);
+    expect(active[1].rest.shops).toEqual(["protein-malta"]);
+  });
+});
