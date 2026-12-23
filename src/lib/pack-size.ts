@@ -1,0 +1,267 @@
+import type { Form, PackSize, PackSizeFlag, UnitFamily } from "./units.ts";
+
+/** A pack size read from text, with the doubts about it. */
+export interface ParsedPackSize {
+  size: PackSize;
+  flags: PackSizeFlag[];
+  /** Set when the text names the form, ex. "90 softgels". */
+  detectedForm?: Form;
+}
+
+interface Measure {
+  value: number;
+  unit: "g" | "ml";
+}
+
+interface Multipack {
+  count: number;
+  each: Measure;
+}
+
+interface WeightCandidate {
+  grams: number;
+  isNutrient: boolean;
+}
+
+const GRAMS_PER_UNIT: Record<string, number> = {
+  kg: 1000,
+  kgs: 1000,
+  kilo: 1000,
+  kilos: 1000,
+  g: 1,
+  gr: 1,
+  gm: 1,
+  gms: 1,
+  gram: 1,
+  grams: 1,
+  lb: 453.592,
+  lbs: 453.592,
+  oz: 28.3495,
+};
+
+const ML_PER_UNIT: Record<string, number> = {
+  ml: 1,
+  cl: 10,
+  l: 1000,
+  ltr: 1000,
+  litre: 1000,
+  litres: 1000,
+  liter: 1000,
+  liters: 1000,
+};
+
+const COUNT_NOUN_FORMS: [RegExp, Form][] = [
+  [/^(?:soft|gel)/, "softgels"],
+  [/^gumm/, "gummies"],
+  [/^(?:tab|chew|lozenge|pill)/, "tablets"],
+  [/^(?:cap|vcap)/, "capsules"],
+];
+
+/** Plausible pack sizes per family. Anything outside is flagged, not dropped. */
+const RANGES: Record<UnitFamily, [min: number, max: number]> = {
+  weight: [20, 25_000],
+  count: [10, 1000],
+  bars: [1, 100],
+  drinks: [1, 100],
+};
+
+const NUMBER = String.raw`(\d+(?:\.\d+)?)`;
+/** Keeps a number from matching in the middle of a word or a decimal. */
+const START = String.raw`(?<![\w.])`;
+const END = String.raw`(?![\w-])`;
+const WEIGHT_UNIT = "(kilos?|kgs?|grams?|gms?|gr|g|lbs?|oz)";
+const VOLUME_UNIT = "(litres?|liters?|ltr|ml|cl|l)";
+const MEASURE_UNIT = "(kilos?|kgs?|grams?|gms?|gr|g|litres?|liters?|ltr|ml|cl|l)";
+/** A size typed straight onto the previous word, ex. "Vanilla6Kg". */
+const GLUED_MEASURE = new RegExp(`([a-z])(?=\\d+(?:\\.\\d+)?\\s*${MEASURE_UNIT}${END})`, "g");
+
+const MULTIPACK = new RegExp(`${START}(\\d+)\\s*x\\s*${NUMBER}\\s*${MEASURE_UNIT}${END}`, "g");
+const MULTIPACK_REVERSED = new RegExp(
+  `${START}${NUMBER}\\s*${MEASURE_UNIT}\\)?\\s*x\\s*(\\d+)${END}`,
+  "g",
+);
+const COUNT_NOUN =
+  "(capsules?|caps?|v-?caps?|tablets?|tabs?|soft\\s?gels?|gel\\s?caps?|gummies|gummy|chewables?|chews|lozenges?|pills?)";
+const COUNT = new RegExp(
+  `(?<![\\w.-])(\\d+)\\s*(?:veg(?:e|gie|an|etarian)?\\.?\\s*)?${COUNT_NOUN}${END}`,
+  "g",
+);
+/** The count written after the noun, ex. "Tablets 60s". */
+const COUNT_AFTER_NOUN = new RegExp(`\\b${COUNT_NOUN}\\s+(\\d+)s${END}`, "g");
+const PACK_OF = new RegExp(`(?:box|pack|case|tray)\\s+of\\s+(\\d+)${END}`, "g");
+const PACK_COUNT = new RegExp(
+  `${START}(\\d{1,3})\\s*-?\\s*(?:bars?|cans?|bottles?|shots?|ampoules?|vials?|packs?|pk)${END}`,
+  "g",
+);
+const VOLUME = new RegExp(`${START}${NUMBER}\\s*${VOLUME_UNIT}${END}`, "g");
+const WEIGHT = new RegExp(
+  `${START}${NUMBER}\\s*${WEIGHT_UNIT}${END}(\\s*(?:of\\s+)?(?:protein|carbs?|sugars?|fat|fibre|fiber|bcaas?|eaas?|caffeine|collagen|per\\b|/\\s*serving))?`,
+  "g",
+);
+/** A multiplier with no unit, ex. "x2" or "30x". */
+const BARE_MULTIPLIER = new RegExp(
+  `${START}x\\s?(\\d{1,2})(?![\\w.])|${START}(\\d{1,2})\\s?x(?![\\w.])`,
+  "g",
+);
+
+const BAR_WORD = /\bbars?\b/;
+const DRINK_WORD = /\b(?:cans?|bottles?|rtd|drinks?|shots?)\b/;
+/** A weight followed by a nutrient word is a serving fact up to this size, ex. "35g protein". */
+const NUTRIENT_MAX_GRAMS = 100;
+
+/** Lower-cases the text and evens out the ways shops write numbers and multipliers. */
+function normalise(text: string): string {
+  return text
+    .toLowerCase()
+    .replaceAll("×", "x")
+    .replace(/\s*\*\s*(?=\d)/g, " x")
+    .replace(/(\d),(\d{3})(?!\d)/g, "$1$2")
+    .replace(/(\d),(\d)/g, "$1.$2")
+    .replace(GLUED_MEASURE, "$1 ");
+}
+
+function toMeasure(value: number, unit: string): Measure {
+  const mlPerUnit = ML_PER_UNIT[unit];
+  if (mlPerUnit !== undefined) return { value: Math.round(value * mlPerUnit), unit: "ml" };
+  return { value: Math.round(value * (GRAMS_PER_UNIT[unit] ?? 1)), unit: "g" };
+}
+
+function formOfCountNoun(noun: string): Form {
+  const compact = noun.replace(/[\s-]/g, "");
+  return COUNT_NOUN_FORMS.find(([pattern]) => pattern.test(compact))?.[1] ?? "capsules";
+}
+
+function largest(values: number[]): number {
+  return Math.max(...values);
+}
+
+function isAmbiguous(values: number[]): boolean {
+  return new Set(values).size > 1;
+}
+
+/**
+ * Reads a pack size out of a product or variant title. Dosages (mg, IU) and
+ * serving counts are ignored. Returns null when the text holds no usable size.
+ */
+export function parsePackSize(text: string, form?: Form | null): ParsedPackSize | null {
+  let rest = normalise(text);
+  const flags = new Set<PackSizeFlag>();
+
+  const take = (pattern: RegExp, onMatch: (groups: (string | undefined)[]) => void): void => {
+    rest = rest.replace(pattern, (match: string, ...args: unknown[]) => {
+      onMatch([match, ...args.slice(0, -2)] as (string | undefined)[]);
+      return " ".repeat(match.length);
+    });
+  };
+
+  const multipacks: Multipack[] = [];
+  take(MULTIPACK, ([, count, value, unit]) => {
+    multipacks.push({ count: Number(count), each: toMeasure(Number(value), unit ?? "g") });
+  });
+  take(MULTIPACK_REVERSED, ([, value, unit, count]) => {
+    multipacks.push({ count: Number(count), each: toMeasure(Number(value), unit ?? "g") });
+  });
+
+  const counts: number[] = [];
+  let detectedForm: Form | undefined;
+  take(COUNT_AFTER_NOUN, ([, noun, count]) => {
+    counts.push(Number(count));
+    detectedForm ??= formOfCountNoun(noun ?? "");
+  });
+  take(COUNT, ([, count, noun]) => {
+    counts.push(Number(count));
+    detectedForm ??= formOfCountNoun(noun ?? "");
+  });
+
+  const packCounts: number[] = [];
+  take(PACK_OF, ([, count]) => packCounts.push(Number(count)));
+  take(PACK_COUNT, ([, count]) => packCounts.push(Number(count)));
+
+  const volumes: number[] = [];
+  take(VOLUME, ([, value, unit]) => volumes.push(toMeasure(Number(value), unit ?? "ml").value));
+
+  const weights: WeightCandidate[] = [];
+  take(WEIGHT, ([, value, unit, nutrientWord]) => {
+    const grams = toMeasure(Number(value), unit ?? "g").value;
+    weights.push({ grams, isNutrient: Boolean(nutrientWord) && grams <= NUTRIENT_MAX_GRAMS });
+  });
+
+  let bareMultiplier = 1;
+  take(BARE_MULTIPLIER, ([, before, after]) => {
+    bareMultiplier = Math.max(1, Number(before ?? after));
+  });
+
+  const realWeights = weights.filter((weight) => !weight.isNutrient).map((weight) => weight.grams);
+  const packWeights = realWeights.length > 0 ? realWeights : weights.map((weight) => weight.grams);
+  const gramMultipack = multipacks.find((pack) => pack.each.unit === "g");
+  const mlMultipack = multipacks.find((pack) => pack.each.unit === "ml");
+  const normalised = normalise(text);
+  const isBar = form ? form === "bar" : BAR_WORD.test(normalised);
+  const isDrink = form ? form === "drink" : DRINK_WORD.test(normalised) || Boolean(mlMultipack);
+
+  const finish = (size: PackSize, multiplier = 1): ParsedPackSize => {
+    const amount = size.amount * multiplier;
+    if (multiplier > 1) flags.add("multiplier");
+    const [min, max] = RANGES[size.family];
+    if (amount < min || amount > max) flags.add("out-of-range");
+    return { size: { ...size, amount }, flags: [...flags], detectedForm };
+  };
+
+  if (isBar) {
+    if (gramMultipack) {
+      return finish({ family: "bars", amount: gramMultipack.count, each: gramMultipack.each });
+    }
+    const each: Measure | undefined =
+      packWeights.length > 0 ? { value: largest(packWeights), unit: "g" } : undefined;
+    if (packCounts.length > 0) {
+      return finish({ family: "bars", amount: largest(packCounts), each }, bareMultiplier);
+    }
+    if (each || bareMultiplier > 1) return finish({ family: "bars", amount: bareMultiplier, each });
+    return null;
+  }
+
+  if (isDrink) {
+    if (mlMultipack) {
+      return finish({ family: "drinks", amount: mlMultipack.count, each: mlMultipack.each });
+    }
+    const each: Measure | undefined =
+      volumes.length > 0 ? { value: largest(volumes), unit: "ml" } : undefined;
+    if (packCounts.length > 0) {
+      return finish({ family: "drinks", amount: largest(packCounts), each }, bareMultiplier);
+    }
+    if (each || bareMultiplier > 1) {
+      return finish({ family: "drinks", amount: bareMultiplier, each });
+    }
+  }
+
+  const multiplier = bareMultiplier * (packCounts.length > 0 ? largest(packCounts) : 1);
+  const prefersWeight = form === "powder" && (packWeights.length > 0 || Boolean(gramMultipack));
+
+  if (counts.length > 0 && !prefersWeight) {
+    if (isAmbiguous(counts)) flags.add("ambiguous");
+    const [min, max] = RANGES.count;
+    const plausible = counts.filter((count) => count >= min && count <= max);
+    return finish(
+      { family: "count", amount: largest(plausible.length > 0 ? plausible : counts) },
+      multiplier,
+    );
+  }
+
+  if (gramMultipack) {
+    return finish(
+      {
+        family: "weight",
+        amount: gramMultipack.count * gramMultipack.each.value,
+        each: gramMultipack.each,
+      },
+      multiplier,
+    );
+  }
+
+  if (packWeights.length > 0) {
+    if (isAmbiguous(packWeights) || realWeights.length === 0) flags.add("ambiguous");
+    return finish({ family: "weight", amount: largest(packWeights) }, multiplier);
+  }
+
+  return null;
+}

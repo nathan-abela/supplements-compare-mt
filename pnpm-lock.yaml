@@ -59,6 +59,9 @@ importers:
       tw-animate-css:
         specifier: ^1.5.0
         version: 1.5.0
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
     devDependencies:
       '@types/node':
         specifier: ^22.10.2
@@ -72,6 +75,9 @@ importers:
       '@vitejs/plugin-react':
         specifier: ^6.0.1
         version: 6.4.0(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@22.20.8)(jiti@2.7.0)(typescript@6.0.3))
+      playwright-core:
+        specifier: ^1.66.1
+        version: 1.66.1
       typescript:
         specifier: ^6.0.2
         version: 6.0.3
@@ -1982,6 +1988,11 @@ packages:
   pkg-up@3.1.0:
     resolution: {integrity: sha512-nDywThFk1i4BQK4twPQ6TA4RT8bDY96yeuCVBWL3ePARCiEKDRSrNGbFIgUJpLp+XeIR65v8ra7WuJOFUBtkMA==}
     engines: {node: '>=8'}
+
+  playwright-core@1.66.1:
+    resolution: {integrity: sha512-lP5efAl+gYWinAxY57w9Nmrx84KG5xTxwNkMp+wygEFVXHLLjSIoVqRqW0DgJlLcTdr4qOKjyiyMb3tLHxJBAg==}
+    engines: {node: '>=20'}
+    hasBin: true
 
   pngjs@7.0.0:
     resolution: {integrity: sha512-LKWqWJRhstyYo9pGvgor/ivk2w94eSjE3RGVuzLGlr3NmD8bf7RcYGze1mNdEHRP6TRP6rMuDHk5t44hnTRyow==}
@@ -4083,6 +4094,8 @@ snapshots:
   pkg-up@3.1.0:
     dependencies:
       find-up: 3.0.0
+
+  playwright-core@1.66.1: {}
 
   pngjs@7.0.0: {}
 

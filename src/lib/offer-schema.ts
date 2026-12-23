@@ -1,0 +1,115 @@
+import * as z from "zod";
+
+import { CATEGORY_IDS } from "./categories.ts";
+import { SHOP_IDS } from "./shops.ts";
+import { FORMS, PACK_SIZE_FLAGS, UNIT_FAMILIES } from "./units.ts";
+import type { PackSize } from "./units.ts";
+
+/** Money is stored as whole cents, so prices never pick up rounding errors. */
+const cents = z.int().positive();
+const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+
+export const PackSizeSchema = z.object({
+  family: z.enum(UNIT_FAMILIES),
+  amount: z.number().positive(),
+  each: z.object({ value: z.number().positive(), unit: z.enum(["g", "ml"]) }).optional(),
+}) satisfies z.ZodType<PackSize>;
+
+export const FlavourSchema = z.object({
+  name: z.string().min(1),
+  inStock: z.boolean(),
+});
+
+/** One product in one pack size at one shop. Flavours are collapsed into it. */
+export const OfferSchema = z
+  .object({
+    /** The shop id, the shop's own product handle and, when needed, the pack label. */
+    id: z.string().min(1),
+    shop: z.enum(SHOP_IDS),
+    url: z.url(),
+    /** As the shop writes it. Not cleaned up. */
+    title: z.string().min(1),
+    brand: z.string().min(1).nullable(),
+    category: z.enum(CATEGORY_IDS).nullable(),
+    form: z.enum(FORMS).nullable(),
+    /** Null when the shop states no size, so the offer has no unit price. */
+    packSize: PackSizeSchema.nullable(),
+    packSizeFlags: z.array(z.enum(PACK_SIZE_FLAGS)),
+    /** Empty when the shop sells a single unflavoured version. */
+    flavours: z.array(FlavourSchema),
+    /** The cheapest flavour that is in stock, or the cheapest of all when none is. */
+    priceCents: cents,
+    /** The shop's own "was" price. Null when the offer is not reduced. */
+    compareAtCents: cents.nullable(),
+    /** True when at least one flavour can be bought. */
+    inStock: z.boolean(),
+    imageUrl: z.url().nullable(),
+    /** Identity shared by the same product and pack size across shops. */
+    productKey: slug.nullable(),
+  })
+  .refine((offer) => offer.compareAtCents === null || offer.compareAtCents > offer.priceCents, {
+    path: ["compareAtCents"],
+    error: "compareAtCents must be above priceCents",
+  });
+
+/** Several products sold together at one price. */
+export const BundleSchema = z.object({
+  id: z.string().min(1),
+  shop: z.enum(SHOP_IDS),
+  url: z.url(),
+  title: z.string().min(1),
+  priceCents: cents,
+  compareAtCents: cents.nullable(),
+  inStock: z.boolean(),
+  imageUrl: z.url().nullable(),
+  /** What the bundle holds. Empty until the contents are entered by hand. */
+  items: z.array(z.object({ offerId: z.string().min(1), quantity: z.int().positive() })),
+});
+
+/** Everything one crawl of one shop found. */
+export const ShopSnapshotSchema = z
+  .object({
+    shop: z.enum(SHOP_IDS),
+    checkedAt: z.iso.date(),
+    offers: z.array(OfferSchema),
+    bundles: z.array(BundleSchema),
+  })
+  .superRefine((snapshot, context) => {
+    const seen = new Set<string>();
+    for (const [index, entry] of [...snapshot.offers, ...snapshot.bundles].entries()) {
+      if (entry.shop !== snapshot.shop) {
+        context.addIssue({
+          code: "custom",
+          message: `${entry.id} belongs to ${entry.shop}`,
+          path: [index],
+        });
+      }
+      if (seen.has(entry.id)) {
+        context.addIssue({ code: "custom", message: `Duplicate id ${entry.id}`, path: [index] });
+      }
+      seen.add(entry.id);
+    }
+  });
+
+/** The state of one offer from `date` until the next point. */
+export const PricePointSchema = z.object({
+  date: z.iso.date(),
+  priceCents: cents,
+  compareAtCents: cents.nullable(),
+  inStock: z.boolean(),
+  /** A hand-written remark, ex. "Black Friday". */
+  note: z.string().min(1).optional(),
+});
+
+/** Price points per offer id, oldest first. A point is added only when something changed. */
+export const ShopHistorySchema = z.object({
+  shop: z.enum(SHOP_IDS),
+  offers: z.record(z.string().min(1), z.array(PricePointSchema).min(1)),
+});
+
+export type Flavour = z.infer<typeof FlavourSchema>;
+export type Offer = z.infer<typeof OfferSchema>;
+export type Bundle = z.infer<typeof BundleSchema>;
+export type ShopSnapshot = z.infer<typeof ShopSnapshotSchema>;
+export type PricePoint = z.infer<typeof PricePointSchema>;
+export type ShopHistory = z.infer<typeof ShopHistorySchema>;
