@@ -1,0 +1,168 @@
+import { borrowSizes } from "./borrow-sizes.ts";
+import type { CategoryId } from "./categories.ts";
+import { thumbnailUrl } from "./images.ts";
+import type { Offer, ShopSnapshot } from "./offer-schema.ts";
+import { SHOP_IDS } from "./shops.ts";
+import type { ShopId } from "./shops.ts";
+import { slugify } from "./slug.ts";
+import { packSizeSlug } from "./units.ts";
+import type { Form, PackSize, PackSizeFlag } from "./units.ts";
+
+/** A size with one of these flags is not trusted to rank an offer. */
+const DOUBTFUL_FLAGS: readonly PackSizeFlag[] = ["ambiguous", "out-of-range", "suspect-multipack"];
+
+/** What one shop asks for a product: its cheapest listing, a buyable one first. */
+export interface ShopPrice {
+  shop: ShopId;
+  url: string;
+  priceCents: number;
+  /** The shop's own "was" price. Null when not reduced. */
+  compareAtCents: number | null;
+  inStock: boolean;
+}
+
+/** One product in one pack size, with every shop that lists it. */
+export interface Product {
+  /** The product key, or the offer id of a listing that has none. Unique in a catalogue. */
+  key: string;
+  brand: string | null;
+  /** Without brand, size and flavour, ex. "Critical Whey". */
+  name: string;
+  category: CategoryId | null;
+  form: Form | null;
+  /** Null when no shop states a size that can be trusted. */
+  packSize: PackSize | null;
+  /** Every flavour any shop lists, in alphabetical order. */
+  flavours: string[];
+  /** A shop's picture that may be loaded, see `thumbnailUrl`. */
+  imageUrl: string | null;
+  /** One entry per shop, the cheapest shop with stock first. */
+  shops: ShopPrice[];
+  /** How many listings were folded into this product. */
+  offerCount: number;
+}
+
+export interface Catalogue {
+  products: Product[];
+  /** The day of the latest crawl of any shop, as an ISO date. */
+  checkedAt: string;
+}
+
+function isDoubtful(offer: Offer): boolean {
+  return offer.packSizeFlags.some((flag) => DOUBTFUL_FLAGS.includes(flag));
+}
+
+function byStockThenPrice(a: ShopPrice, b: ShopPrice): number {
+  return (
+    Number(b.inStock) - Number(a.inStock) ||
+    a.priceCents - b.priceCents ||
+    SHOP_IDS.indexOf(a.shop) - SHOP_IDS.indexOf(b.shop)
+  );
+}
+
+function mostCommon<T>(values: (T | null)[]): T | null {
+  const counts = new Map<T, number>();
+  for (const value of values) {
+    if (value !== null) counts.set(value, (counts.get(value) ?? 0) + 1);
+  }
+  return [...counts].sort(([, a], [, b]) => b - a)[0]?.[0] ?? null;
+}
+
+/** Longer words in capitals are a shop shouting, not an abbreviation such as "BCAA". */
+const LONGEST_ABBREVIATION = 4;
+
+function capitalise(word: string): string {
+  return word.charAt(0).toUpperCase() + word.slice(1);
+}
+
+/**
+ * Writes a name slug the way the shops write its words, ex. "abe-pre-workout"
+ * becomes "ABE Pre Workout". A word no shop writes gets a capital letter, and
+ * so does a long word that is only ever written in capitals. Titles in
+ * capitals throughout say nothing about spelling and are skipped.
+ */
+export function displayName(nameSlug: string, titles: string[]): string {
+  const spellings = new Map<string, Map<string, number>>();
+  for (const title of titles) {
+    if (title === title.toUpperCase()) continue;
+    for (const written of title.match(/[\p{L}\p{N}]+/gu) ?? []) {
+      const counts = spellings.get(written.toLowerCase()) ?? new Map<string, number>();
+      counts.set(written, (counts.get(written) ?? 0) + 1);
+      spellings.set(written.toLowerCase(), counts);
+    }
+  }
+  return nameSlug
+    .split("-")
+    .map((word) => {
+      const counts = spellings.get(word);
+      const written = counts && [...counts].sort(([, a], [, b]) => b - a)[0][0];
+      const isShouted = written === written?.toUpperCase() && word.length > LONGEST_ABBREVIATION;
+      return written && !isShouted ? written : capitalise(word);
+    })
+    .join(" ");
+}
+
+/** The words of a product key between its brand and its pack size. */
+function nameSlug(offer: Offer, key: string): string | null {
+  if (!offer.brand) return null;
+  const size = offer.packSize ? `-${packSizeSlug(offer.packSize)}` : "";
+  const brand = `${slugify(offer.brand)}-`;
+  if (!key.startsWith(brand) || !key.endsWith(size)) return null;
+  return key.slice(brand.length, key.length - size.length) || null;
+}
+
+function toShopPrices(offers: Offer[]): ShopPrice[] {
+  const perShop = Map.groupBy(offers, (offer) => offer.shop);
+  return [...perShop.values()]
+    .map((listings) => listings.toSorted(byStockThenPrice)[0])
+    .map(({ shop, url, priceCents, compareAtCents, inStock }) => ({
+      shop,
+      url,
+      priceCents,
+      compareAtCents,
+      inStock,
+    }))
+    .sort(byStockThenPrice);
+}
+
+function toProduct(key: string, offers: Offer[]): Product {
+  const [first] = offers;
+  const slug = nameSlug(first, key);
+  const titles = offers.map((offer) => offer.title);
+  const flavours = new Map<string, string>();
+  for (const { name } of offers.flatMap((offer) => offer.flavours)) {
+    if (!flavours.has(name.toLowerCase())) flavours.set(name.toLowerCase(), name);
+  }
+  return {
+    key,
+    brand: first.brand,
+    name: slug ? displayName(slug, titles) : first.title.trim(),
+    category: mostCommon(offers.map((offer) => offer.category)),
+    form: mostCommon(offers.map((offer) => offer.form)),
+    packSize: isDoubtful(first) ? null : first.packSize,
+    flavours: [...flavours.values()].sort((a, b) => a.localeCompare(b)),
+    imageUrl: offers.find((offer) => thumbnailUrl(offer.imageUrl, 1))?.imageUrl ?? null,
+    shops: toShopPrices(offers),
+    offerCount: offers.length,
+  };
+}
+
+/**
+ * Folds every shop's listings into products: one per product key, so the same
+ * product in the same pack size is one entry however many shops and flavours
+ * list it. A listing without a key, or with a pack size in doubt, stays on its own.
+ */
+export function buildCatalogue(snapshots: ShopSnapshot[]): Catalogue {
+  const offers = borrowSizes(snapshots.flatMap((snapshot) => snapshot.offers));
+  const groups = Map.groupBy(offers, (offer) =>
+    offer.productKey && !isDoubtful(offer) ? offer.productKey : offer.id,
+  );
+  return {
+    products: [...groups].map(([key, group]) => toProduct(key, group)),
+    checkedAt:
+      snapshots
+        .map((snapshot) => snapshot.checkedAt)
+        .sort()
+        .at(-1) ?? "",
+  };
+}

@@ -1,0 +1,118 @@
+import { compareByCost, formatPackSize, planFor, unitPriceCents } from "./amount.ts";
+import type { Plan } from "./amount.ts";
+import type { Product, ShopPrice } from "./catalogue.ts";
+import type { UnitFamily } from "./units.ts";
+
+export const SORT_KEYS = ["cost", "unit", "pack", "name"] as const;
+export type SortKey = (typeof SORT_KEYS)[number];
+
+export interface Sort {
+  key: SortKey;
+  descending: boolean;
+}
+
+/** A product as one line of a results list, priced for the chosen amount. */
+export interface ListRow {
+  product: Product;
+  /** The shop the row shows: the cheapest with stock, or the cheapest of all. */
+  best: ShopPrice;
+  /** Null when the product is not sold in the ranked family, so it has no cost for the amount. */
+  plan: Plan | null;
+  /** For the family's unit basis, ex. per 100g. Null without a plan. */
+  unitCents: number | null;
+}
+
+/**
+ * The unit family a list is ranked in: the one most of its listings are sold
+ * in. Families are never ranked against each other. Null when nothing has a size.
+ */
+export function rankedFamily(products: Product[]): UnitFamily | null {
+  const listings = new Map<UnitFamily, number>();
+  for (const { packSize, offerCount } of products) {
+    if (packSize) listings.set(packSize.family, (listings.get(packSize.family) ?? 0) + offerCount);
+  }
+  return [...listings].sort(([, a], [, b]) => b - a)[0]?.[0] ?? null;
+}
+
+/**
+ * Prices every product for a target amount of one family.
+ *
+ * @param amount In the family's base unit: grams for weight, items for the rest.
+ */
+export function toRows(products: Product[], family: UnitFamily | null, amount: number): ListRow[] {
+  return products.map((product) => {
+    const [best] = product.shops;
+    const size = product.packSize?.family === family ? product.packSize : null;
+    return {
+      product,
+      best,
+      plan: size ? planFor(size.amount, best.priceCents, amount) : null,
+      unitCents: size ? unitPriceCents(best.priceCents, size) : null,
+    };
+  });
+}
+
+function byName(a: ListRow, b: ListRow): number {
+  return (
+    a.product.name.localeCompare(b.product.name) ||
+    (a.product.brand ?? "").localeCompare(b.product.brand ?? "")
+  );
+}
+
+/** Rows without a figure go last in both directions. */
+function byFigure(a: number | null, b: number | null, direction: number): number {
+  if (a === null || b === null) return Number(a === null) - Number(b === null);
+  return (a - b) * direction;
+}
+
+/** A sorted copy. Rows that cannot be ranked by the key go last, and ties fall back to the name. */
+export function sortRows(rows: ListRow[], { key, descending }: Sort): ListRow[] {
+  const direction = descending ? -1 : 1;
+  const compare: Record<SortKey, (a: ListRow, b: ListRow) => number> = {
+    cost: (a, b) =>
+      a.plan && b.plan ? compareByCost(a.plan, b.plan) * direction : compareByCost(a.plan, b.plan),
+    unit: (a, b) => byFigure(a.unitCents, b.unitCents, direction),
+    pack: (a, b) => (a.best.priceCents - b.best.priceCents) * direction,
+    name: (a, b) => byName(a, b) * direction,
+  };
+  return rows.toSorted((a, b) => compare[key](a, b) || byName(a, b));
+}
+
+/** The product that reaches the amount for the least money and can be bought, or null. */
+export function lowestCostKey(rows: ListRow[]): string | null {
+  const buyable = rows.filter((row) => row.plan && row.best.inStock);
+  return buyable.toSorted((a, b) => compareByCost(a.plan, b.plan))[0]?.product.key ?? null;
+}
+
+/** True when every word of the text is in the product's brand or name. Case is ignored. */
+export function matchesSearch({ brand, name }: Product, text: string): boolean {
+  const haystack = `${brand ?? ""} ${name}`.toLowerCase();
+  return text
+    .toLowerCase()
+    .split(/\s+/)
+    .every((word) => haystack.includes(word));
+}
+
+/** The pack size as a shopper reads it, ex. "500g" or "90 tablets". Null without a size. */
+export function sizeLabel({ packSize, form }: Product): string | null {
+  return packSize ? formatPackSize(packSize, form) : null;
+}
+
+/** The one flavour by name, or how many there are. Null for an unflavoured product. */
+export function flavourNote({ flavours }: Product): string | null {
+  if (flavours.length === 0) return null;
+  return flavours.length === 1 ? flavours[0] : `${flavours.length} flavours`;
+}
+
+/** What goes under the shop's name: "Out of stock", or how many other shops list the product. */
+export function shopsNote({ product, best }: ListRow): string | null {
+  if (!best.inStock) return "Out of stock";
+  const others = product.shops.length - 1;
+  if (others === 0) return null;
+  return others === 1 ? "+1 shop" : `+${others} shops`;
+}
+
+/** How far a shop's price is under its own "was" price, as a whole percent. Null when not reduced. */
+export function salePercent({ priceCents, compareAtCents }: ShopPrice): number | null {
+  return compareAtCents ? Math.round((1 - priceCents / compareAtCents) * 100) : null;
+}

@@ -1,0 +1,115 @@
+import { describe, expect, it } from "vite-plus/test";
+
+import { buildCatalogue, displayName } from "./catalogue.ts";
+import type { Offer, ShopSnapshot } from "./offer-schema.ts";
+import type { ShopId } from "./shops.ts";
+
+function offer(shop: ShopId, priceCents: number, patch: Partial<Offer> = {}): Offer {
+  return {
+    id: `${shop}:critical-whey:${priceCents}`,
+    shop,
+    url: `https://example.com/${shop}`,
+    title: "Applied Nutrition Critical Whey 2kg",
+    brand: "Applied Nutrition",
+    category: "protein",
+    form: "powder",
+    packSize: { family: "weight", amount: 2000 },
+    packSizeFlags: [],
+    flavours: [],
+    priceCents,
+    compareAtCents: null,
+    inStock: true,
+    imageUrl: null,
+    productKey: "applied-nutrition-critical-whey-2kg",
+    ...patch,
+  };
+}
+
+function snapshot(shop: ShopId, checkedAt: string, offers: Offer[]): ShopSnapshot {
+  return { shop, checkedAt, offers, bundles: [] };
+}
+
+describe("displayName", () => {
+  it("spells each word the way most shops do", () => {
+    const titles = [
+      "AN ABE Pre-Workout 375g",
+      "Applied Nutrition ABE Pre Workout",
+      "abe PRE workout",
+    ];
+    expect(displayName("abe-pre-workout", titles)).toBe("ABE Pre Workout");
+  });
+
+  it("gives a capital to a word no shop writes, and ignores titles in capitals", () => {
+    expect(displayName("creatine-monohydrate", ["LEAP CREATINE MONOHYDRATE 1KG"])).toBe(
+      "Creatine Monohydrate",
+    );
+  });
+
+  it("keeps a short word in capitals and tames a long one", () => {
+    expect(displayName("bcaa-magnesium", ["7Nutrition BCAA MAGNESIUM 120 caps"])).toBe(
+      "BCAA Magnesium",
+    );
+  });
+});
+
+describe("buildCatalogue", () => {
+  const { products, checkedAt } = buildCatalogue([
+    snapshot("protein-malta", "2026-12-23", [
+      offer("protein-malta", 6325, {
+        title: "Applied Nutrition Critical Whey Vanilla 2kg",
+        flavours: [{ name: "Vanilla", inStock: true }],
+        imageUrl: "https://cdn.shopify.com/s/files/1/whey.jpg?v=1",
+      }),
+      offer("protein-malta", 5900, {
+        title: "Applied Nutrition Critical Whey Chocolate 2kg",
+        flavours: [{ name: "Chocolate", inStock: false }],
+        inStock: false,
+      }),
+    ]),
+    snapshot("prime-health", "2026-11-02", [offer("prime-health", 5600, { compareAtCents: 6325 })]),
+    snapshot("malta-elite-supps", "2026-12-20", [
+      offer("malta-elite-supps", 6325, { imageUrl: "https://maltaelitesupps.com/whey.webp" }),
+      offer("malta-elite-supps", 265, {
+        id: "malta-elite-supps:abe-shot",
+        title: "ABE Shot x12",
+        packSizeFlags: ["suspect-multipack"],
+        productKey: "applied-nutrition-abe-shot-12-drinks",
+      }),
+    ]),
+  ]);
+  const whey = products.find((entry) => entry.key === "applied-nutrition-critical-whey-2kg");
+
+  it("folds flavours and shops into one product with a clean name", () => {
+    expect(products).toHaveLength(2);
+    expect(whey).toMatchObject({
+      brand: "Applied Nutrition",
+      name: "Critical Whey",
+      flavours: ["Chocolate", "Vanilla"],
+      offerCount: 4,
+    });
+  });
+
+  it("lists one price per shop, the cheapest with stock first", () => {
+    expect(whey?.shops.map(({ shop, priceCents }) => [shop, priceCents])).toEqual([
+      ["prime-health", 5600],
+      ["protein-malta", 6325],
+      ["malta-elite-supps", 6325],
+    ]);
+    expect(whey?.shops[0].compareAtCents).toBe(6325);
+  });
+
+  it("takes a picture from an image network, never from a shop's own server", () => {
+    expect(whey?.imageUrl).toBe("https://cdn.shopify.com/s/files/1/whey.jpg?v=1");
+  });
+
+  it("keeps a listing with a doubtful size on its own, without the size", () => {
+    expect(products.find((entry) => entry.key === "malta-elite-supps:abe-shot")).toMatchObject({
+      name: "ABE Shot x12",
+      packSize: null,
+    });
+  });
+
+  it("reports the latest crawl", () => {
+    expect(checkedAt).toBe("2026-12-23");
+  });
+});
