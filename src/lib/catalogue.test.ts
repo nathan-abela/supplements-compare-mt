@@ -68,10 +68,13 @@ describe("buildCatalogue", () => {
     ]),
     snapshot("prime-health", "2026-11-02", [offer("prime-health", 5600, { compareAtCents: 6325 })]),
     snapshot("malta-elite-supps", "2026-12-20", [
-      offer("malta-elite-supps", 6325, { imageUrl: "https://maltaelitesupps.com/whey.webp" }),
+      offer("malta-elite-supps", 6325, {
+        imageUrl: "https://maltaelitesupps.com/uploads/whey-300x300.webp",
+      }),
       offer("malta-elite-supps", 265, {
         id: "malta-elite-supps:abe-shot",
         title: "ABE Shot x12",
+        imageUrl: "https://maltaelitesupps.com/uploads/shot-300x300.webp",
         packSizeFlags: ["suspect-multipack"],
         productKey: "applied-nutrition-abe-shot-12-drinks",
       }),
@@ -98,8 +101,11 @@ describe("buildCatalogue", () => {
     expect(whey?.shops[0].compareAtCents).toBe(6325);
   });
 
-  it("takes a picture from an image network, never from a shop's own server", () => {
+  it("takes a picture from an image network before one a shop serves itself", () => {
     expect(whey?.imageUrl).toBe("https://cdn.shopify.com/s/files/1/whey.jpg?v=1");
+    expect(products.find((entry) => entry.key === "malta-elite-supps:abe-shot")?.imageUrl).toBe(
+      "https://maltaelitesupps.com/uploads/shot-300x300.webp",
+    );
   });
 
   it("keeps a listing with a doubtful size on its own, without the size", () => {

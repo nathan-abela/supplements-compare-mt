@@ -26,7 +26,8 @@ export const WooItemSchema = z.object({
     currency_minor_unit: z.number(),
   }),
   is_in_stock: z.boolean(),
-  images: z.array(z.object({ src: z.url() })),
+  /** `thumbnail` is the shop's own small copy, 300px in a standard WooCommerce setup. */
+  images: z.array(z.object({ src: z.url(), thumbnail: z.url().optional() })),
   categories: z.array(z.object({ name: z.string(), link: z.string() })),
   brands: z.array(z.object({ name: z.string() })).optional(),
   attributes: z.array(z.object({ name: z.string(), has_variations: z.boolean() })),

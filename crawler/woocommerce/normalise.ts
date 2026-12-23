@@ -59,6 +59,15 @@ function packOptions(options: Map<string, string>[]): Set<string> {
   return names;
 }
 
+/**
+ * The small copy of an item's first picture. These files sit on the shop's own
+ * server, so the site never asks it for the full-size one.
+ */
+function pictureOf(item: WooItem): string | null {
+  const [picture] = item.images;
+  return picture?.thumbnail ?? picture?.src ?? null;
+}
+
 function toSellable(item: WooItem, label = "", flavour = ""): Sellable {
   const { price, regular_price: regularPrice, currency_minor_unit: minorUnit } = item.prices;
   return {
@@ -67,7 +76,7 @@ function toSellable(item: WooItem, label = "", flavour = ""): Sellable {
     priceCents: toCents(price, minorUnit),
     compareAtCents: toCents(regularPrice, minorUnit),
     inStock: item.is_in_stock,
-    imageUrl: item.images[0]?.src ?? null,
+    imageUrl: pictureOf(item),
   };
 }
 
@@ -118,7 +127,7 @@ export function normaliseWoo(shop: Shop, rawItems: unknown[], checkedAt: string)
         url: product.permalink,
         title: tidyTitle(product.name),
         brand: brandOf(product, shop),
-        imageUrl: product.images[0]?.src ?? null,
+        imageUrl: pictureOf(product),
         sizeHint: specSizes(product.description, tidyTitle(product.name)),
       },
       rule: classifyWoo(shop.id, labelsOf(product)),

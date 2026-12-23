@@ -5,11 +5,26 @@ const SHOPIFY_HOST = "cdn.shopify.com";
 const WIX_HOST = "static.wixstatic.com";
 const WIX_SIZE = /\/v1\/(fit|fill)\/w_\d+,h_\d+/;
 
+/** Shops that serve pictures from their own server, loaded only at the small size they made. */
+const SHOP_HOSTS = new Set(["maltaelitesupps.com"]);
+/** How WordPress names a resized copy, ex. "whey-300x300.webp". */
+const RESIZED_COPY = /-\d+x\d+\.\w+$/;
+
+/**
+ * Whether a picture comes from a platform's image network. Those are preferred,
+ * since loading one puts no work on a shop's own server.
+ */
+export function isOnImageNetwork(imageUrl: string | null): boolean {
+  if (!imageUrl) return false;
+  const { hostname } = new URL(imageUrl);
+  return hostname === SHOPIFY_HOST || hostname === WIX_HOST;
+}
+
 /**
  * The address of a shop's picture at a small size, or null when it should not
- * be loaded. Only pictures on a platform's image network are used. One on a
- * shop's own server, ex. a WooCommerce shop, is left alone, since every visit
- * here would hit that shop.
+ * be loaded. A platform's image network resizes on request. A shop's own
+ * server is only asked for a resized copy it already made, never for the
+ * full-size file, and only when the shop is in `SHOP_HOSTS`.
  *
  * @param px The side of the square it is shown in, in CSS pixels. Twice that is asked for.
  */
@@ -24,5 +39,6 @@ export function thumbnailUrl(imageUrl: string | null, px: number): string | null
   if (url.hostname === WIX_HOST) {
     return imageUrl.replace(WIX_SIZE, `/v1/$1/w_${side},h_${side}`);
   }
+  if (SHOP_HOSTS.has(url.hostname) && RESIZED_COPY.test(url.pathname)) return imageUrl;
   return null;
 }

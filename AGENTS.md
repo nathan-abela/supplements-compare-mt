@@ -40,7 +40,7 @@ Run `pnpm check`, `pnpm test run` and `pnpm build` before calling a change done.
 
 - The site has no server at runtime. Anything that needs one does not fit.
 - A route whose content depends on the query string is client-only (`ssr: false`), because a static host serves the same HTML for every query string. Its `pendingComponent` is what gets prerendered.
-- Pictures load only from the hosts `thumbnailUrl` in `src/lib/images.ts` knows, which are platform image networks. A picture on a shop's own server is never loaded.
+- Pictures load only from the hosts `thumbnailUrl` in `src/lib/images.ts` knows. A platform's image network comes first. A shop's own server is asked only for the small copy it already made, never the full-size file, and only when the owner has agreed to that shop.
 - Files in `src/lib` and `crawler` import each other with relative paths ending in `.ts`, because Node runs the crawler without a build step. The `#/` alias is for the site only.
 - Money is whole cents. Pack sizes are grams or item counts. See `src/lib/units.ts`.
 - Snapshots hold only what a shop states. A size taken from the same product at another listing is added after loading, by `borrowSizes` in `src/lib/borrow-sizes.ts`. Anything that compares offers runs them through it first.

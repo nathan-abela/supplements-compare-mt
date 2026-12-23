@@ -1,6 +1,6 @@
 import { borrowSizes } from "./borrow-sizes.ts";
 import type { CategoryId } from "./categories.ts";
-import { thumbnailUrl } from "./images.ts";
+import { isOnImageNetwork, thumbnailUrl } from "./images.ts";
 import type { Offer, ShopSnapshot } from "./offer-schema.ts";
 import { SHOP_IDS } from "./shops.ts";
 import type { ShopId } from "./shops.ts";
@@ -141,10 +141,20 @@ function toProduct(key: string, offers: Offer[]): Product {
     form: mostCommon(offers.map((offer) => offer.form)),
     packSize: isDoubtful(first) ? null : first.packSize,
     flavours: [...flavours.values()].sort((a, b) => a.localeCompare(b)),
-    imageUrl: offers.find((offer) => thumbnailUrl(offer.imageUrl, 1))?.imageUrl ?? null,
+    imageUrl: pictureOf(offers),
     shops: toShopPrices(offers),
     offerCount: offers.length,
   };
+}
+
+/** A picture on an image network when any listing has one, else one a shop serves itself. */
+function pictureOf(offers: Offer[]): string | null {
+  const pictures = offers.map((offer) => offer.imageUrl);
+  return (
+    pictures.find((picture) => isOnImageNetwork(picture)) ??
+    pictures.find((picture) => thumbnailUrl(picture, 1)) ??
+    null
+  );
 }
 
 /**
