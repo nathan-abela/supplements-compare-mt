@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { ShopSnapshotSchema } from "../src/lib/offer-schema.ts";
-import { shopById } from "../src/lib/shops.ts";
-import type { ShopId } from "../src/lib/shops.ts";
-import { normaliseWoo } from "./normalise-woocommerce.ts";
-import type { NormaliseResult } from "./offer-parts.ts";
+import { ShopSnapshotSchema } from "../../src/lib/offer-schema.ts";
+import { shopById } from "../../src/lib/shops.ts";
+import type { ShopId } from "../../src/lib/shops.ts";
+import { normaliseWoo } from "./normalise.ts";
+import type { NormaliseResult } from "../offer-parts.ts";
 
 const SITE = "https://maltaelitesupps.com";
 const IMAGE = `${SITE}/wp-content/uploads/pack.webp`;

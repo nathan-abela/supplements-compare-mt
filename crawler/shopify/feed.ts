@@ -1,6 +1,6 @@
 import * as z from "zod";
 
-import type { PacedBrowser } from "./browser.ts";
+import type { PacedBrowser } from "../browser.ts";
 
 const PAGE_SIZE = 250;
 const MAX_PAGES = 20;

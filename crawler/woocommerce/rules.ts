@@ -1,6 +1,6 @@
-import type { ShopId } from "../src/lib/shops.ts";
-import { BUNDLE, offer, SKIP } from "./offer-parts.ts";
-import type { Classification, Rule } from "./offer-parts.ts";
+import type { ShopId } from "../../src/lib/shops.ts";
+import { BUNDLE, offer, SKIP } from "../offer-parts.ts";
+import type { Classification, Rule } from "../offer-parts.ts";
 
 export interface WooLabels {
   /** Category names, lower case. */

@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { ShopSnapshotSchema } from "../src/lib/offer-schema.ts";
-import { shopById } from "../src/lib/shops.ts";
-import { normaliseWix } from "./normalise-wix.ts";
-import type { NormaliseResult } from "./offer-parts.ts";
-import { extractWixProduct } from "./wix.ts";
+import { ShopSnapshotSchema } from "../../src/lib/offer-schema.ts";
+import { shopById } from "../../src/lib/shops.ts";
+import { normaliseWix } from "./normalise.ts";
+import type { NormaliseResult } from "../offer-parts.ts";
+import { extractWixProduct } from "./feed.ts";
 
 const SITE = "https://www.jsuppsmalta.com/product-page";
 const IMAGE = "https://static.wixstatic.com/media/pack.png";

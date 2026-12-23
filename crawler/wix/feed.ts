@@ -1,7 +1,7 @@
 import * as z from "zod";
 
-import type { PacedBrowser } from "./browser.ts";
-import type { Checkpoint } from "./raw-store.ts";
+import type { PacedBrowser } from "../browser.ts";
+import type { Checkpoint } from "../raw-store.ts";
 
 const WARMUP_DATA =
   /<script type="application\/json" id="wix-warmup-data"[^>]*>([\s\S]*?)<\/script>/;

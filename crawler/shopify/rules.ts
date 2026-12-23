@@ -1,9 +1,9 @@
-import type { CategoryId } from "../src/lib/categories.ts";
-import type { ShopId } from "../src/lib/shops.ts";
-import type { Form } from "../src/lib/units.ts";
-import { BUNDLE, offer, SKIP } from "./offer-parts.ts";
-import type { Classification, Rule } from "./offer-parts.ts";
-import type { ShopifyProduct } from "./shopify.ts";
+import type { CategoryId } from "../../src/lib/categories.ts";
+import type { ShopId } from "../../src/lib/shops.ts";
+import type { Form } from "../../src/lib/units.ts";
+import { BUNDLE, offer, SKIP } from "../offer-parts.ts";
+import type { Classification, Rule } from "../offer-parts.ts";
+import type { ShopifyProduct } from "./feed.ts";
 
 type ShopifyShopId = Extract<ShopId, "pm" | "ph" | "boost" | "sm">;
 

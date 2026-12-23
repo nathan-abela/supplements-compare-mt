@@ -1,5 +1,5 @@
-import { BUNDLE, offer } from "./offer-parts.ts";
-import type { Classification, Rule } from "./offer-parts.ts";
+import { BUNDLE, offer } from "../offer-parts.ts";
+import type { Classification, Rule } from "../offer-parts.ts";
 
 /** J Supps' product categories, checked in order since a product sits in several. */
 const TYPE_CATEGORIES: [name: string, rule: Exclude<Rule, "skip">][] = [

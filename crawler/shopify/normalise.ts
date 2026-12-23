@@ -1,9 +1,9 @@
-import type { Shop } from "../src/lib/shops.ts";
-import { assemble, tidyBrand } from "./offer-parts.ts";
-import type { NormaliseResult, Sellable } from "./offer-parts.ts";
-import { classify } from "./shop-rules.ts";
-import { ShopifyProductSchema } from "./shopify.ts";
-import type { ShopifyProduct, ShopifyVariant } from "./shopify.ts";
+import type { Shop } from "../../src/lib/shops.ts";
+import { assemble, tidyBrand } from "../offer-parts.ts";
+import type { NormaliseResult, Sellable } from "../offer-parts.ts";
+import { classify } from "./rules.ts";
+import { ShopifyProductSchema } from "./feed.ts";
+import type { ShopifyProduct, ShopifyVariant } from "./feed.ts";
 
 /**
  * Option names that pick a flavour or a look and not a pack. "Title" is Shopify's

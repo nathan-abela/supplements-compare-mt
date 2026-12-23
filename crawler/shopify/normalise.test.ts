@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { ShopSnapshotSchema } from "../src/lib/offer-schema.ts";
-import { shopById } from "../src/lib/shops.ts";
-import type { ShopId } from "../src/lib/shops.ts";
-import { normaliseShopify } from "./normalise-shopify.ts";
-import type { NormaliseResult } from "./offer-parts.ts";
+import { ShopSnapshotSchema } from "../../src/lib/offer-schema.ts";
+import { shopById } from "../../src/lib/shops.ts";
+import type { ShopId } from "../../src/lib/shops.ts";
+import { normaliseShopify } from "./normalise.ts";
+import type { NormaliseResult } from "../offer-parts.ts";
 
 const IMAGE = "https://cdn.shopify.com/s/files/1/pack.jpg";
 

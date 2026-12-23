@@ -1,10 +1,10 @@
-import type { Shop } from "../src/lib/shops.ts";
-import { assemble, tidyBrand } from "./offer-parts.ts";
-import type { NormaliseResult, Sellable } from "./offer-parts.ts";
-import { classifyWoo } from "./woo-rules.ts";
-import type { WooLabels } from "./woo-rules.ts";
-import { WooItemSchema } from "./woocommerce.ts";
-import type { WooItem } from "./woocommerce.ts";
+import type { Shop } from "../../src/lib/shops.ts";
+import { assemble, tidyBrand } from "../offer-parts.ts";
+import type { NormaliseResult, Sellable } from "../offer-parts.ts";
+import { classifyWoo } from "./rules.ts";
+import type { WooLabels } from "./rules.ts";
+import { WooItemSchema } from "./feed.ts";
+import type { WooItem } from "./feed.ts";
 
 const NAMED_ENTITIES: Record<string, string> = { amp: "&", quot: '"', lt: "<", gt: ">", nbsp: " " };
 const FLAVOUR_ATTRIBUTE = /flavou?r|taste|colou?r/i;

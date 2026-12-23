@@ -1,9 +1,9 @@
-import type { Shop } from "../src/lib/shops.ts";
-import { assemble, tidyBrand } from "./offer-parts.ts";
-import type { NormaliseResult, Sellable } from "./offer-parts.ts";
-import { brandCategory, classifyWix } from "./wix-rules.ts";
-import { WixPageSchema } from "./wix.ts";
-import type { WixProduct } from "./wix.ts";
+import type { Shop } from "../../src/lib/shops.ts";
+import { assemble, tidyBrand } from "../offer-parts.ts";
+import type { NormaliseResult, Sellable } from "../offer-parts.ts";
+import { brandCategory, classifyWix } from "./rules.ts";
+import { WixPageSchema } from "./feed.ts";
+import type { WixProduct } from "./feed.ts";
 
 type WixOption = WixProduct["options"][number];
 type WixItem = WixProduct["productItems"][number];

@@ -4,16 +4,16 @@ import type { Shop } from "../src/lib/shops.ts";
 import { openPacedBrowser } from "./browser.ts";
 import type { PacedBrowser } from "./browser.ts";
 import { recordSnapshot } from "./history.ts";
-import { normaliseShopify } from "./normalise-shopify.ts";
-import { normaliseWix } from "./normalise-wix.ts";
-import { normaliseWoo } from "./normalise-woocommerce.ts";
 import type { NormaliseResult } from "./offer-parts.ts";
 import { loadLatestRaw, openCheckpoint, saveRaw } from "./raw-store.ts";
 import type { Checkpoint } from "./raw-store.ts";
-import { fetchShopifyFeed } from "./shopify.ts";
+import { fetchShopifyFeed } from "./shopify/feed.ts";
+import { normaliseShopify } from "./shopify/normalise.ts";
 import { readHistory, writeHistory, writeSnapshot } from "./snapshot-store.ts";
-import { fetchWixFeed } from "./wix.ts";
-import { fetchWooFeed } from "./woocommerce.ts";
+import { fetchWixFeed } from "./wix/feed.ts";
+import { normaliseWix } from "./wix/normalise.ts";
+import { fetchWooFeed } from "./woocommerce/feed.ts";
+import { normaliseWoo } from "./woocommerce/normalise.ts";
 
 /** What the crawler needs from a shop platform. */
 interface Adapter {
