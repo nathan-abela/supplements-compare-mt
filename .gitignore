@@ -1,15 +1,35 @@
+# Dependencies
 node_modules
-.DS_Store
-dist
-dist-ssr
-*.local
-.env
-.nitro
-.tanstack
-.wrangler
-.output
-.vinxi
-__unconfig*
-todos.json
 
+# Build output
+dist
+.tanstack
+__unconfig*
+*.tsbuildinfo
+
+# Test output
+coverage
+test-results
+playwright-report
+
+# Secrets and local overrides
+.env*
+!.env.example
+*.local
+
+# Raw shop feeds, kept on disk so snapshots can be rebuilt without a new crawl
 data/raw
+
+# Local working files
+TODO.md
+design
+design.md
+.claude/commits.mjs
+.claude/launch.json
+.claude/settings.local.json
+
+# OS, editor and sync leftovers
+.DS_Store
+Thumbs.db
+*.log
+*conflicted copy*
