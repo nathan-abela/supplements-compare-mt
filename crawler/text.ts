@@ -25,3 +25,9 @@ export function editDistance(a: string, b: string): number {
   }
   return previous[b.length];
 }
+
+/**
+ * A deal bolted onto a title, ex. "+ FREE Shaker". What it gives away is not
+ * the product. A word that ends in "-free", ex. "Gluten-Free", is no deal.
+ */
+export const FREE_GIFT = /(?<![a-z0-9])[-–+]\s*free\b.*$/i;

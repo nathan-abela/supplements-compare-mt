@@ -5,7 +5,7 @@ import { NAME_ALIASES } from "./aliases.ts";
 import { brandPrefixLength, resolveBrand } from "./brands.ts";
 import type { Brand } from "./brands.ts";
 import { slugify } from "../../src/lib/slug.ts";
-import { editDistance } from "../text.ts";
+import { editDistance, FREE_GIFT } from "../text.ts";
 import {
   FLAVOUR_PHRASES,
   FLAVOUR_STARTERS,
@@ -34,8 +34,6 @@ const NUMBER = String.raw`\d+(?:[.,]\d+)?`;
 const STRENGTH = new RegExp(String.raw`(${NUMBER})\s*(mg|mcg|ug|iu|billion)\b`, "g");
 /** A price written into a title, ex. "(€2.50 Each)". */
 const PRICE = /€\s*\d+(?:[.,]\d+)?(?:\s*each)?/g;
-/** A deal bolted onto a title, ex. "+ FREE Shaker". */
-const PROMO = /[-–+]\s*free\b.*$/;
 /** The sizes a product comes in, listed in its title, ex. "(250g, 500g or 1000kg)". */
 const SIZE_OPTIONS = /\(\s*\d+\s*[a-z]*(?:(?:,\s+|\s+or\s+|\s+and\s+)\d+\s*[a-z]*)+\s*\)/g;
 /** Words left hanging at the end of a name once its flavour or sizes are gone, ex. "cakes in". */
@@ -79,7 +77,7 @@ function toWords(title: string, hasPackSize: boolean): string[] {
     .replace(/\p{M}|['’‘`]/gu, "")
     .replace(SIZE_OPTIONS, " ")
     .replace(PRICE, " ")
-    .replace(PROMO, " ")
+    .replace(FREE_GIFT, " ")
     .replace(
       STRENGTH,
       (_, amount: string, unit: string) => `${amount.replace(/[.,]/g, "")}${unit}`,

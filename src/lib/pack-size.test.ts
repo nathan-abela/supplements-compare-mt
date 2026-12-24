@@ -175,9 +175,15 @@ describe("titles from the first crawl", () => {
     expect(flagsOf("WeightWorld Vitamin K2 MK-7 Tablets 200µg 365 Tabs")).toEqual([]);
   });
 
-  it("prefers a plausible count over a dosage and flags the doubt", () => {
+  it("prefers a plausible count over a dosage, and doubts only two plausible counts", () => {
     check("Applied Nutrition Creatine 3000 Capsules 120 Caps", ["count", 120]);
-    expect(flagsOf("Applied Nutrition Creatine 3000 Capsules 120 Caps")).toEqual(["ambiguous"]);
+    expect(flagsOf("Applied Nutrition Creatine 3000 Capsules 120 Caps")).toEqual([]);
+    expect(flagsOf("Omega 3 90 Softgels or 180 Softgels")).toEqual(["ambiguous"]);
+  });
+
+  it("does not read a size out of a product name", () => {
+    check("Applied Nutrition Pump 3G Pre Workout", null);
+    check("Applied Nutrition Pump 3G Pre Workout 375g", ["weight", 375]);
   });
 
   it("multiplies tubes of tablets and flags it", () => {

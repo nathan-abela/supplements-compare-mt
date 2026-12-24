@@ -108,6 +108,8 @@ const BARE_MULTIPLIER = new RegExp(
 const BAR_WORD = /\bbars?\b/;
 const DRINK_WORD = /\b(?:cans?|bottles?|rtd|drinks?|shots?|waters?|kombucha|tea)\b/;
 const GEL_WORD = /\bgels?\b/;
+/** Product names that look like a size, ex. Applied Nutrition's "Pump 3G". */
+const NAMES_LIKE_SIZES = /\bpump 3g\b/g;
 /** A weight followed by a nutrient word is a serving fact up to this size, ex. "35g protein". */
 const NUTRIENT_MAX_GRAMS = 100;
 
@@ -132,7 +134,8 @@ function normalise(text: string): string {
     .replace(/\s*\*\s*(?=\d)/g, " x")
     .replace(/(\d),(\d{3})(?!\d)/g, "$1$2")
     .replace(/(\d),(\d)/g, "$1.$2")
-    .replace(GLUED_MEASURE, "$1 ");
+    .replace(GLUED_MEASURE, "$1 ")
+    .replace(NAMES_LIKE_SIZES, (name) => " ".repeat(name.length));
 }
 
 function toMeasure(value: number, unit: string): Measure {
@@ -253,13 +256,11 @@ export function parsePackSize(text: string, form?: Form | null): ParsedPackSize 
   const prefersWeight = form === "powder" && (packWeights.length > 0 || Boolean(gramMultipack));
 
   if (counts.length > 0 && !prefersWeight) {
-    if (isAmbiguous(counts)) flags.add("ambiguous");
     const [min, max] = RANGES.count;
     const plausible = counts.filter((count) => count >= min && count <= max);
-    return finish(
-      { family: "count", amount: largest(plausible.length > 0 ? plausible : counts) },
-      multiplier,
-    );
+    const candidates = plausible.length > 0 ? plausible : counts;
+    if (isAmbiguous(candidates)) flags.add("ambiguous");
+    return finish({ family: "count", amount: largest(candidates) }, multiplier);
   }
 
   if (gramMultipack) {
