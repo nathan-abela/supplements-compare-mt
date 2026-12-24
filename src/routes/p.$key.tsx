@@ -9,7 +9,7 @@ import { ShopsTable } from "#/components/product-page/shops-table";
 import { SizesTable } from "#/components/product-page/sizes-table";
 import { SearchField } from "#/components/search-field";
 import { ALL_LABEL, categoryEntries, Shell } from "#/components/shell";
-import { SiteFooter } from "#/components/site-footer";
+import { ShelfFooter } from "#/components/shelf-footer";
 import { Button } from "#/components/ui/button";
 import { Empty, EmptyContent, EmptyHeader, EmptyTitle } from "#/components/ui/empty";
 import { Skeleton } from "#/components/ui/skeleton";
@@ -100,7 +100,12 @@ function ProductPage(): React.ReactNode {
     );
   }
   return (
-    <Shell categories={categories} current={product.category ?? ALL_CATEGORIES} search={search}>
+    <Shell
+      categories={categories}
+      current={product.category ?? ALL_CATEGORIES}
+      search={search}
+      footer={<ShelfFooter catalogue={catalogue} />}
+    >
       <ProductView catalogue={catalogue} product={product} firstSeenAt={firstSeenAt} />
     </Shell>
   );
@@ -203,7 +208,6 @@ function ProductView({ catalogue, product, firstSeenAt }: ProductViewProps): Rea
           )}
         </div>
       </div>
-      <SiteFooter checkedAt={catalogue.checkedAt} />
     </div>
   );
 }

@@ -10,7 +10,7 @@ import { BUNDLES } from "#/components/category-nav";
 import { ListSearchField } from "#/components/list-search-field";
 import { SearchField } from "#/components/search-field";
 import { categoryEntries, Shell } from "#/components/shell";
-import { SiteFooter } from "#/components/site-footer";
+import { ShelfFooter } from "#/components/shelf-footer";
 import { Button } from "#/components/ui/button";
 import { Empty, EmptyContent, EmptyHeader, EmptyTitle } from "#/components/ui/empty";
 import { Skeleton } from "#/components/ui/skeleton";
@@ -81,7 +81,12 @@ function BundlePage(): React.ReactNode {
   const priced = all.find(({ bundle }) => bundle.id === id);
 
   return (
-    <Shell categories={categories} current={BUNDLES} search={<ListSearchField />}>
+    <Shell
+      categories={categories}
+      current={BUNDLES}
+      search={<ListSearchField />}
+      footer={<ShelfFooter catalogue={catalogue} />}
+    >
       {priced ? (
         <BundleView
           priced={priced}
@@ -152,7 +157,6 @@ function BundleView({ priced, related, checkedAt }: BundleViewProps): React.Reac
           )}
         </div>
       </div>
-      <SiteFooter checkedAt={checkedAt} />
     </div>
   );
 }

@@ -30,6 +30,8 @@ interface ShellProps {
   search: React.ReactNode;
   /** The sidebar's part under the categories. */
   filters?: React.ReactNode;
+  /** What ends the page under the main column. It sits at the bottom of the screen on a short page. */
+  footer?: React.ReactNode;
   children?: React.ReactNode;
 }
 
@@ -39,6 +41,7 @@ export function Shell({
   current,
   search,
   filters,
+  footer,
   children,
 }: ShellProps): React.ReactNode {
   return (
@@ -48,9 +51,10 @@ export function Shell({
         <CategorySidebar categories={categories} current={current}>
           {filters}
         </CategorySidebar>
-        <div className="min-w-0 flex-1">
+        <div className="flex min-w-0 flex-1 flex-col">
           <CategoryRow categories={categories} current={current} />
-          <main className="px-4 pb-24 md:px-8 md:pb-12">{children}</main>
+          <main className="flex-1 px-4 pb-24 md:px-8 md:pb-12">{children}</main>
+          {footer}
         </div>
       </div>
     </SidebarProvider>

@@ -73,6 +73,8 @@
   --color-sale-bg: var(--sale-bg);
   --color-tile: var(--tile);
   --color-scrim: var(--scrim);
+  --color-shelf: var(--shelf);
+  --color-on-shelf: var(--on-shelf);
 
   --shadow-float: 0 10px 28px var(--float-shadow);
   --shadow-md: var(--shadow-float);
@@ -116,6 +118,8 @@
   --tile: #ffffff;
   --float-shadow: rgb(0 0 0 / 0.18);
   --scrim: rgb(0 0 0 / 0.4);
+  --shelf: #0f1115;
+  --on-shelf: #ffffff;
 }
 
 .dark {
@@ -154,6 +158,8 @@
   --sale-bg: #3a1414;
   --float-shadow: rgb(0 0 0 / 0.6);
   --scrim: rgb(0 0 0 / 0.6);
+  --shelf: #050608;
+  --on-shelf: #f2f3f5;
 }
 
 @utility type-tag {

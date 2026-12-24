@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import { ListSearchField } from "#/components/list-search-field";
 import { SearchField } from "#/components/search-field";
 import { categoryEntries, Shell } from "#/components/shell";
-import { SiteFooter } from "#/components/site-footer";
+import { ShelfFooter } from "#/components/shelf-footer";
 import type { Catalogue } from "#/lib/catalogue";
 
 interface TextPageProps {
@@ -21,13 +21,13 @@ export function TextPage({ title, catalogue, children }: TextPageProps): React.R
       categories={categories}
       current={null}
       search={catalogue ? <ListSearchField /> : <SearchField value="" />}
+      footer={catalogue && <ShelfFooter catalogue={catalogue} />}
     >
       <div className="max-w-[68ch] pt-6">
         <article className="flex flex-col gap-8">
           <h1 className="type-title">{title}</h1>
           {children}
         </article>
-        {catalogue && <SiteFooter checkedAt={catalogue.checkedAt} />}
       </div>
     </Shell>
   );
