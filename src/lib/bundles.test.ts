@@ -3,11 +3,13 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   bundlesWith,
   bySaving,
+  compareBundles,
   contentsNote,
   packCount,
   priceBundles,
   relatedBundles,
 } from "./bundles.ts";
+import type { BundleSort } from "./bundles.ts";
 import { buildCatalogue } from "./catalogue.ts";
 import type { Bundle, BundleItem, Offer } from "./offer-schema.ts";
 
@@ -109,6 +111,30 @@ describe("priceBundles", () => {
 
   it("has no saving for a bundle whose contents are not known", () => {
     expect(find("mystery")).toMatchObject({ lines: [], singlesCents: null, savingCents: null });
+  });
+});
+
+describe("compareBundles", () => {
+  const titles = (sort: BundleSort): string[] =>
+    priced.toSorted(compareBundles(sort)).map(({ bundle: { title } }) => title);
+
+  it("keeps out of stock bundles last in both directions", () => {
+    expect(titles({ key: "price", descending: false }).at(-1)).toBe("gone");
+    expect(titles({ key: "price", descending: true }).at(-1)).toBe("gone");
+    expect(titles({ key: "name", descending: true }).at(-1)).toBe("gone");
+  });
+
+  it("keeps bundles without a saving after the ones with one", () => {
+    const smallestFirst = titles({ key: "saving", descending: false });
+    expect(smallestFirst.slice(0, 3)).toEqual(["dear", "stack", "abe-twice"]);
+    expect(smallestFirst.slice(3)).toEqual(["mystery", "unsure", "gone"]);
+  });
+
+  it("sorts the buyable ones by price and by name", () => {
+    const buyable = priced.filter(({ bundle }) => bundle.inStock);
+    const cheapest = buyable.toSorted((a, b) => a.bundle.priceCents - b.bundle.priceCents)[0];
+    expect(titles({ key: "price", descending: false })[0]).toBe(cheapest.bundle.title);
+    expect(titles({ key: "name", descending: false }).slice(0, 2)).toEqual(["abe-twice", "dear"]);
   });
 });
 

@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo } from "react";
 
+import { BundleSortSelect } from "#/components/bundles/bundle-sort-select";
 import { BundleTable } from "#/components/bundles/bundle-table";
 import { BUNDLES } from "#/components/category-nav";
 import { ListSearchField } from "#/components/list-search-field";
@@ -8,13 +9,16 @@ import { SearchField } from "#/components/search-field";
 import { categoryEntries, Shell } from "#/components/shell";
 import { SiteFooter } from "#/components/site-footer";
 import { Skeleton } from "#/components/ui/skeleton";
-import { bySaving, priceBundles } from "#/lib/bundles";
+import { compareBundles, priceBundles } from "#/lib/bundles";
+import type { BundleSort } from "#/lib/bundles";
+import { BundlesSearchSchema, bundleSortValue, resolveBundleSort } from "#/lib/list-search";
 import { loadCatalogue } from "#/load-catalogue";
 
 const PENDING_ROWS = 12;
 
 export const Route = createFileRoute("/b/")({
   ssr: false,
+  validateSearch: BundlesSearchSchema,
   loader: () => loadCatalogue(),
   head: () => ({ meta: [{ title: "Bundles - Supplement Prices Malta" }] }),
   staleTime: Infinity,
@@ -27,8 +31,9 @@ function BundlesPending(): React.ReactNode {
   return (
     <Shell categories={categoryEntries()} current={BUNDLES} search={<SearchField value="" />}>
       <div className="max-w-327" aria-hidden="true">
-        <div className="flex h-17 items-center">
+        <div className="flex h-17 items-center justify-between">
           <Skeleton className="h-6 w-24" />
+          <Skeleton className="h-9 w-34 max-md:h-11" />
         </div>
         <div className="h-9 border-b max-md:hidden" />
         {Array.from({ length: PENDING_ROWS }, (_, index) => (
@@ -49,13 +54,23 @@ function BundlesPending(): React.ReactNode {
 function BundlesPage(): React.ReactNode {
   const catalogue = Route.useLoaderData();
   const categories = useMemo(() => categoryEntries(catalogue), [catalogue]);
-  const bundles = useMemo(() => priceBundles(catalogue).sort(bySaving), [catalogue]);
+  const navigate = Route.useNavigate();
+  const sort = resolveBundleSort(Route.useSearch().sort);
+  const priced = useMemo(() => priceBundles(catalogue), [catalogue]);
+  const bundles = useMemo(() => priced.toSorted(compareBundles(sort)), [priced, sort]);
+
+  function onSort(next: BundleSort): void {
+    void navigate({ search: { sort: bundleSortValue(next) }, replace: true });
+  }
 
   return (
     <Shell categories={categories} current={BUNDLES} search={<ListSearchField />}>
       <div className="max-w-327">
-        <h1 className="flex h-17 items-center type-heading">Bundles</h1>
-        <BundleTable bundles={bundles} />
+        <div className="flex h-17 items-center justify-between gap-4">
+          <h1 className="type-heading">Bundles</h1>
+          <BundleSortSelect sort={sort} onSort={onSort} />
+        </div>
+        <BundleTable bundles={bundles} sorting={{ sort, onSort }} />
         <SiteFooter checkedAt={catalogue.checkedAt} />
       </div>
     </Shell>

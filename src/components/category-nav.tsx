@@ -12,6 +12,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "#/components/ui/sidebar";
+import { CarriedSearchSchema } from "#/lib/list-search";
 import type { ListSearch } from "#/lib/list-search";
 
 /** The nav entry that leads to the bundles list, which is not a category of the product list. */
@@ -45,7 +46,7 @@ function CategoryLink({
     <Link
       {...props}
       to="/"
-      search={({ sort, view, shop, stock, sale }) => ({ cat: id, sort, view, shop, stock, sale })}
+      search={(previous) => ({ cat: id, ...CarriedSearchSchema.parse(previous) })}
     />
   );
 }

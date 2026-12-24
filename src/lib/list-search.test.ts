@@ -5,6 +5,9 @@ import {
   filtersToSearch,
   ListSearchSchema,
   resolveAmount,
+  resolveBundleSort,
+  bundleSortValue,
+  BundlesSearchSchema,
   resolveSort,
   sortValue,
 } from "./list-search.ts";
@@ -41,6 +44,26 @@ describe("sortValue", () => {
     expect(sortValue({ key: "cost", descending: false }, "weight")).toBeUndefined();
     expect(sortValue({ key: "cost", descending: true }, "weight")).toBe("-cost");
     expect(sortValue({ key: "pack", descending: false }, null)).toBe("pack");
+  });
+});
+
+describe("bundle sort in the URL", () => {
+  it("leaves the default out of the URL", () => {
+    expect(resolveBundleSort(undefined)).toEqual({ key: "saving", descending: true });
+    expect(bundleSortValue({ key: "saving", descending: true })).toBeUndefined();
+  });
+
+  it("round-trips every other sort", () => {
+    expect(bundleSortValue({ key: "saving", descending: false })).toBe("saving");
+    expect(resolveBundleSort("-price")).toEqual({ key: "price", descending: true });
+    expect(resolveBundleSort(bundleSortValue({ key: "percent", descending: true }))).toEqual({
+      key: "percent",
+      descending: true,
+    });
+  });
+
+  it("drops a sort it does not know", () => {
+    expect(BundlesSearchSchema.parse({ sort: "cost" })).toEqual({});
   });
 });
 

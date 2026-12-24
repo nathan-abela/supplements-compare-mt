@@ -82,15 +82,49 @@ export function priceBundles({ bundles, products, productKeys }: Catalogue): Pri
   return bundles.map((bundle) => priceBundle(bundle, byKey, productKeys));
 }
 
-/** Buyable bundles first, then the biggest saving in euro, then bundles whose contents are not known, by title. */
-export function bySaving(a: PricedBundle, b: PricedBundle): number {
-  return (
-    Number(b.bundle.inStock) - Number(a.bundle.inStock) ||
-    Number(b.savingCents !== null) - Number(a.savingCents !== null) ||
-    (b.savingCents ?? 0) - (a.savingCents ?? 0) ||
-    a.bundle.title.localeCompare(b.bundle.title)
-  );
+export const BUNDLE_SORT_KEYS = ["saving", "percent", "price", "name"] as const;
+export type BundleSortKey = (typeof BUNDLE_SORT_KEYS)[number];
+
+export interface BundleSort {
+  key: BundleSortKey;
+  descending: boolean;
 }
+
+/** The biggest saving in euro first. */
+export const DEFAULT_BUNDLE_SORT: BundleSort = { key: "saving", descending: true };
+
+const FIGURES: Record<BundleSortKey, (priced: PricedBundle) => number | null> = {
+  saving: ({ savingCents }) => savingCents,
+  percent: ({ savingPercent }) => savingPercent,
+  price: ({ bundle }) => bundle.priceCents,
+  name: () => 0,
+};
+
+/**
+ * Orders bundles by a sort. In both directions the buyable ones come first and
+ * the ones without the figure, ex. no saving because the contents are not
+ * known, come last. Ties fall back to the title.
+ */
+export function compareBundles({
+  key,
+  descending,
+}: BundleSort): (a: PricedBundle, b: PricedBundle) => number {
+  const direction = descending ? -1 : 1;
+  const figure = FIGURES[key];
+  return (a, b) => {
+    const [left, right] = [figure(a), figure(b)];
+    const byTitle = a.bundle.title.localeCompare(b.bundle.title);
+    return (
+      Number(b.bundle.inStock) - Number(a.bundle.inStock) ||
+      Number(left === null) - Number(right === null) ||
+      ((left ?? 0) - (right ?? 0)) * direction ||
+      (key === "name" ? byTitle * direction : byTitle)
+    );
+  };
+}
+
+/** Buyable bundles first, then the biggest saving in euro, then bundles whose contents are not known, by title. */
+export const bySaving = compareBundles(DEFAULT_BUNDLE_SORT);
 
 /** The bundles that hold a product, the biggest saving first. */
 export function bundlesWith(priced: PricedBundle[], productKey: string): PricedBundle[] {

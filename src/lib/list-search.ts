@@ -1,6 +1,8 @@
 import * as z from "zod";
 
 import { AMOUNT_PRESETS } from "./amount.ts";
+import { BUNDLE_SORT_KEYS, DEFAULT_BUNDLE_SORT } from "./bundles.ts";
+import type { BundleSort, BundleSortKey } from "./bundles.ts";
 import { CATEGORY_IDS } from "./categories.ts";
 import type { ListFilters, PriceRange } from "./list-filters.ts";
 import { SORT_KEYS } from "./product-list.ts";
@@ -61,8 +63,44 @@ export const ListSearchSchema = z.object({
 
 export type ListSearch = z.infer<typeof ListSearchSchema>;
 
+/**
+ * What a category link carries over from the page it sits on. Another page's
+ * value under the same key, ex. the bundles list's sort, is dropped.
+ */
+export const CarriedSearchSchema = ListSearchSchema.pick({
+  sort: true,
+  view: true,
+  shop: true,
+  stock: true,
+  sale: true,
+});
+
 /** A product page's state in the URL: the amount it is priced for, under the list's key. */
 export const ProductSearchSchema = ListSearchSchema.pick({ amount: true });
+
+const BUNDLE_SORT_VALUES = BUNDLE_SORT_KEYS.flatMap((key) => [key, `-${key}`] as const);
+
+/** The bundles list's state in the URL. */
+export const BundlesSearchSchema = z.object({
+  /** A bundle sort key, with a leading "-" for descending. */
+  sort: z.enum(BUNDLE_SORT_VALUES).optional().catch(undefined),
+});
+
+export type BundlesSearch = z.infer<typeof BundlesSearchSchema>;
+
+/** The sort the bundles list uses: the one in the URL, else the biggest saving first. */
+export function resolveBundleSort(value: BundlesSearch["sort"]): BundleSort {
+  if (!value) return DEFAULT_BUNDLE_SORT;
+  return { key: value.replace("-", "") as BundleSortKey, descending: value.startsWith("-") };
+}
+
+/** A bundle sort as its URL value, or undefined when it is the default. */
+export function bundleSortValue({ key, descending }: BundleSort): BundlesSearch["sort"] {
+  const isDefault =
+    key === DEFAULT_BUNDLE_SORT.key && descending === DEFAULT_BUNDLE_SORT.descending;
+  if (isDefault) return undefined;
+  return descending ? `-${key}` : key;
+}
 
 /**
  * The sort a list uses: the one in the URL when the list can be sorted that

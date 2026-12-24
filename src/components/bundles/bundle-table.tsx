@@ -1,7 +1,8 @@
-import { IconArrowDown, IconArrowUpRight } from "@tabler/icons-react";
+import { IconArrowUpRight } from "@tabler/icons-react";
 import { cn } from "cn";
 
 import { BundleLink, BundleThumb, Saving } from "#/components/bundles/bundle-parts";
+import { SortHead } from "#/components/sort-head";
 import { Button } from "#/components/ui/button";
 import {
   Table,
@@ -12,36 +13,60 @@ import {
   TableRow,
 } from "#/components/ui/table";
 import { contentsNote } from "#/lib/bundles";
-import type { PricedBundle } from "#/lib/bundles";
+import type { BundleSort, PricedBundle } from "#/lib/bundles";
 import { formatEuro } from "#/lib/money";
 import { shopById } from "#/lib/shops";
 
 const HEAD = "h-9 px-0 type-meta font-normal text-muted-foreground";
 
 interface BundleTableProps {
-  /** In the order to show them. The header marks the saving as the sorted column. */
+  /** In the order to show them. */
   bundles: PricedBundle[];
+  /** The order the bundles are in. With it the headers sort, without it they are plain. */
+  sorting?: { sort: BundleSort; onSort: (sort: BundleSort) => void };
   /** For a narrow column: the singles total moves under the bundle price. */
   compact?: boolean;
 }
 
 /** Bundles as rows: what each holds, what the singles cost, the saving and the bundle's price. */
-export function BundleTable({ bundles, compact }: BundleTableProps): React.ReactNode {
+export function BundleTable({ bundles, sorting, compact }: BundleTableProps): React.ReactNode {
+  const savingKey = sorting?.sort.key === "percent" ? "percent" : "saving";
   return (
     <Table className="table-fixed">
       <TableHeader className="max-md:hidden">
         <TableRow className="hover:bg-transparent">
-          <TableHead className={HEAD}>Bundle</TableHead>
+          {sorting ? (
+            <SortHead label="Bundle" sortKey="name" {...sorting} className={HEAD} />
+          ) : (
+            <TableHead className={HEAD}>Bundle</TableHead>
+          )}
           {!compact && (
             <TableHead className={cn(HEAD, "w-36 text-right")}>Bought separately</TableHead>
           )}
-          <TableHead className={cn(HEAD, "w-24 text-right")}>
-            <span className="inline-flex items-center gap-1 text-foreground">
-              Saving
-              <IconArrowDown className="size-3.5" aria-label="largest first" />
-            </span>
-          </TableHead>
-          <TableHead className={cn(HEAD, "w-28 text-right")}>Bundle price</TableHead>
+          {sorting ? (
+            <>
+              <SortHead
+                label={savingKey === "percent" ? "Saving %" : "Saving"}
+                sortKey={savingKey}
+                {...sorting}
+                descendingFirst
+                align="end"
+                className={cn(HEAD, "w-24")}
+              />
+              <SortHead
+                label="Bundle price"
+                sortKey="price"
+                {...sorting}
+                align="end"
+                className={cn(HEAD, "w-32")}
+              />
+            </>
+          ) : (
+            <>
+              <TableHead className={cn(HEAD, "w-24 text-right")}>Saving</TableHead>
+              <TableHead className={cn(HEAD, "w-28 text-right")}>Bundle price</TableHead>
+            </>
+          )}
           <TableHead className={cn(HEAD, "w-12")} />
         </TableRow>
       </TableHeader>
