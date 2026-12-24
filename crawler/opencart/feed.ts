@@ -23,8 +23,12 @@ const MAX_PAGES_PER_CATEGORY = 20;
  * New products often have none. Nearly everything in the shop is reduced.
  */
 const SPECIALS = "index.php?route=product/special";
-/** Keeps a crawl near 65 page loads. The listing has about 90, most of them out of stock. */
-const MAX_SPECIALS_PAGES = 30;
+/**
+ * Stops a misread listing from running on. The listing has about 90 pages,
+ * most of them out of stock, and reading ends at the first product without
+ * stock. The first crawl needed 30 pages, so this leaves room for half as much again.
+ */
+const MAX_SPECIALS_PAGES = 45;
 /** Listings put what can be bought first, so the rest of a listing is out of stock too. */
 export const OUT_OF_STOCK = /out of stock/i;
 
