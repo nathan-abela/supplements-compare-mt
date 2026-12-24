@@ -1,0 +1,84 @@
+import { PreviewCard } from "@base-ui/react/preview-card";
+
+import { PackPicture } from "#/components/pack-picture";
+import type { Pictured } from "#/components/pack-picture";
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "#/components/ui/hover-card";
+import { useMediaQuery } from "#/hooks/use-media-query";
+import { thumbnailUrl } from "#/lib/images";
+
+/** The side of the enlarged picture, in CSS pixels. */
+const PREVIEW_SIZE = 240;
+/** Long enough that a pointer crossing the picture on its way elsewhere opens nothing. */
+const OPEN_DELAY_MS = 250;
+
+const previews = PreviewCard.createHandle<Pictured>();
+
+/**
+ * For a trigger that is a link to the page its row opens. The link is left out
+ * of the tab order and the accessibility tree, where the row's own link
+ * already is.
+ */
+export const PREVIEW_LINK = {
+  tabIndex: -1,
+  "aria-hidden": true,
+  className: "relative z-1 block shrink-0 rounded-lg",
+} as const;
+
+/** Whether a pointer can rest on a picture. A touch screen gets no enlarged pictures. */
+export function useCanHover(): boolean {
+  return useMediaQuery("(hover: hover) and (pointer: fine)");
+}
+
+/** Whether there is a shop's picture to enlarge. A drawn pack has nothing more to show. */
+export function hasPreview({ imageUrl }: Pick<Pictured, "imageUrl">): boolean {
+  return thumbnailUrl(imageUrl, PREVIEW_SIZE) !== null;
+}
+
+interface PicturePreviewTriggerProps {
+  /** What to enlarge. */
+  picture: Pictured;
+  /**
+   * The element that carries the hover: a link with `PREVIEW_LINK` in a row,
+   * or a plain element inside a card that is a link already.
+   */
+  render: React.ReactElement;
+  children: React.ReactNode;
+}
+
+/** Wraps a small picture so that resting the pointer on it opens the enlarged one. */
+export function PicturePreviewTrigger({
+  picture,
+  render,
+  children,
+}: PicturePreviewTriggerProps): React.ReactNode {
+  return (
+    <HoverCardTrigger
+      handle={previews}
+      payload={picture}
+      delay={OPEN_DELAY_MS}
+      closeDelay={0}
+      render={render}
+    >
+      {children}
+    </HoverCardTrigger>
+  );
+}
+
+/**
+ * The enlarged picture, one for the whole page. It opens away from the name,
+ * so the name stays readable, and flips over when there is no room. The
+ * picture is only requested when the card opens.
+ */
+export function PicturePreview(): React.ReactNode {
+  return (
+    <HoverCard handle={previews}>
+      {({ payload }) =>
+        payload && (
+          <HoverCardContent side="left" align="start" sideOffset={8} className="w-auto p-0">
+            <PackPicture key={payload.imageUrl} product={payload} size={PREVIEW_SIZE} />
+          </HoverCardContent>
+        )
+      }
+    </HoverCard>
+  );
+}

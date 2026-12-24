@@ -7,7 +7,7 @@ import { thumbnailUrl } from "#/lib/images";
 import type { Form } from "#/lib/units";
 
 /** What a picture is drawn from. A bundle passes its own picture and title. */
-type Pictured = Pick<Product, "imageUrl" | "brand" | "name" | "form">;
+export type Pictured = Pick<Product, "imageUrl" | "brand" | "name" | "form">;
 
 type Shape = "tub" | "bottle" | "bar" | "can" | "box";
 

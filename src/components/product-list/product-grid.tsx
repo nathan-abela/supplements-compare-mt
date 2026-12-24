@@ -2,6 +2,12 @@ import { cn } from "cn";
 import { memo, useLayoutEffect, useState } from "react";
 
 import { PackPicture } from "#/components/pack-picture";
+import {
+  hasPreview,
+  PicturePreview,
+  PicturePreviewTrigger,
+  useCanHover,
+} from "#/components/picture-preview";
 import { ProductLink } from "#/components/product-link";
 import { LowestTag, WasPrice } from "#/components/product-list/price-parts";
 import { useVirtualRows } from "#/hooks/use-virtual-rows";
@@ -22,15 +28,24 @@ interface ProductCardProps {
   family: UnitFamily | null;
   amount: number;
   isLowest: boolean;
+  /** Whether a pointer can rest on the picture, see `useCanHover`. */
+  canHover: boolean;
 }
 
-const ProductCard = memo(function ProductCard({ row, family, amount, isLowest }: ProductCardProps) {
+const ProductCard = memo(function ProductCard({
+  row,
+  family,
+  amount,
+  isLowest,
+  canHover,
+}: ProductCardProps) {
   const { product, best, plan, unitCents } = row;
   const shop = shopById(best.shop).name;
   const out = !best.inStock;
   const size = sizeLabel(product);
   const others = out ? null : shopsNote(row);
   const lead = plan ? formatEuro(plan.costCents) : family ? "-" : formatEuro(best.priceCents);
+  const picture = <PackPicture product={product} size={84} dimmed={out} />;
 
   return (
     <li>
@@ -41,7 +56,13 @@ const ProductCard = memo(function ProductCard({ row, family, amount, isLowest }:
         title={product.name}
         className="flex h-31 items-center gap-3 rounded-xl border px-3 outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <PackPicture product={product} size={84} dimmed={out} />
+        {canHover && hasPreview(product) ? (
+          <PicturePreviewTrigger picture={product} render={<span className="shrink-0" />}>
+            {picture}
+          </PicturePreviewTrigger>
+        ) : (
+          picture
+        )}
         <div className="min-w-0 flex-1 type-meta text-muted-foreground">
           <div className={cn("truncate type-name text-foreground", out && "text-muted-foreground")}>
             {product.name}
@@ -113,6 +134,7 @@ export function ProductGrid({
   lowestKey,
 }: ProductGridProps): React.ReactNode {
   const [columns, setColumns] = useState(1);
+  const canHover = useCanHover();
   const lines = Math.ceil(rows.length / columns);
   const { ref, items, before, after } = useVirtualRows<HTMLUListElement>(lines, CARD_HEIGHT, GAP);
 
@@ -127,28 +149,32 @@ export function ProductGrid({
   }, [ref]);
 
   return (
-    <ul
-      ref={ref}
-      className="grid gap-3"
-      style={{
-        gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
-        paddingTop: before,
-        paddingBottom: after,
-      }}
-    >
-      {items.flatMap(({ index }) =>
-        rows
-          .slice(index * columns, (index + 1) * columns)
-          .map((row) => (
-            <ProductCard
-              key={row.product.key}
-              row={row}
-              family={family}
-              amount={amount}
-              isLowest={row.product.key === lowestKey}
-            />
-          )),
-      )}
-    </ul>
+    <>
+      <ul
+        ref={ref}
+        className="grid gap-3"
+        style={{
+          gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
+          paddingTop: before,
+          paddingBottom: after,
+        }}
+      >
+        {items.flatMap(({ index }) =>
+          rows
+            .slice(index * columns, (index + 1) * columns)
+            .map((row) => (
+              <ProductCard
+                key={row.product.key}
+                row={row}
+                family={family}
+                amount={amount}
+                isLowest={row.product.key === lowestKey}
+                canHover={canHover}
+              />
+            )),
+        )}
+      </ul>
+      {canHover && <PicturePreview />}
+    </>
   );
 }

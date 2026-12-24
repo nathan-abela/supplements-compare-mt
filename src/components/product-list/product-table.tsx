@@ -8,7 +8,9 @@ import {
   hasPreview,
   PicturePreview,
   PicturePreviewTrigger,
-} from "#/components/product-list/picture-preview";
+  PREVIEW_LINK,
+  useCanHover,
+} from "#/components/picture-preview";
 import { LowestTag, WasPrice } from "#/components/product-list/price-parts";
 import { SortHead } from "#/components/sort-head";
 import { Button } from "#/components/ui/button";
@@ -90,7 +92,17 @@ const ProductRow = memo(function ProductRow({
       <TableCell className={cn("p-0 whitespace-normal max-md:min-w-0 max-md:flex-1", PHONE_BLOCK)}>
         <div className="flex items-center gap-3">
           {canHover && hasPreview(product) ? (
-            <PicturePreviewTrigger product={product} amount={amountValue(amount, family)}>
+            <PicturePreviewTrigger
+              picture={product}
+              render={
+                <ProductLink
+                  product={product}
+                  amount={amountValue(amount, family)}
+                  origin="list"
+                  {...PREVIEW_LINK}
+                />
+              }
+            >
               {picture}
             </PicturePreviewTrigger>
           ) : (
@@ -275,7 +287,7 @@ export function ProductTable({
   onSort,
 }: ProductTableProps): React.ReactNode {
   const isDesktop = useMediaQuery("(min-width: 48rem)");
-  const canHover = useMediaQuery("(hover: hover) and (pointer: fine)");
+  const canHover = useCanHover();
   const height = isDesktop ? ROW_HEIGHT.desktop : ROW_HEIGHT.phone;
   const { ref, measure, items, before, after } = useVirtualRows<HTMLTableSectionElement>(
     rows.length,
