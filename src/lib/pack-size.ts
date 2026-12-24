@@ -96,6 +96,14 @@ const COUNT = new RegExp(
 );
 /** The count written after the noun, ex. "Tablets 60s". */
 const COUNT_AFTER_NOUN = new RegExp(`\\b${COUNT_NOUN}\\s+(?:(\\d+)s|x\\s?(\\d+))${END}`, "g");
+/**
+ * A count without a noun, ex. "(90s)" or a title's last word "90s". Anywhere
+ * else it may be a time or a decade, and after "over" it is an age.
+ */
+export const BARE_COUNT =
+  /(?<=\(\s*)(\d{2,3})s(?=\s*\))|(?<![\w.]|\b(?:over|the)\s+)(\d{2,3})s(?=\s*$)/g;
+/** Forms that are never sold by a bare count, ex. a powder's "30s" is not 30 capsules. */
+const NOT_COUNTED: ReadonlySet<Form> = new Set(["powder", "bar", "drink", "liquid", "other"]);
 const PACK_OF = new RegExp(`(?:box|pack|case|tray)\\s+of\\s+(\\d+)${END}`, "g");
 const PACK_COUNT = new RegExp(
   `${START}(\\d{1,3})\\s*-?\\s*(?:bars?|cans?|bottles?|shots?|ampoules?|vials?|packs?|pk)${END}`,
@@ -306,6 +314,12 @@ export function parsePackSize(
   if (packWeights.length > 0) {
     if (isAmbiguous(packWeights) || realWeights.length === 0) flags.add("ambiguous");
     return finish({ family: "weight", amount: largest(packWeights) }, multiplier);
+  }
+
+  const bareCount = [...rest.matchAll(BARE_COUNT)].at(-1);
+  const hasVolume = volumes.length > 0 || Boolean(mlMultipack);
+  if (bareCount && !hasVolume && !(form && NOT_COUNTED.has(form))) {
+    return finish({ family: "count", amount: Number(bareCount[1] ?? bareCount[2]) }, multiplier);
   }
 
   if (!allowVolume || !canBeLiquid(form)) return null;

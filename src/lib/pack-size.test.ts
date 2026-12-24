@@ -152,6 +152,42 @@ describe("flags", () => {
   });
 });
 
+describe("a count without a noun", () => {
+  it.each<[string, Expected]>([
+    ["USN CLA GREEN TEA 90s", ["count", 90]],
+    ["USN Multi Vitamins for Women (90s)", ["count", 90]],
+    ["USN Lipo X (80s)", ["count", 80]],
+    ["Multivitamin for Women Over 50s (120s)", ["count", 120]],
+  ])("%s", (text, expected) => check(text, expected));
+
+  it("names no form, since the text does not say capsule or tablet", () => {
+    expect(parsePackSize("USN CLA GREEN TEA 90s")?.detectedForm).toBeUndefined();
+  });
+
+  it.each<[string, Expected]>([
+    ["80s Retro Shaker", null],
+    ["Sounds of the 80s", null],
+    ["Since the 1980s", null],
+    ["Tabata Timer 30s rest", null],
+    ["Omega Oil Cold Pressed - Over 40's", null],
+    ["Multivitamin for Men over 50s", null],
+    ["Pre Workout 30 servings", null],
+  ])("leaves a decade, a time, an age or servings alone: %s", (text, expected) =>
+    check(text, expected),
+  );
+
+  it("yields to any other size the text states", () => {
+    check("Creatine 300g (90s)", ["weight", 300]);
+    check("CLA 60 softgels (90s)", ["count", 60]);
+    expect(parsePackSize("Omega Oil 250ml (90s)", null, true)?.size.family).toBe("volume");
+  });
+
+  it("is not read for a form that is not counted", () => {
+    expect(parsePackSize("Interval Timer (30s)", "other")).toBeNull();
+    expect(parsePackSize("Pre Workout (30s)", "powder")).toBeNull();
+  });
+});
+
 describe("text that is not a pack size", () => {
   it.each<[string, Expected]>([
     ["Whey Protein Isolate", null],

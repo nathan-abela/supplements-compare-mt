@@ -1,4 +1,5 @@
 import type { Offer } from "../../src/lib/offer-schema.ts";
+import { BARE_COUNT } from "../../src/lib/pack-size.ts";
 import { packSizeSlug } from "../../src/lib/units.ts";
 import type { PackSize } from "../../src/lib/units.ts";
 import { NAME_ALIASES } from "./aliases.ts";
@@ -36,7 +37,10 @@ const STRENGTH = new RegExp(String.raw`(${NUMBER})\s*(mg|mcg|ug|iu|billion)\b`, 
 const PRICE = /€\s*\d+(?:[.,]\d+)?(?:\s*each)?/g;
 /** The sizes a product comes in, listed in its title, ex. "(250g, 500g or 1000kg)". */
 const SIZE_OPTIONS = /\(\s*\d+\s*[a-z]*(?:(?:,\s+|\s+or\s+|\s+and\s+)\d+\s*[a-z]*)+\s*\)/g;
-/** Words left hanging at the end of a name once its flavour or sizes are gone, ex. "cakes in". */
+/**
+ * Words left hanging at the end of a name once its flavour or sizes are gone,
+ * ex. "cakes in", or at the end of a flavour, ex. "salted caramel with".
+ */
 const JOINERS = new Set(["and", "for", "in", "of", "or", "with"]);
 /** Everything a read pack size already holds, so it must not split a product in two. */
 const SIZES = [
@@ -48,6 +52,7 @@ const SIZES = [
     "g",
   ),
   /\b\d+\s*(?:veg(?:e|an|gie)?\s*)?(?:v?caps?|capsules?|tabs?|tablets?|tbl|soft\s?gels?|gels|gummies|chewables?|lozenges|sachets?|sticks?|pcs|pieces|bars?|shots?|cans?|bottles?|ampoules?|pack)\b/g,
+  BARE_COUNT,
 ];
 /** Units that follow a number, for closing the gap in "500 ml". */
 const SPACED_UNIT = /(\d)\s+(kg|g|ml|l|caps|capsules|tabs|tablets|servings)\b/g;
@@ -200,6 +205,7 @@ export function identifyProduct(source: ProductSource): ProductIdentity | null {
   const hasName = split.name.length > 0;
   const written = withoutTrailingJoiners(hasName ? split.name : named).join(" ");
   if (!written) return null;
+  const flavour = withoutTrailingJoiners(split.flavour);
 
   const name = resolveAlias(brand, written, source.packSize);
   const size = source.packSize ? packSizeSlug(source.packSize) : "";
@@ -207,6 +213,6 @@ export function identifyProduct(source: ProductSource): ProductIdentity | null {
     key: [brand.slug, slugify(name), size].filter(Boolean).join("-"),
     brand: brand.name,
     name,
-    flavour: hasName && split.flavour.length > 0 ? titleCase(split.flavour) : null,
+    flavour: hasName && flavour.length > 0 ? titleCase(flavour) : null,
   };
 }

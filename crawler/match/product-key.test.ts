@@ -35,6 +35,14 @@ describe("identifyProduct", () => {
     );
   });
 
+  it("drops a count written without a noun, and keeps an age", () => {
+    const usn = { brand: "USN", category: "vitamins", form: null, packSize: capsules(90) } as const;
+    expect(keyOf("USN Multi Vitamins for Women (90s)", usn)).toBe(
+      keyOf("USN Multi Vitamins for Women 90 caps", usn),
+    );
+    expect(keyOf("USN Multi Vitamins Over 50s", usn)).toBe("usn-multivitamin-over-50s-90-count");
+  });
+
   it("names the flavour it took out of the title", () => {
     expect(identifyProduct(source("AN Critical Whey White Choc Pistachio 2Kg"))).toEqual({
       key: "applied-nutrition-critical-whey-2kg",
@@ -301,5 +309,18 @@ describe("identifyProduct", () => {
         }),
       ),
     ).toMatchObject({ key: "lestello-rice-cakes-72g", name: "rice cakes" });
+  });
+
+  it("drops a joining word left at the end of a flavour", () => {
+    expect(
+      identifyProduct(
+        source("Nano Supps Protein cups with Salted Caramel with peanut butter 42g", {
+          brand: "Nano Supps",
+          category: "bars-snacks",
+          form: null,
+          packSize: grams(42),
+        }),
+      ),
+    ).toMatchObject({ flavour: "Salted Caramel" });
   });
 });
