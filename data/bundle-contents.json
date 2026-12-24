@@ -671,5 +671,67 @@
   "supplemented-malta:pgp-performance-duo": [
     { "offerId": null, "label": "PGP Creatine Monohydrate", "quantity": 1 },
     { "offerId": "supplemented-malta:pgp-carnitine-60-caps", "label": "PGP Carnitine", "quantity": 1 }
+  ],
+  "supplements-malta:100-whey-prof-4kg-bundle-offer": [
+    { "offerId": "supplements-malta:100-whey-protein-professional-4-kg-2", "label": "Scitec 100% Whey Protein Professional 4kg", "quantity": 1 },
+    { "offerId": "supplements-malta:bcaa-glutamine-xpress-300-gr", "label": "Scitec BCAA + Glutamine Xpress 300g", "quantity": 1 },
+    { "offerId": "supplements-malta:scitec-shaker-pcs", "label": "Scitec Shaker", "quantity": 1 }
+  ],
+  "supplements-malta:100-whey-protein-professional-4kg-creatine-bundle-offer": [
+    { "offerId": "supplements-malta:100-whey-protein-professional-4-kg-2", "label": "Scitec 100% Whey Protein Professional 4kg", "quantity": 1 },
+    { "offerId": "supplements-malta:100-creatine-300-gr", "label": "Scitec 100% Creatine Monohydrate 300g", "quantity": 1 },
+    { "offerId": "supplements-malta:scitec-shaker-pcs", "label": "Scitec Shaker", "quantity": 1 }
+  ],
+  "supplements-malta:creatine-bcaa-offer": [
+    { "offerId": "supplements-malta:100-creatine-300-gr", "label": "Scitec 100% Creatine Monohydrate 300g", "quantity": 1 },
+    { "offerId": "supplements-malta:bcaa-glutamine-xpress-300-gr", "label": "Scitec BCAA + Glutamine Xpress 300g", "quantity": 1 },
+    { "offerId": "supplements-malta:scitec-shaker-pcs", "label": "Scitec Shaker", "quantity": 1 }
+  ],
+  "supplements-malta:immune-booster-bundle": [
+    { "offerId": "supplements-malta:c1000-bioflavonoids-100-caps", "label": "Scitec C1000 + Bioflavonoids 100 capsules", "quantity": 1 },
+    { "offerId": "supplements-malta:zinc-25-mg-100-tab", "label": "Scitec Zinc 25mg 100 tablets", "quantity": 1 },
+    { "offerId": "supplements-malta:pill-box", "label": "Pill box", "quantity": 1 }
+  ],
+  "supplements-malta:radical-whey-bcaa-express-280g": [
+    { "offerId": "supplements-malta:radical-whey-2000g", "label": "Scitec Radical Whey 2kg", "quantity": 1 },
+    { "offerId": null, "label": "Scitec BCAA Xpress 280g", "quantity": 1 }
+  ],
+  "supplements-malta:radicalwhey-hotblood-hardcore": [
+    { "offerId": "supplements-malta:radical-whey-1000g", "label": "Scitec Radical Whey 1kg", "quantity": 1 },
+    { "offerId": null, "label": "Scitec Hot Blood Hardcore 375g", "quantity": 1 }
+  ],
+  "supplements-malta:starter-pack": [
+    { "offerId": "supplements-malta:100-whey-protein-professional-400g-2", "label": "Scitec 100% Whey Protein Professional 400g", "quantity": 1 },
+    { "offerId": "supplements-malta:100-creatine-300-gr", "label": "Scitec 100% Creatine Monohydrate 300g", "quantity": 1 },
+    { "offerId": "supplements-malta:scitec-shaker-pcs", "label": "Scitec Shaker", "quantity": 1 }
+  ],
+  "supplements-malta:weight-lossbundle": [
+    { "offerId": "supplements-malta:water-cut-100-caps", "label": "Scitec Water Cut 100 capsules", "quantity": 1 },
+    { "offerId": "supplements-malta:thermo-x-100-caps", "label": "Scitec Thermo-X 100 capsules", "quantity": 1 },
+    { "offerId": "supplements-malta:pill-box", "label": "Pill box", "quantity": 1 }
+  ],
+  "supplements-malta:whey-1815g-bcaa-bundle-product-2": [
+    { "offerId": "supplements-malta:100-whey-protein-professional-1-815-kg-2", "label": "Scitec 100% Whey Protein Professional 1.815kg", "quantity": 1 },
+    { "offerId": "supplements-malta:bcaa-glutamine-xpress-300-gr", "label": "Scitec BCAA + Glutamine Xpress 300g", "quantity": 1 },
+    { "offerId": "supplements-malta:scitec-shaker-pcs", "label": "Scitec Shaker", "quantity": 1 },
+    { "offerId": null, "label": "Free sample", "quantity": 1 }
+  ],
+  "supplements-malta:whey-creatine-bundle-offer-1815g": [
+    { "offerId": "supplements-malta:100-whey-protein-professional-1-815-kg-2", "label": "Scitec 100% Whey Protein Professional 1.815kg", "quantity": 1 },
+    { "offerId": "supplements-malta:100-creatine-300-gr", "label": "Scitec 100% Creatine Monohydrate 300g", "quantity": 1 },
+    { "offerId": "supplements-malta:scitec-shaker-pcs", "label": "Scitec Shaker", "quantity": 1 },
+    { "offerId": null, "label": "Free sample", "quantity": 1 }
+  ],
+  "supplements-malta:whey-infusion-4kg-creatine-bundle": [
+    { "offerId": "supplements-malta:whey-infusion-2-kg", "label": "Scitec Whey Infusion 2kg", "quantity": 2 },
+    { "offerId": "supplements-malta:100-creatine-300-gr", "label": "Scitec 100% Creatine Monohydrate 300g", "quantity": 1 },
+    { "offerId": null, "label": "Free sample", "quantity": 1 },
+    { "offerId": null, "label": "Shaker", "quantity": 1 }
+  ],
+  "supplements-malta:winter-wellness-bundle": [
+    { "offerId": "supplements-malta:c1000-bioflavonoids-100-caps", "label": "Scitec C1000 + Bioflavonoids 100 capsules", "quantity": 1 },
+    { "offerId": "supplements-malta:zinc-25-mg-100-tab", "label": "Scitec Zinc 25mg 100 tablets", "quantity": 1 },
+    { "offerId": "supplements-malta:ashwagandha", "label": "Scitec Ashwagandha 60 capsules", "quantity": 1 },
+    { "offerId": null, "label": "Scitec Vitamin D3 500 IU", "quantity": 1 }
   ]
 }
