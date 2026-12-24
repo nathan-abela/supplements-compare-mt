@@ -51,7 +51,10 @@ const PM_SUBTYPES: Record<string, Rule> = {
   other: "skip",
 };
 
-/** Fallback on Protein Malta's broader `Type_` tag when the subtype is unknown. */
+/**
+ * Fallback on Protein Malta's broader `Type_` tag when the subtype is unknown.
+ * Newer products carry the same words as a bare tag, ex. "PROTEIN".
+ */
 const PM_TYPES: Record<string, CategoryId> = {
   protein: "protein",
   "vitamins & health": "vitamins",
@@ -75,7 +78,8 @@ function classifyProteinMalta(product: ShopifyProduct, tags: string[]): Classifi
   const rule = PM_SUBTYPES[tagValue(tags, "subtype_") ?? ""];
   if (rule === "skip") return SKIP;
   if (rule) return offer(rule[0], rule[1], containers);
-  return offer(PM_TYPES[type ?? ""] ?? null, null, containers);
+  const broad = PM_TYPES[type ?? ""] ?? tags.map((tag) => PM_TYPES[tag]).find(Boolean);
+  return offer(broad ?? null, null, containers);
 }
 
 /** Supplemented Malta's product types, lower case. */
@@ -150,6 +154,8 @@ const PH_TAGS: Record<string, Rule> = {
   preworkout_sup: ["pre-workout", null],
   amino_acids_sup: ["amino-acids", null],
   hydration_sup: ["endurance", null],
+  multivitamins_sup: ["vitamins", null],
+  collagen_sup: ["vitamins", null],
 };
 
 /** Prime Health is a general health shop, so only its sports and supplement tags are kept. */

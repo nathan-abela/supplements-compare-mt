@@ -6,6 +6,8 @@ import type { Shop } from "../src/lib/shops.ts";
 import type { Form, PackSize, PackSizeFlag, UnitFamily } from "../src/lib/units.ts";
 import { identifyProduct } from "./match/product-key.ts";
 import { slugify } from "../src/lib/slug.ts";
+import { FREE_GIFT } from "./text.ts";
+import { ruleFromTitle } from "./title-category.ts";
 
 /** What a shop's own labels say a product is. */
 export type Classification =
@@ -107,20 +109,39 @@ function itemForm(label: string, title: string, rule: OfferClassification): Form
 }
 
 /**
- * Reads the size from the pack's own label first, then from the product title.
- * A product sold by the item whose labels name no form is read once more as
- * the bar or drink its title says it is.
+ * A box counted from its label alone, with the size of one item when the
+ * title states it, ex. "Delicious Bar 50g" in a "Box of 28".
+ */
+function withStatedItemSize(
+  fromLabel: ParsedPackSize | null,
+  whole: string,
+  form: Form | null,
+): ParsedPackSize | null {
+  const counted = fromLabel?.size;
+  const isItems = counted?.family === "bars" || counted?.family === "drinks";
+  if (!fromLabel || !counted || !isItems || counted.each) return fromLabel;
+  const full = parsePackSize(whole, form)?.size;
+  const isSamePack = full?.family === counted.family && full.amount === counted.amount;
+  return isSamePack && full.each ? { ...fromLabel, size: full } : fromLabel;
+}
+
+/**
+ * Reads the size from the pack's own label first, then from the product title
+ * without the free gift it may name. A product sold by the item whose labels
+ * name no form is read once more as the bar or drink its title says it is.
  */
 export function readPackSize(
   label: string,
   title: string,
   rule: OfferClassification,
 ): ParsedPackSize | null {
-  const form = itemForm(label, title, rule);
+  const stated = title.replace(FREE_GIFT, "");
+  const whole = label ? `${stated} ${label}` : stated;
+  const form = itemForm(label, stated, rule);
   const parsed =
-    (label ? parsePackSize(label, rule.form) : null) ??
-    parsePackSize(label ? `${title} ${label}` : title, rule.form) ??
-    (form !== rule.form ? parsePackSize(`${title} ${label}`, form) : null) ??
+    withStatedItemSize(label ? parsePackSize(label, rule.form) : null, whole, rule.form) ??
+    parsePackSize(whole, rule.form) ??
+    (form !== rule.form ? parsePackSize(whole, form) : null) ??
     singleItem(label, form);
   if (!rule.containers) return parsed;
   if (!parsed && rule.form === "drink") {
@@ -266,6 +287,20 @@ export function buildBundle(shop: Shop, listing: Listing, sellables: Sellable[])
   };
 }
 
+/**
+ * A product its shop files under no category takes the one its title points
+ * to. One filed under that same category without a form takes the title's form.
+ */
+function withTitleCategory(rule: Classification, title: string): Classification {
+  if (rule.kind !== "offer" || (rule.category && rule.form)) return rule;
+  const fromTitle = ruleFromTitle(title);
+  if (!fromTitle) return rule;
+  if (fromTitle === "skip") return rule.category ? rule : SKIP;
+  const [category, form] = fromTitle;
+  if (!rule.category) return { ...rule, category, form: rule.form ?? form };
+  return category === rule.category ? { ...rule, form } : rule;
+}
+
 /** Sorts what a crawl found into offers, bundles and skipped products. */
 export function assemble(
   shop: Shop,
@@ -275,7 +310,8 @@ export function assemble(
   const offers: Offer[] = [];
   const bundles: Bundle[] = [];
   let skipped = 0;
-  for (const { listing, rule, sellables } of products) {
+  for (const { listing, rule: labelled, sellables } of products) {
+    const rule = withTitleCategory(labelled, listing.title);
     if (rule.kind === "skip" || sellables.length === 0) {
       skipped++;
     } else if (rule.kind === "bundle") {

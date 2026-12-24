@@ -34,12 +34,13 @@ const ELITE_PATHS: [pattern: RegExp, rule: Rule][] = [
   [/^diet-weight-management\/meal-replacements/, ["protein", "powder"]],
   [/^performance\/amino-acids/, ["amino-acids", null]],
   [/^performance\/(?:energy-endurance|hydration-electrolytes)/, ["endurance", null]],
-  [/^diet-weight-management\//, ["weight-management", null]],
+  [/^diet-weight-management(?:\/|$)/, ["weight-management", null]],
   [/^healthy-foods-snacks\/cookies-wafers/, ["bars-snacks", "bar"]],
   [/^healthy-foods-snacks\/(?:sauces-syrups|cooking-sprays)/, "skip"],
   [/^healthy-foods-snacks\//, ["bars-snacks", "other"]],
-  [/^(?:health-wellness|muscle-building-performance)\//, ["vitamins", null]],
+  [/^(?:health-wellness|muscle-building-performance)(?:\/|$)/, ["vitamins", null]],
   [/^accessories\//, ["accessories", "other"]],
+  [/^christmas-gifts$/, ["bars-snacks", "other"]],
 ];
 
 /** The shop files its gift vouchers under "Bundles". */

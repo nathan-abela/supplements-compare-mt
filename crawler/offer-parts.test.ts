@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { readPackSize } from "./offer-parts.ts";
+import { assemble, readPackSize } from "./offer-parts.ts";
+import type { Sellable } from "./offer-parts.ts";
+import { SHOPS } from "../src/lib/shops.ts";
 import type { OfferClassification } from "./offer-parts.ts";
 
 function rule(patch: Partial<OfferClassification> = {}): OfferClassification {
@@ -38,5 +40,77 @@ describe("readPackSize on a product sold singly or by the box", () => {
     const shaker = rule({ category: "accessories" });
     expect(readPackSize("Individual", "Leap Nutrition Shaker Blue 500mL", shaker)).toBeNull();
     expect(readPackSize("", "Nutrend Collagen Liquid 500 ml", rule())).toBeNull();
+  });
+});
+
+describe("readPackSize", () => {
+  it("keeps the size of one item on a box counted from its label", () => {
+    const bar = rule({ category: "bars-snacks", form: "bar" });
+    expect(readPackSize("Box of 28", "Nutrend Delicious Bar – 50g", bar)?.size).toEqual({
+      family: "bars",
+      amount: 28,
+      each: { value: 50, unit: "g" },
+    });
+    expect(readPackSize("Box of 12", "Grenade Protein Bar", bar)?.size).toEqual({
+      family: "bars",
+      amount: 12,
+    });
+  });
+
+  it("ignores the free gift a title names", () => {
+    const whey = rule({ category: "protein", form: "powder" });
+    const title =
+      "Applied Nutrition Critical Whey – 2KG – Funky Flavours + FREE Critical Whey 132g";
+    expect(readPackSize("", title, whey)).toEqual({
+      size: { family: "weight", amount: 2000 },
+      flags: [],
+      detectedForm: undefined,
+    });
+  });
+});
+
+describe("assemble", () => {
+  const [shop] = SHOPS;
+  const sellable: Sellable = {
+    label: "",
+    flavour: "",
+    priceCents: 6135,
+    compareAtCents: null,
+    inStock: true,
+    imageUrl: null,
+  };
+  const product = (title: string, category: "vitamins" | null = null) => ({
+    listing: {
+      key: title.toLowerCase().replaceAll(" ", "-"),
+      url: "https://example.com",
+      title,
+      brand: null,
+      imageUrl: null,
+    },
+    rule: rule({ category }),
+    sellables: [sellable],
+  });
+
+  it("takes the category from the title when the shop files a product under none", () => {
+    const { snapshot, skipped } = assemble(shop, "2026-12-24", [
+      product("Applied Nutrition Iso XP Vanilla 850g"),
+      product("Mother Earth Manuka Honey UMF10+ 250g"),
+      product("Trained by JP In-Sure"),
+      product("Honey Vitamin Blend 60 caps", "vitamins"),
+    ]);
+    expect(skipped).toBe(1);
+    expect(snapshot.offers.map((offer) => [offer.category, offer.form])).toEqual([
+      ["protein", "powder"],
+      ["vitamins", "capsules"],
+      [null, null],
+    ]);
+  });
+
+  it("takes the form from the title when the shop gives the category alone", () => {
+    const { snapshot } = assemble(shop, "2026-12-24", [
+      product("Marine Collagen Gel Citrus", "vitamins"),
+      product("Creatine Gummies", "vitamins"),
+    ]);
+    expect(snapshot.offers.map((offer) => offer.form)).toEqual([null, "liquid"]);
   });
 });
