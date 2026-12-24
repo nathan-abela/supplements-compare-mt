@@ -96,6 +96,12 @@ function mostCommon<T>(values: (T | null)[]): T | null {
 /** Longer words in capitals are a shop shouting, not an abbreviation such as "BCAA". */
 const LONGEST_ABBREVIATION = 4;
 
+/** Orders spellings that are as common: "Whey" before "WHEY" before "whey". */
+function casingRank(word: string): number {
+  if (word === word.toLowerCase()) return 2;
+  return word === word.toUpperCase() ? 1 : 0;
+}
+
 function capitalise(word: string): string {
   return word.charAt(0).toUpperCase() + word.slice(1);
 }
@@ -104,7 +110,8 @@ function capitalise(word: string): string {
  * Writes a name slug the way the shops write its words, ex. "abe-pre-workout"
  * becomes "ABE Pre Workout". A word no shop writes gets a capital letter, and
  * so does a long word that is only ever written in capitals. Titles in
- * capitals throughout say nothing about spelling and are skipped.
+ * capitals throughout say nothing about spelling and are skipped. Spellings
+ * that are as common are settled by `casingRank`.
  */
 export function displayName(nameSlug: string, titles: string[]): string {
   const spellings = new Map<string, Map<string, number>>();
@@ -120,7 +127,11 @@ export function displayName(nameSlug: string, titles: string[]): string {
     .split("-")
     .map((word) => {
       const counts = spellings.get(word);
-      const written = counts && [...counts].sort(([, a], [, b]) => b - a)[0][0];
+      const written =
+        counts &&
+        [...counts].sort(
+          ([one, a], [other, b]) => b - a || casingRank(one) - casingRank(other),
+        )[0][0];
       const isShouted = written === written?.toUpperCase() && word.length > LONGEST_ABBREVIATION;
       return written && !isShouted ? written : capitalise(word);
     })
@@ -188,10 +199,20 @@ function flavourPicturesOf(offers: Offer[], flavours: string[]): Record<string, 
   return new Set(Object.values(pictures)).size > 1 ? pictures : null;
 }
 
-function toProduct(key: string, offers: Offer[]): Product {
+/** What the pack sizes of one product share: its brand and the words of its name. */
+function nameFamily(offer: Offer, key: string): string | null {
+  const slug = nameSlug(offer, key);
+  return slug && offer.brand ? `${slugify(offer.brand)}/${slug}` : null;
+}
+
+/**
+ * @param familyTitles the titles of every pack size of the product, so a tub
+ *   and its bigger tub are spelt alike
+ */
+function toProduct(key: string, offers: Offer[], familyTitles: string[]): Product {
   const [first] = offers;
   const slug = nameSlug(first, key);
-  const titles = offers.map((offer) => offer.title);
+  const titles = familyTitles.length > 0 ? familyTitles : offers.map((offer) => offer.title);
   return {
     key,
     brand: first.brand,
@@ -252,8 +273,18 @@ export function buildCatalogue(snapshots: ShopSnapshot[]): Catalogue {
       if (!keys.includes(key)) keys.push(key);
     }
   }
+  const titlesByFamily = new Map<string, string[]>();
+  for (const [key, group] of groups) {
+    const family = nameFamily(group[0], key);
+    if (!family) continue;
+    const titles = titlesByFamily.get(family) ?? [];
+    titles.push(...group.map((offer) => offer.title));
+    titlesByFamily.set(family, titles);
+  }
   return {
-    products: [...groups].map(([key, group]) => toProduct(key, group)),
+    products: [...groups].map(([key, group]) =>
+      toProduct(key, group, titlesByFamily.get(nameFamily(group[0], key) ?? "") ?? []),
+    ),
     bundles: snapshots.flatMap((snapshot) => snapshot.bundles),
     productKeys,
     productKeysByListing,

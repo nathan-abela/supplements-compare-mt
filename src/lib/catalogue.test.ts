@@ -45,6 +45,11 @@ describe("displayName", () => {
     );
   });
 
+  it("prefers a spelling in mixed case when two are as common", () => {
+    const titles = ["100% WHEY PROTEIN (1kg)", "100% Whey protein 4Kg"];
+    expect(displayName("whey-protein", titles)).toBe("Whey Protein");
+  });
+
   it("keeps a short word in capitals and tames a long one", () => {
     expect(displayName("bcaa-magnesium", ["7Nutrition BCAA MAGNESIUM 120 caps"])).toBe(
       "BCAA Magnesium",
