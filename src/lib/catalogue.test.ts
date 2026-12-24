@@ -52,6 +52,23 @@ describe("displayName", () => {
   });
 });
 
+describe("buildCatalogue on flavours", () => {
+  it("lists a flavour once however the shops spell it", () => {
+    const named = (shop: ShopId, ...names: string[]): Offer =>
+      offer(shop, 6325, { flavours: names.map((name) => ({ name, inStock: true })) });
+    const { products } = buildCatalogue([
+      snapshot("protein-malta", "2026-12-23", [
+        named("protein-malta", "Cookies Cream", "Banana Milkshake", "Lemon-Lime"),
+        named("protein-malta", "Cookies Cream", "Banana Milk Shake"),
+      ]),
+      snapshot("prime-health", "2026-12-23", [
+        named("prime-health", "Cookies & Cream", "Banana Milkshake", "Lemon Lime"),
+      ]),
+    ]);
+    expect(products[0].flavours).toEqual(["Banana Milkshake", "Cookies & Cream", "Lemon Lime"]);
+  });
+});
+
 describe("buildCatalogue", () => {
   const { products, checkedAt, productKeys } = buildCatalogue([
     snapshot("protein-malta", "2026-12-23", [

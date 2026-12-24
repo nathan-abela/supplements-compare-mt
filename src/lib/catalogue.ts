@@ -132,14 +132,36 @@ function toShopPrices(offers: Offer[]): ShopPrice[] {
     .sort(byStockThenPrice);
 }
 
+/** What the spellings of one flavour share, ex. "Cookies & Cream" and "Cookies Cream". */
+function flavourKey(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/&|\band\b/g, "")
+    .replace(/[^\p{L}\p{N}]+/gu, "");
+}
+
+/**
+ * Each flavour once, in alphabetical order. Of several spellings, the one
+ * with "&" wins, since a flavour read from a title has lost it, then the one
+ * most listings use.
+ */
+function flavoursOf(offers: Offer[]): string[] {
+  const names = offers.flatMap((offer) => offer.flavours.map((flavour) => flavour.name));
+  const spellings = Map.groupBy(names, flavourKey);
+  return [...spellings.values()]
+    .map((written) => {
+      const uses = Map.groupBy(written, (name) => name);
+      const rank = (name: string): number =>
+        (name.includes("&") ? written.length : 0) + (uses.get(name)?.length ?? 0);
+      return [...uses.keys()].sort((a, b) => rank(b) - rank(a) || a.localeCompare(b))[0];
+    })
+    .sort((a, b) => a.localeCompare(b));
+}
+
 function toProduct(key: string, offers: Offer[]): Product {
   const [first] = offers;
   const slug = nameSlug(first, key);
   const titles = offers.map((offer) => offer.title);
-  const flavours = new Map<string, string>();
-  for (const { name } of offers.flatMap((offer) => offer.flavours)) {
-    if (!flavours.has(name.toLowerCase())) flavours.set(name.toLowerCase(), name);
-  }
   return {
     key,
     brand: first.brand,
@@ -147,7 +169,7 @@ function toProduct(key: string, offers: Offer[]): Product {
     category: mostCommon(offers.map((offer) => offer.category)),
     form: mostCommon(offers.map((offer) => offer.form)),
     packSize: isDoubtful(first) ? null : first.packSize,
-    flavours: [...flavours.values()].sort((a, b) => a.localeCompare(b)),
+    flavours: flavoursOf(offers),
     imageUrl: pictureOf(offers),
     shops: toShopPrices(offers),
     offerCount: offers.length,
