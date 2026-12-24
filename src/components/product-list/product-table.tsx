@@ -265,7 +265,7 @@ export function ProductTable({
                   sort={sort}
                   onSort={onSort}
                   align="end"
-                  className={cn(head, "w-49 pl-4")}
+                  className={cn(head, "w-50 pl-4")}
                 />
                 <SortHead
                   label={`Per ${AMOUNT_PRESETS[family].unitLabel}`}

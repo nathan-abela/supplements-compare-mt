@@ -69,7 +69,7 @@ export function ProductSummary({
           )}
           {flavours.length > 1 && (
             <p className="mt-1 type-meta text-pretty text-muted-foreground">
-              {flavours.join(" · ")}
+              {flavours.join("\u00a0· ")}
             </p>
           )}
         </div>
@@ -109,7 +109,7 @@ export function ProductSummary({
                 product={cheaper.product}
                 amount={amountValue(amount, packSize.family)}
                 origin="product"
-                className="rounded-sm font-medium text-link outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="rounded-sm font-medium text-link outline-none focus-visible:ring-2 focus-visible:ring-ring max-md:-my-3 max-md:inline-block max-md:py-3"
               >
                 {formatEuro(cheaper.costCents)} as{" "}
                 {cheaper.plan && cheaper.product.packSize

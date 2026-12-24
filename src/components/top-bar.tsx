@@ -18,7 +18,7 @@ export function TopBar({ children }: { children: React.ReactNode }): React.React
     <header className="sticky top-0 z-10 flex h-13 items-center gap-3 border-b bg-background pr-2 md:h-14 md:pr-6">
       <Link
         to="/"
-        className="flex shrink-0 items-center gap-2.5 pl-4 type-wordmark pinned:w-66 pinned:pl-5"
+        className="flex h-11 shrink-0 items-center gap-2.5 pl-4 type-wordmark max-md:-mr-2 max-md:pr-2 pinned:w-66 pinned:pl-5"
       >
         <Mark />
         <span className="max-md:sr-only">

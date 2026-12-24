@@ -30,7 +30,7 @@ export function SearchField({ value, onChange, takesFocus }: SearchFieldProps): 
   }, [takesFocus]);
 
   return (
-    <InputGroup className="h-10 max-w-130 border-transparent bg-muted">
+    <InputGroup className="h-11 max-w-130 border-transparent bg-muted md:h-10">
       <InputGroupAddon>
         <IconSearch />
       </InputGroupAddon>
