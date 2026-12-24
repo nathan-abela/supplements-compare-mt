@@ -173,6 +173,57 @@ describe("borrowSizes on a snack one shop weighs and another counts", () => {
   });
 });
 
+describe("borrowSizes on a bar one shop weighs and another only counts", () => {
+  const weighed = (priceCents: number, patch: Partial<Offer> = {}): Offer =>
+    offer("protein-malta", priceCents, {
+      id: `protein-malta:cookie:${priceCents}`,
+      form: "other",
+      packSize: { family: "weight", amount: 60 },
+      productKey: "qnt-protein-cookie-60g",
+      ...patch,
+    });
+  const counted = (priceCents: number, amount: number): Offer =>
+    offer("malta-elite-supps", priceCents, {
+      id: `malta-elite-supps:cookie:${amount}`,
+      form: "bar",
+      packSize: { family: "bars", amount },
+      productKey: `qnt-protein-cookie-${amount === 1 ? "1-bar" : `${amount}-bars`}`,
+    });
+  const ONE_BAR_OF_60G = { family: "bars", amount: 1, each: { value: 60, unit: "g" } };
+
+  it("reads both as one bar of that weight when the prices are close", () => {
+    const [bar, single, box] = borrowSizes([weighed(265), counted(265, 1), counted(3180, 12)]);
+    expect(bar).toMatchObject({
+      packSize: ONE_BAR_OF_60G,
+      packSizeFlags: ["borrowed"],
+      productKey: "qnt-protein-cookie-1-bar-60g",
+    });
+    expect(single).toMatchObject({
+      packSize: ONE_BAR_OF_60G,
+      productKey: "qnt-protein-cookie-1-bar-60g",
+    });
+    expect(box.productKey).toBe("qnt-protein-cookie-12-bars-60g");
+  });
+
+  it("lends the weight to a listing of the bar that states no size", () => {
+    const unsized = weighed(265, {
+      id: "protein-malta:cookie:unsized",
+      packSize: null,
+      productKey: "qnt-protein-cookie",
+    });
+    const [, , joined] = borrowSizes([weighed(265), counted(265, 1), unsized]);
+    expect(joined).toMatchObject({
+      packSize: ONE_BAR_OF_60G,
+      productKey: "qnt-protein-cookie-1-bar-60g",
+    });
+  });
+
+  it("leaves both alone when the weighed listing costs far more than one bar", () => {
+    const offers = [weighed(1899), counted(265, 1)];
+    expect(borrowSizes(offers)).toEqual(offers);
+  });
+});
+
 describe("borrowSizes on a shot one shop measures and another counts", () => {
   const counted: Offer = offer("malta-elite-supps", 265, {
     form: "drink",

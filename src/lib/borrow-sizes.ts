@@ -32,33 +32,59 @@ function nameKey(offer: Offer): string | null {
   return offer.productKey.endsWith(suffix) ? offer.productKey.slice(0, -suffix.length) : null;
 }
 
+function isClose(cents: number, otherCents: number): boolean {
+  return Math.max(cents, otherCents) <= Math.min(cents, otherCents) * MAX_PRICE_RATIO;
+}
+
 function isCloseInPrice(a: Offer, b: Offer): boolean {
-  const [low, high] = a.priceCents < b.priceCents ? [a, b] : [b, a];
-  return high.priceCents <= low.priceCents * MAX_PRICE_RATIO;
+  return isClose(a.priceCents, b.priceCents);
 }
 
 function pricePerItem(offer: Offer, size: PackSize): number {
   return offer.priceCents / size.amount;
 }
 
+/** How big a sized listing says one item is, and what one item costs there. */
+interface ItemQuote {
+  each: NonNullable<PackSize["each"]>;
+  perItemCents: number;
+  /** The listing states a weight or a volume and no count, so it is one item only if its price says so. */
+  isBare: boolean;
+}
+
+function itemQuote(candidate: Offer, family: UnitFamily): ItemQuote | null {
+  const from = candidate.packSize;
+  if (!from) return null;
+  if (from.family === family) {
+    return from.each
+      ? { each: from.each, perItemCents: pricePerItem(candidate, from), isBare: false }
+      : null;
+  }
+  const single = SINGLE_ITEM_OF[from.family];
+  if (single?.family !== family || from.each) return null;
+  return {
+    each: { value: from.amount, unit: single.unit },
+    perItemCents: candidate.priceCents,
+    isBare: true,
+  };
+}
+
 /**
  * The weight or volume of one item, for a listing that counts bars or drinks
  * without saying how big each is. It is taken from the listings of the same
  * product that do say, when they all say the same and one of them sells an
- * item at a price close to this listing's.
+ * item at a price close to this listing's. A listing that states only a weight
+ * or a volume says so too, when its price is close to one item's here.
  */
 function itemSizeFor(offer: Offer, size: PackSize, sized: Offer[]): PackSize["each"] {
-  const stated = sized.flatMap((candidate) => {
-    const from = candidate.packSize;
-    return from?.family === size.family && from.each ? [{ candidate, from, each: from.each }] : [];
-  });
-  const distinct = new Set(stated.map(({ each }) => `${each.value}${each.unit}`));
-  if (distinct.size !== 1) return undefined;
   const mine = pricePerItem(offer, size);
-  return stated.find(({ candidate, from }) => {
-    const theirs = pricePerItem(candidate, from);
-    return Math.max(mine, theirs) <= Math.min(mine, theirs) * MAX_PRICE_RATIO;
-  })?.each;
+  const quotes = sized.flatMap((candidate) => {
+    const quote = itemQuote(candidate, size.family);
+    return quote && (!quote.isBare || isClose(mine, quote.perItemCents)) ? [quote] : [];
+  });
+  const distinct = new Set(quotes.map(({ each }) => `${each.value}${each.unit}`));
+  if (distinct.size !== 1) return undefined;
+  return quotes.find((quote) => isClose(mine, quote.perItemCents))?.each;
 }
 
 function agreeOnSize(offers: Offer[]): boolean {
@@ -94,10 +120,17 @@ function named(offers: Offer[]): Named[] {
   });
 }
 
-/** The listings whose size can be trusted, by product name. */
-function sizedByName(listings: Named[]): Map<string, Named[]> {
+/**
+ * The listings whose size can be trusted, by product name.
+ *
+ * @param alsoTrusted Ids of listings to count although their size is flagged.
+ */
+function sizedByName(listings: Named[], alsoTrusted?: Set<string>): Map<string, Named[]> {
   return Map.groupBy(
-    listings.filter(({ offer }) => offer.packSize && offer.packSizeFlags.length === 0),
+    listings.filter(
+      ({ offer }) =>
+        offer.packSize && (offer.packSizeFlags.length === 0 || alsoTrusted?.has(offer.id)),
+    ),
     ({ key }) => key,
   );
 }
@@ -118,25 +151,33 @@ function sizedByName(listings: Named[]): Map<string, Named[]> {
  * "1 bar" becomes "1 bar of 55g", so it meets the shops that state both. A
  * listing that states only a weight or a volume becomes one item when the same
  * product is sold elsewhere as one item of that size, ex. "55g" becomes "1 bar
- * of 55g" and "60ml" becomes "1 drink of 60ml".
+ * of 55g" and "60ml" becomes "1 drink of 60ml". It does so too next to "1 bar"
+ * of no stated size at a close price, and that bar then takes the weight.
  */
 export function borrowSizes(offers: Offer[]): Offer[] {
   const stated = sizedByName(named(offers));
-  // Single items are settled first. Left as a weight or a volume, they would
-  // disagree with the item sizes an unsized listing of the product may borrow.
-  const settled = offers.map((offer) =>
-    offer.packSize ? (asSingleItem(offer, offer.packSize, stated) ?? offer) : offer,
+  // Items are settled first. Left as a weight, a volume or a bare count, they
+  // would disagree with the item sizes an unsized listing of the product may borrow.
+  const settled = offers.map((offer) => {
+    if (!offer.packSize) return offer;
+    return (
+      asSingleItem(offer, offer.packSize, stated) ??
+      withItemSize(offer, offer.packSize, stated) ??
+      offer
+    );
+  });
+  const itemSized = new Set(
+    settled.filter((offer, index) => offer !== offers[index]).map((offer) => offer.id),
   );
   const listings = named(settled);
-  const sizedByKey = sizedByName(listings);
+  const sizedByKey = sizedByName(listings, itemSized);
   const unsizedInShop = Map.groupBy(
     listings.filter(({ offer }) => !offer.packSize),
     ({ offer, key }) => `${offer.shop} ${key}`,
   );
 
   return settled.map((offer) => {
-    if (!offer.productKey) return offer;
-    if (offer.packSize) return withItemSize(offer, offer.packSize, sizedByKey) ?? offer;
+    if (!offer.productKey || offer.packSize) return offer;
     const sized = sizedByKey.get(offer.productKey)?.map((entry) => entry.offer);
     if (!sized) return offer;
     const isOnlyUnsized = unsizedInShop.get(`${offer.shop} ${offer.productKey}`)?.length === 1;
@@ -179,17 +220,21 @@ function asSingleItem(
   const key = nameKey(offer);
   const item = SINGLE_ITEM_OF[size.family];
   if (!item || size.each || offer.packSizeFlags.length > 0 || !key) return null;
-  const packSize = sizedByKey
-    .get(key)
-    ?.map((entry) => entry.offer.packSize)
-    .find(
-      (other) =>
-        other?.family === item.family &&
-        other.amount === 1 &&
-        other.each?.unit === item.unit &&
-        other.each.value === size.amount,
-    );
-  if (!packSize) return null;
+  const singles = (sizedByKey.get(key) ?? []).filter(
+    (entry) => entry.offer.packSize?.family === item.family && entry.offer.packSize.amount === 1,
+  );
+  const isThatItem = singles.some(({ offer: other }) => {
+    const each = other.packSize?.each;
+    return each
+      ? each.unit === item.unit && each.value === size.amount
+      : isCloseInPrice(other, offer);
+  });
+  if (!isThatItem) return null;
+  const packSize: PackSize = {
+    family: item.family,
+    amount: 1,
+    each: { value: size.amount, unit: item.unit },
+  };
   return {
     ...offer,
     packSize,
