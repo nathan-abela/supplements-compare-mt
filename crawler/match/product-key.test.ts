@@ -178,6 +178,16 @@ describe("identifyProduct", () => {
     ).toBeNull();
   });
 
+  it("keeps brands apart that differ by a digit, and still forgives a wrong letter", () => {
+    const tub: Partial<ProductSource> = { brand: null, packSize: null };
+    expect(identifyProduct(source("5% Nutrition 5150 Pre-Workout", tub))).toMatchObject({
+      key: "5-nutrition-5150-preworkout",
+      brand: "5% Nutrition",
+    });
+    expect(identifyProduct(source("3Nutrition Creatine", tub))).toBeNull();
+    expect(identifyProduct(source("7Nutriton Creatine", tub))?.brand).toBe("7Nutrition");
+  });
+
   it("applies the aliases for names that shops write differently", () => {
     const leap = { brand: "Leap Nutrition", category: "creatine" as const };
     expect(keyOf("Leap Nutrition CreAhead 300g", { ...leap, packSize: grams(300) })).toBe(
@@ -217,6 +227,8 @@ describe("identifyProduct", () => {
         { brand: "MyProtein", packSize: grams(500) },
       ],
       ["Marine Collagen Gel Citrus", "Applied Nutrition Liquid Marine Collagen", loose],
+      ["AN Pump Original Fruit Burst", "Applied Nutrition Pump 3G Pre Workout", loose],
+      ["Olimp DAA Xtreme", "Olimp DAA Extreme", { ...loose, brand: "Olimp" }],
       [
         "TBJP - Prepare Pro Pre-Workout",
         "Trained by JP Nutrition – PrePare Pro",
@@ -241,6 +253,8 @@ describe("identifyProduct", () => {
       ],
       ["Nutrend MagnesLife", "Nutrend Magneslife Strong", { ...unsized, brand: "Nutrend" }],
       ["AN Velocity Fuel Breathe Gel", "AN Velocity Fuel Energy Gel", unsized],
+      ["AN Pump 3G Pre Workout", "AN Pump 3G Zero Stim – Caffeine Free Pre-Workout", unsized],
+      ["AN Sex Bomb Male Libido Enhancer", "AN Sex Bomb Female Libido Enhancer", unsized],
     ];
     for (const [a, b, patch] of pairs) expect(keyOf(a, patch), a).not.toBe(keyOf(b, patch));
   });

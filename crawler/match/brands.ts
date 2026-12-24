@@ -19,6 +19,7 @@ interface BrandEntry {
  */
 const BRANDS: BrandEntry[] = [
   { name: "Applied Nutrition", aliases: ["ABE"], prefixes: ["AN"] },
+  { name: "5% Nutrition" },
   { name: "7Nutrition", prefixes: ["7N", "7 N"] },
   { name: "BeKeto", prefixes: ["BK"] },
   { name: "BodyAttack", prefixes: ["BA"] },
@@ -78,6 +79,15 @@ const TYPO_MIN_LENGTH = 7;
 /** The most words a brand spelling spreads over, ex. "Trained by JP Nutrition". */
 const MAX_PREFIX_WORDS = 4;
 
+function digitsOf(text: string): string {
+  return text.replace(/\D/g, "");
+}
+
+/** True for one wrong letter. A wrong digit is another brand, ex. "5% Nutrition" and "7Nutrition". */
+function isTypoOf(actual: string, expected: string): boolean {
+  return digitsOf(actual) === digitsOf(expected) && editDistance(actual, expected) <= 1;
+}
+
 /**
  * How many leading words spell one of the given names. Forgives one wrong
  * letter in a long name, ex. "Applied Nutriton".
@@ -95,7 +105,7 @@ function leadingWords(words: string[], spellings: string[]): number {
   }
   for (const expected of spellings) {
     if (expected.length < TYPO_MIN_LENGTH) continue;
-    const typo = openings.findIndex((actual) => editDistance(actual, expected) <= 1);
+    const typo = openings.findIndex((actual) => isTypoOf(actual, expected));
     if (typo >= 0) return typo + 1;
   }
   return 0;
