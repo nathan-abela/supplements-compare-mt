@@ -145,6 +145,21 @@ describe("row text", () => {
     expect(flavourNote(product("two", 1, { flavours: ["Cola", "Lime"] }))).toBe("2 flavours");
   });
 
+  it("names the size of one bar or drink when the shop states it", () => {
+    const sized = (packSize: Product["packSize"]): Product => product("sized", 1, { packSize });
+
+    expect(sizeLabel(sized({ family: "bars", amount: 1, each: { value: 55, unit: "g" } }))).toBe(
+      "55g bar",
+    );
+    expect(
+      sizeLabel(sized({ family: "drinks", amount: 12, each: { value: 330, unit: "ml" } })),
+    ).toBe("12 × 330ml");
+    expect(sizeLabel(sized({ family: "bars", amount: 12 }))).toBe("12 bars");
+    expect(
+      sizeLabel(sized({ family: "weight", amount: 720, each: { value: 60, unit: "g" } })),
+    ).toBe("720g");
+  });
+
   it("counts the other shops, unless the product is out of stock", () => {
     const [alone] = toRows([TUB_500], "weight", 1000);
     const [shared] = toRows(

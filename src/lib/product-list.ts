@@ -1,4 +1,4 @@
-import { compareByCost, formatPackSize, planFor, unitPriceCents } from "./amount.ts";
+import { compareByCost, formatAmount, formatPackSize, planFor, unitPriceCents } from "./amount.ts";
 import type { Plan } from "./amount.ts";
 import type { Catalogue, Product, ShopPrice } from "./catalogue.ts";
 import { listingKey } from "./shops.ts";
@@ -109,9 +109,18 @@ export function productsByLink(
   return products.filter((product) => keys.includes(product.key));
 }
 
-/** The pack size as a shopper reads it, ex. "500g" or "90 tablets". Null without a size. */
+/**
+ * The pack size as a shopper reads it, ex. "500g" or "90 tablets". A bar or drink
+ * of a stated size names it, ex. "55g bar" or "12 × 330ml", since two sizes of
+ * one bar are two products. Null without a size.
+ */
 export function sizeLabel({ packSize, form }: Product): string | null {
-  return packSize ? formatPackSize(packSize, form) : null;
+  if (!packSize) return null;
+  const { family, amount, each } = packSize;
+  if (!each || (family !== "bars" && family !== "drinks")) return formatPackSize(packSize, form);
+  const one = formatAmount(each.value, each.unit === "g" ? "weight" : "volume");
+  if (amount > 1) return `${amount} × ${one}`;
+  return `${one} ${family === "bars" ? "bar" : "drink"}`;
 }
 
 /** The one flavour by name, or how many there are. Null for an unflavoured product. */
