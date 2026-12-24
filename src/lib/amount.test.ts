@@ -2,6 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import {
   AMOUNT_PRESETS,
+  presetsFrom,
   compareByCost,
   formatAmount,
   makeUp,
@@ -102,6 +103,18 @@ describe("makeUp", () => {
     expect(makeUp(planFor(12, 2988, 24), box)).toBe("2 × 12 bars");
     const tub: PackSize = { family: "count", amount: 90 };
     expect(makeUp(planFor(90, 1299, 120), tub, "softgels")).toBe("2 × 90 softgels = 180 softgels");
+  });
+});
+
+describe("presetsFrom", () => {
+  it("drops the amounts below the smallest pack, but for the nearest", () => {
+    expect(presetsFrom("weight", 1000)).toEqual([1000, 2000]);
+    expect(presetsFrom("weight", 900)).toEqual([500, 1000, 2000]);
+    expect(presetsFrom("weight", 2270)).toEqual([2000]);
+  });
+
+  it("keeps every amount for a pack smaller than all of them", () => {
+    expect(presetsFrom("weight", 150)).toEqual([250, 500, 1000, 2000]);
   });
 });
 

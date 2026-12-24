@@ -56,7 +56,7 @@ export interface SizeRow extends Quote {
  * included. Sizes are matched on brand, name and unit family. Empty when the
  * product has no brand or no pack size, since nothing can be matched then.
  */
-export function sizeRows(products: Product[], product: Product, amount: number): SizeRow[] {
+export function sizesOf(products: Product[], product: Product): Product[] {
   const { brand, packSize } = product;
   if (!brand || !packSize) return [];
   const name = product.name.toLowerCase();
@@ -67,12 +67,16 @@ export function sizeRows(products: Product[], product: Product, amount: number):
         other.packSize?.family === packSize.family &&
         other.name.toLowerCase() === name,
     )
-    .sort((a, b) => (a.packSize?.amount ?? 0) - (b.packSize?.amount ?? 0))
-    .map((other) => ({
-      product: other,
-      price: other.shops[0],
-      ...quote(other, other.shops[0], amount),
-    }));
+    .sort((a, b) => (a.packSize?.amount ?? 0) - (b.packSize?.amount ?? 0));
+}
+
+/** Every size of a product, as `sizesOf` finds them, priced for an amount. */
+export function sizeRows(products: Product[], product: Product, amount: number): SizeRow[] {
+  return sizesOf(products, product).map((other) => ({
+    product: other,
+    price: other.shops[0],
+    ...quote(other, other.shops[0], amount),
+  }));
 }
 
 /** The size that reaches the amount for the least money among those in stock, or null. */

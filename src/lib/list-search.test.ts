@@ -50,6 +50,11 @@ describe("resolveAmount", () => {
     expect(resolveAmount(1000, "count")).toBe(120);
     expect(resolveAmount(undefined, "bars")).toBe(12);
   });
+
+  it("picks from the amounts on offer", () => {
+    expect(resolveAmount(250, "weight", [1000, 2000])).toBe(1000);
+    expect(resolveAmount(undefined, "weight", [2000])).toBe(2000);
+  });
 });
 
 describe("filters in the URL", () => {

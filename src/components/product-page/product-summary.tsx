@@ -27,6 +27,8 @@ interface ProductSummaryProps {
   best: ShopRow;
   /** Another size of the product that reaches the amount for less, if there is one. */
   cheaper: SizeRow | null;
+  /** The amounts worth offering for this product. */
+  presets: readonly number[];
   amount: number;
   onAmount: (amount: number) => void;
 }
@@ -36,6 +38,7 @@ export function ProductSummary({
   product,
   best,
   cheaper,
+  presets,
   amount,
   onAmount,
 }: ProductSummaryProps): React.ReactNode {
@@ -71,7 +74,14 @@ export function ProductSummary({
           )}
         </div>
 
-        {packSize && <AmountControl family={packSize.family} amount={amount} onAmount={onAmount} />}
+        {packSize && presets.length > 1 && (
+          <AmountControl
+            family={packSize.family}
+            presets={presets}
+            amount={amount}
+            onAmount={onAmount}
+          />
+        )}
 
         <div>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">

@@ -13,13 +13,14 @@ import { SiteFooter } from "#/components/site-footer";
 import { Button } from "#/components/ui/button";
 import { Empty, EmptyContent, EmptyHeader, EmptyTitle } from "#/components/ui/empty";
 import { Skeleton } from "#/components/ui/skeleton";
+import { presetsFrom } from "#/lib/amount";
 import { bundlesWith, priceBundles } from "#/lib/bundles";
 import { CATEGORIES } from "#/lib/categories";
 import type { Catalogue, Product } from "#/lib/catalogue";
 import { formatDate } from "#/lib/dates";
 import { ALL_CATEGORIES, amountValue, ProductSearchSchema, resolveAmount } from "#/lib/list-search";
 import { sizeLabel } from "#/lib/product-list";
-import { cheaperSize, firstSeen, shopRows, sizeRows } from "#/lib/product-page";
+import { cheaperSize, firstSeen, shopRows, sizeRows, sizesOf } from "#/lib/product-page";
 import { loadCatalogue } from "#/load-catalogue";
 import { loadHistory } from "#/load-history";
 
@@ -52,11 +53,7 @@ export const Route = createFileRoute("/p/$key")({
 
 function ProductPending(): React.ReactNode {
   return (
-    <Shell
-      categories={categoryEntries()}
-      current={ALL_CATEGORIES}
-      search={<SearchField value="" />}
-    >
+    <Shell categories={categoryEntries()} current={null} search={<SearchField value="" />}>
       <div className="max-w-190 pt-2" aria-hidden="true">
         <Skeleton className="my-2.5 h-4 w-20 max-md:my-3.5" />
         <div className="mt-2 flex gap-7 max-md:flex-col max-md:gap-5">
@@ -140,8 +137,14 @@ interface ProductViewProps {
 function ProductView({ catalogue, product, firstSeenAt }: ProductViewProps): React.ReactNode {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
-  const family = product.packSize?.family ?? null;
-  const amount = family ? resolveAmount(search.amount, family) : 0;
+  const { packSize } = product;
+  const family = packSize?.family ?? null;
+  const presets = useMemo(() => {
+    if (!packSize) return [];
+    const smallest = sizesOf(catalogue.products, product)[0]?.packSize ?? packSize;
+    return presetsFrom(packSize.family, smallest.amount);
+  }, [catalogue.products, product, packSize]);
+  const amount = family ? resolveAmount(search.amount, family, presets) : 0;
   const shops = useMemo(() => shopRows(product, amount), [product, amount]);
   const sizes = useMemo(
     () => sizeRows(catalogue.products, product, amount),
@@ -160,6 +163,7 @@ function ProductView({ catalogue, product, firstSeenAt }: ProductViewProps): Rea
           product={product}
           best={shops[0]}
           cheaper={cheaperSize(sizes, product.key)}
+          presets={presets}
           amount={amount}
           onAmount={(next) =>
             void navigate({

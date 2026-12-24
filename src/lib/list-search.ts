@@ -82,10 +82,21 @@ export function sortValue(sort: Sort, family: UnitFamily | null): ListSearch["so
   return sort.descending ? `-${sort.key}` : sort.key;
 }
 
-/** The amount a list is priced for: the one in the URL when it is a preset of the family. */
-export function resolveAmount(value: number | undefined, family: UnitFamily): number {
-  const { presets, default: fallback } = AMOUNT_PRESETS[family];
-  return value !== undefined && presets.includes(value) ? value : fallback;
+/**
+ * The amount prices are worked out for: the one in the URL when it is on
+ * offer, or the family's default, or the smallest on offer when the default is
+ * not.
+ *
+ * @param offered The amounts to pick from. The family's presets when left out.
+ */
+export function resolveAmount(
+  value: number | undefined,
+  family: UnitFamily,
+  offered: readonly number[] = AMOUNT_PRESETS[family].presets,
+): number {
+  if (value !== undefined && offered.includes(value)) return value;
+  const fallback = AMOUNT_PRESETS[family].default;
+  return offered.includes(fallback) ? fallback : offered[0];
 }
 
 /** The URL keys that hold filters. Clearing these clears every filter. */

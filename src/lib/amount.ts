@@ -27,6 +27,18 @@ const COUNT_NOUNS: Partial<Record<Form, string>> = {
 };
 
 /** What it takes to reach a target amount with whole packs of one offer. */
+/**
+ * The presets worth offering for one product. Any amount below its smallest
+ * pack costs the same one pack, so of those only the nearest preset is kept.
+ *
+ * @param smallestPack The smallest pack the product comes in, in the family's base unit.
+ */
+export function presetsFrom(family: UnitFamily, smallestPack: number): readonly number[] {
+  const { presets } = AMOUNT_PRESETS[family];
+  const nearest = presets.findLastIndex((preset) => preset <= smallestPack);
+  return presets.slice(Math.max(nearest, 0));
+}
+
 export interface Plan {
   /** Whole packs to buy. Never less than one. */
   packs: number;

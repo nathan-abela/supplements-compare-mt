@@ -9,12 +9,19 @@ function presetLabel(preset: number, family: UnitFamily): string {
 
 interface AmountControlProps {
   family: UnitFamily;
+  /** The amounts to offer. The family's presets when left out. */
+  presets?: readonly number[];
   amount: number;
   onAmount: (amount: number) => void;
 }
 
 /** The amount every price on the screen is worked out for, as the family's presets. */
-export function AmountControl({ family, amount, onAmount }: AmountControlProps): React.ReactNode {
+export function AmountControl({
+  family,
+  presets = AMOUNT_PRESETS[family].presets,
+  amount,
+  onAmount,
+}: AmountControlProps): React.ReactNode {
   return (
     <div className="flex items-center gap-3 max-md:w-full">
       <span className="text-muted-foreground max-md:sr-only">Amount</span>
@@ -28,7 +35,7 @@ export function AmountControl({ family, amount, onAmount }: AmountControlProps):
           if (picked) onAmount(Number(picked));
         }}
       >
-        {AMOUNT_PRESETS[family].presets.map((preset) => (
+        {presets.map((preset) => (
           <ToggleGroupItem
             key={preset}
             value={String(preset)}
