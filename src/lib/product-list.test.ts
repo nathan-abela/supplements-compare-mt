@@ -5,6 +5,7 @@ import {
   flavourNote,
   lowestCostKey,
   matchesSearch,
+  productsByLink,
   rankedFamily,
   salePercent,
   shopsNote,
@@ -105,6 +106,31 @@ describe("matchesSearch", () => {
     expect(matchesSearch(whey, "applied whey")).toBe(true);
     expect(matchesSearch(whey, "CRIT")).toBe(true);
     expect(matchesSearch(whey, "whey isolate")).toBe(false);
+  });
+});
+
+describe("productsByLink", () => {
+  const catalogue = {
+    products: [TUB_500, TUB_300, CAPSULES],
+    productKeysByListing: { "boost.com.mt/products/tub": ["tub-500", "tub-300"] },
+  };
+
+  it("finds every pack size the linked page sells", () => {
+    expect(productsByLink(catalogue, "https://www.boost.com.mt/products/tub?variant=1")).toEqual([
+      TUB_500,
+      TUB_300,
+    ]);
+  });
+
+  it("finds nothing for a page that is not in the catalogue", () => {
+    expect(productsByLink(catalogue, "https://boost.com.mt/products/gone")).toEqual([]);
+    expect(productsByLink(catalogue, "https://boost.com.mt")).toEqual([]);
+  });
+
+  it("is null for words and for other sites", () => {
+    expect(productsByLink(catalogue, "applied whey")).toBeNull();
+    expect(productsByLink(catalogue, "boost")).toBeNull();
+    expect(productsByLink(catalogue, "https://example.com/products/tub")).toBeNull();
   });
 });
 

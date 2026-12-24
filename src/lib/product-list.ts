@@ -1,6 +1,7 @@
 import { compareByCost, formatPackSize, planFor, unitPriceCents } from "./amount.ts";
 import type { Plan } from "./amount.ts";
-import type { Product, ShopPrice } from "./catalogue.ts";
+import type { Catalogue, Product, ShopPrice } from "./catalogue.ts";
+import { listingKey } from "./shops.ts";
 import type { UnitFamily } from "./units.ts";
 
 export const SORT_KEYS = ["cost", "unit", "pack", "name"] as const;
@@ -91,6 +92,21 @@ export function matchesSearch({ brand, name }: Product, text: string): boolean {
     .toLowerCase()
     .split(/\s+/)
     .every((word) => haystack.includes(word));
+}
+
+/**
+ * The products sold on the shop page a pasted link points to, whatever their
+ * category. Empty when that page is not in the catalogue. Null when the text is
+ * not a link to a known shop, so it is to be searched as words.
+ */
+export function productsByLink(
+  { products, productKeysByListing }: Pick<Catalogue, "products" | "productKeysByListing">,
+  text: string,
+): Product[] | null {
+  const listing = listingKey(text);
+  if (!listing) return null;
+  const keys = productKeysByListing[listing] ?? [];
+  return products.filter((product) => keys.includes(product.key));
 }
 
 /** The pack size as a shopper reads it, ex. "500g" or "90 tablets". Null without a size. */

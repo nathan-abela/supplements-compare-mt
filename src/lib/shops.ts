@@ -34,16 +34,34 @@ export function shopById(id: ShopId): Shop {
   return shop;
 }
 
-/**
- * Finds the shop a pasted product link belongs to, with or without "www".
- * Null for any other text.
- */
-export function shopByUrl(url: string): Shop | null {
-  let host: string;
+function parseLink(text: string): URL | null {
   try {
-    host = new URL(url).hostname.replace(/^www\./, "");
+    return new URL(/^https?:\/\//i.test(text) ? text : `https://${text}`);
   } catch {
     return null;
   }
+}
+
+/**
+ * Finds the shop a pasted product link belongs to, with or without the
+ * protocol and "www". Null for any other text.
+ */
+export function shopByUrl(url: string): Shop | null {
+  const host = parseLink(url)?.hostname.replace(/^www\./, "");
   return SHOPS.find((shop) => shop.domain === host) ?? null;
+}
+
+/**
+ * What every link to one listing shares: the shop's domain and the path,
+ * without a trailing slash or the Shopify collection it was opened from. Null
+ * for text that is not a link to a known shop.
+ */
+export function listingKey(url: string): string | null {
+  const shop = shopByUrl(url);
+  const link = parseLink(url);
+  if (!shop || !link) return null;
+  const path = link.pathname.toLowerCase().replace(/\/+$/, "");
+  const listing =
+    shop.platform === "shopify" ? path.replace(/^\/collections\/[^/]+(?=\/products\/)/, "") : path;
+  return shop.domain + listing;
 }

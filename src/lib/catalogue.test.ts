@@ -142,4 +142,27 @@ describe("buildCatalogue", () => {
     );
     expect(productKeys["malta-elite-supps:abe-shot"]).toBe("malta-elite-supps:abe-shot");
   });
+
+  it("records every listing's page, with one product per pack size it sells", () => {
+    const at = (handle: string, priceCents: number, patch: Partial<Offer> = {}): Offer =>
+      offer("boost", priceCents, { url: `https://boost.com.mt/products/${handle}`, ...patch });
+    const { productKeysByListing } = buildCatalogue([
+      snapshot("boost", "2026-12-23", [
+        at("whey-vanilla", 6000),
+        at("whey-cola", 6500),
+        at("whey-cola", 6600),
+        at("whey-cola", 2500, {
+          packSize: { family: "weight", amount: 500 },
+          productKey: "applied-nutrition-critical-whey-500g",
+        }),
+      ]),
+    ]);
+    expect(productKeysByListing).toEqual({
+      "boost.com.mt/products/whey-vanilla": ["applied-nutrition-critical-whey-2kg"],
+      "boost.com.mt/products/whey-cola": [
+        "applied-nutrition-critical-whey-2kg",
+        "applied-nutrition-critical-whey-500g",
+      ],
+    });
+  });
 });

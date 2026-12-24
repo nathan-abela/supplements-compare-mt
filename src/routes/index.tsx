@@ -1,4 +1,5 @@
 import { createFileRoute, stripSearchParams, useRouterState } from "@tanstack/react-router";
+import { cn } from "cn";
 import { useMemo, useState } from "react";
 
 import { ActiveFilters } from "#/components/product-list/active-filters";
@@ -11,7 +12,13 @@ import { SearchField } from "#/components/search-field";
 import { ALL_LABEL, categoryEntries, Shell } from "#/components/shell";
 import { SiteFooter } from "#/components/site-footer";
 import { Button } from "#/components/ui/button";
-import { Empty, EmptyContent, EmptyHeader, EmptyTitle } from "#/components/ui/empty";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "#/components/ui/empty";
 import { Skeleton } from "#/components/ui/skeleton";
 import { useIsClient } from "#/hooks/use-is-client";
 import { useMediaQuery } from "#/hooks/use-media-query";
@@ -38,7 +45,8 @@ import {
   sortValue,
 } from "#/lib/list-search";
 import type { ListSearch } from "#/lib/list-search";
-import { lowestCostKey, matchesSearch, sortRows, toRows } from "#/lib/product-list";
+import { lowestCostKey, matchesSearch, productsByLink, sortRows, toRows } from "#/lib/product-list";
+import { shopByUrl } from "#/lib/shops";
 import { loadCatalogue } from "#/load-catalogue";
 
 export const Route = createFileRoute("/")({
@@ -97,6 +105,12 @@ function brandNamesOf(products: Product[]): Map<string, string> {
   return names;
 }
 
+/**
+ * How wide the list's table grows. The grid has no limit, since its cards fill
+ * any width.
+ */
+const TABLE_WIDTH = "max-w-327 ultra:max-w-399 vast:max-w-672";
+
 function ListPage(): React.ReactNode {
   const catalogue = Route.useLoaderData();
   const { products, checkedAt } = catalogue;
@@ -108,10 +122,12 @@ function ListPage(): React.ReactNode {
   const isPhone = useMediaQuery("(max-width: 47.99rem)");
 
   const categories = useMemo(() => categoryEntries(catalogue), [catalogue]);
+  const linked = useMemo(() => (q ? productsByLink(catalogue, q) : null), [catalogue, q]);
   const inCategory = useMemo(
     () =>
-      cat === ALL_CATEGORIES ? products : products.filter((product) => product.category === cat),
-    [products, cat],
+      linked ??
+      (cat === ALL_CATEGORIES ? products : products.filter((product) => product.category === cat)),
+    [linked, products, cat],
   );
   const filters = useMemo(
     () => filtersFromSearch({ form, shop, brand, size, price, stock, sale }),
@@ -126,8 +142,8 @@ function ListPage(): React.ReactNode {
   const view = isPhone ? "list" : (search.view ?? "list");
 
   const searched = useMemo(
-    () => (q ? inCategory.filter((product) => matchesSearch(product, q)) : inCategory),
-    [inCategory, q],
+    () => (q && !linked ? inCategory.filter((product) => matchesSearch(product, q)) : inCategory),
+    [inCategory, linked, q],
   );
   const facets = useMemo(
     () => filterFacets(searched, filters, family),
@@ -154,8 +170,11 @@ function ListPage(): React.ReactNode {
   };
   const setFilters = (next: ListFilters): void => update(filtersToSearch(next));
   const clearFilters = (): void => setFilters(NO_FILTERS);
-  const title = categories.find((category) => category.id === cat)?.label ?? ALL_LABEL;
+  const linkShop = linked ? shopByUrl(q ?? "") : null;
+  const title =
+    linkShop?.name ?? categories.find((category) => category.id === cat)?.label ?? ALL_LABEL;
   const found = plural(rows.length, "product");
+  const isUnknownLink = linked?.length === 0;
   const summary = `${found} · ${plural(offers, "offer")} · checked ${formatDate(checkedAt)}`;
   const groups = (
     <FilterGroups facets={facets} filters={filters} family={family} onChange={setFilters} />
@@ -164,12 +183,19 @@ function ListPage(): React.ReactNode {
   return (
     <Shell
       categories={categories}
-      current={cat}
+      current={linked ? null : cat}
       search={
         <SearchField
           value={q ?? ""}
           takesFocus={takesFocus}
-          onChange={(text) => update({ q: text.trim() || undefined })}
+          onChange={(text) => {
+            const sold = productsByLink(catalogue, text.trim());
+            if (sold?.length === 1) {
+              void navigate({ to: "/p/$key", params: { key: sold[0].key } });
+            } else {
+              update({ q: text.trim() || undefined });
+            }
+          }}
         />
       }
       filters={
@@ -190,7 +216,7 @@ function ListPage(): React.ReactNode {
         </div>
       }
     >
-      <div className="max-w-327 ultra:max-w-399">
+      <div className={cn(view === "list" && TABLE_WIDTH)}>
         <ListToolbar
           title={title}
           summary={summary}
@@ -222,7 +248,8 @@ function ListPage(): React.ReactNode {
       {rows.length === 0 && (
         <Empty className="max-w-327 py-16">
           <EmptyHeader>
-            <EmptyTitle>No offers match</EmptyTitle>
+            <EmptyTitle>{isUnknownLink ? "Not in the last check" : "No offers match"}</EmptyTitle>
+            {isUnknownLink && <EmptyDescription>{linkShop?.name}</EmptyDescription>}
           </EmptyHeader>
           <EmptyContent>
             {active.length === 0 ? (
@@ -240,7 +267,7 @@ function ListPage(): React.ReactNode {
           </EmptyContent>
         </Empty>
       )}
-      <div className="max-w-327 ultra:max-w-399">
+      <div className={cn(view === "list" && TABLE_WIDTH)}>
         <SiteFooter checkedAt={checkedAt} />
       </div>
       <FiltersPill count={active.length} onClick={() => setIsSheetOpen(true)} />

@@ -2,7 +2,7 @@ import { borrowSizes } from "./borrow-sizes.ts";
 import type { CategoryId } from "./categories.ts";
 import { isOnImageNetwork, thumbnailUrl } from "./images.ts";
 import type { Bundle, Offer, ShopSnapshot } from "./offer-schema.ts";
-import { SHOP_IDS } from "./shops.ts";
+import { listingKey, SHOP_IDS } from "./shops.ts";
 import type { ShopId } from "./shops.ts";
 import { slugify } from "./slug.ts";
 import { packSizeSlug } from "./units.ts";
@@ -52,6 +52,11 @@ export interface Catalogue {
   bundles: Bundle[];
   /** The key of the product each listing was folded into, by offer id. */
   productKeys: Record<string, string>;
+  /**
+   * The keys of the products each listing's page sells, by `listingKey`. A page
+   * that sells several pack sizes has one product for each.
+   */
+  productKeysByListing: Partial<Record<string, string[]>>;
   /** The day of the latest crawl of any shop, as an ISO date. */
   checkedAt: string;
 }
@@ -197,13 +202,21 @@ export function buildCatalogue(snapshots: ShopSnapshot[]): Catalogue {
     offer.productKey && !isDoubtful(offer) ? offer.productKey : offer.id,
   );
   const productKeys: Record<string, string> = {};
+  const productKeysByListing: Catalogue["productKeysByListing"] = {};
   for (const [key, group] of groups) {
-    for (const offer of group) productKeys[offer.id] = key;
+    for (const offer of group) {
+      productKeys[offer.id] = key;
+      const listing = listingKey(offer.url);
+      if (!listing) continue;
+      const keys = (productKeysByListing[listing] ??= []);
+      if (!keys.includes(key)) keys.push(key);
+    }
   }
   return {
     products: [...groups].map(([key, group]) => toProduct(key, group)),
     bundles: snapshots.flatMap((snapshot) => snapshot.bundles),
     productKeys,
+    productKeysByListing,
     checkedAt:
       snapshots
         .map((snapshot) => snapshot.checkedAt)
