@@ -96,6 +96,7 @@ export const FLAVOUR_PHRASES = [
   "coffee latte",
   "cookie dough",
   "cookies cream",
+  "custard cream",
   "ice cream",
   "ice tea",
   "iced coffee",

@@ -24,6 +24,7 @@ const BRANDS: BrandEntry[] = [
   { name: "BeKeto", prefixes: ["BK"] },
   { name: "BodyAttack", prefixes: ["BA"] },
   { name: "Carnium Botanicals", prefixes: ["CB", "Carnium"] },
+  { name: "CNP" },
   { name: "Dragon Superfoods", aliases: ["Dragon"], prefixes: ["Dragon"] },
   { name: "Feel Fit" },
   { name: "Ghost", aliases: ["Ghost Lifestyle"] },

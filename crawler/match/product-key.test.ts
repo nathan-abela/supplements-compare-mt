@@ -178,6 +178,17 @@ describe("identifyProduct", () => {
     ).toBeNull();
   });
 
+  it("reads CNP as a brand and custard cream as a flavour", () => {
+    expect(
+      identifyProduct(
+        source("CNP Creatine Monohydrate – 250 g", { brand: null, packSize: grams(250) }),
+      ),
+    ).toMatchObject({ key: "cnp-creatine-monohydrate-250g", brand: "CNP" });
+    expect(
+      identifyProduct(source("CNP Cream of Rice – 2KG – Custard Cream", { brand: null })),
+    ).toMatchObject({ key: "cnp-cream-of-rice-2kg", flavour: "Custard Cream" });
+  });
+
   it("keeps brands apart that differ by a digit, and still forgives a wrong letter", () => {
     const tub: Partial<ProductSource> = { brand: null, packSize: null };
     expect(identifyProduct(source("5% Nutrition 5150 Pre-Workout", tub))).toMatchObject({
