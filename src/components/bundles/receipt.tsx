@@ -27,6 +27,13 @@ const FIGURE = "py-2.5 pr-0 pl-4 text-right";
 const LINK =
   "rounded-sm max-md:after:absolute max-md:after:inset-x-0 max-md:after:-inset-y-1 font-semibold underline decoration-control-strong underline-offset-4 outline-none hover:text-link hover:decoration-link focus-visible:ring-2 focus-visible:ring-ring";
 
+/**
+ * Hides the pack size column while the receipt is under 672px wide, ex. beside
+ * the saving panel at 1280px. The size then follows the brand under the name,
+ * so a long name has the column's room.
+ */
+const WIDE_RECEIPT_ONLY = "@max-2xl:hidden";
+
 /** The side of an item's picture, in CSS pixels. */
 const ITEM_PICTURE = 40;
 
@@ -39,6 +46,8 @@ interface ItemProps {
   /** Writes the quantity before the name, for the phone rows, which have no quantity column. */
   counted?: boolean;
 }
+
+const SEPARATOR = " · ";
 
 /** Another shop that has the item in stock for less than the bundle's shop asks for one. */
 function Cheaper({ line: { cheaper } }: { line: BundleLine }): React.ReactNode {
@@ -59,6 +68,7 @@ function Cheaper({ line: { cheaper } }: { line: BundleLine }): React.ReactNode {
 function Item({ line, counted }: ItemProps): React.ReactNode {
   const { product, label } = line;
   const count = counted && line.quantity > 1 && `${line.quantity} × `;
+  const size = product && sizeLabel(product);
   const canHover = useCanHover();
   const picture = (
     <PackPicture
@@ -93,10 +103,13 @@ function Item({ line, counted }: ItemProps): React.ReactNode {
             {label}
           </span>
         )}
-        <div className="truncate type-meta text-muted-foreground">
-          {product
-            ? [product.brand, counted && sizeLabel(product)].filter(Boolean).join(" · ")
-            : "Not sold on its own"}
+        <div className="type-meta text-muted-foreground">
+          {product ? product.brand : "Not sold on its own"}
+          {size && (
+            <span className={cn(!counted && "@2xl:hidden")}>
+              {(product?.brand ? SEPARATOR : "") + size}
+            </span>
+          )}
         </div>
         <Cheaper line={line} />
       </div>
@@ -134,18 +147,19 @@ function Totals({ priced, row }: TotalsProps): React.ReactNode {
 /**
  * A bundle as a receipt: each item with its single price at the same shop, the
  * price it comes to inside the bundle, and the totals. Every figure shares one
- * right edge.
+ * right edge. Under 512px of room, on a phone or beside the saving panel at
+ * 1100px, the table gives way to a list.
  */
 export function Receipt({ priced }: { priced: PricedBundle }): React.ReactNode {
   const { lines } = priced;
   return (
-    <div>
-      <Table className="table-fixed max-md:hidden">
+    <div className="@container">
+      <Table className="table-fixed @max-lg:hidden">
         <TableHeader>
           <TableRow className="hover:bg-transparent">
             <TableHead className={cn(HEAD, "w-12")}>Qty</TableHead>
             <TableHead className={HEAD}>Product</TableHead>
-            <TableHead className={cn(HEAD, "w-24 pl-4")}>Pack size</TableHead>
+            <TableHead className={cn(HEAD, "w-24 pl-4", WIDE_RECEIPT_ONLY)}>Pack size</TableHead>
             <TableHead className={cn(HEAD, "w-24 text-right")}>Single price</TableHead>
             <TableHead className={cn(HEAD, "w-24 text-right")}>In bundle</TableHead>
             <TableHead className={cn(HEAD, "w-24 text-right")}>Line total</TableHead>
@@ -158,7 +172,7 @@ export function Receipt({ priced }: { priced: PricedBundle }): React.ReactNode {
               <TableCell className="px-0 py-2.5 whitespace-normal">
                 <Item line={line} />
               </TableCell>
-              <TableCell className="py-2.5 pr-0 pl-4">
+              <TableCell className={cn("py-2.5 pr-0 pl-4", WIDE_RECEIPT_ONLY)}>
                 {(line.product && sizeLabel(line.product)) ?? "-"}
               </TableCell>
               <TableCell className={FIGURE}>{euro(line.singleCents)}</TableCell>
@@ -175,9 +189,9 @@ export function Receipt({ priced }: { priced: PricedBundle }): React.ReactNode {
             row={(label, figure, className, percent) => (
               <TableRow key={label} className={cn("border-0 hover:bg-transparent", className)}>
                 <TableCell className="p-0" />
-                <TableCell colSpan={3} className="px-0 py-1.5">
-                  {label}
-                </TableCell>
+                <TableCell className="px-0 py-1.5">{label}</TableCell>
+                <TableCell className={cn("p-0", WIDE_RECEIPT_ONLY)} />
+                <TableCell className="p-0" />
                 <TableCell className="py-1.5 pr-0 pl-4 text-right">{percent}</TableCell>
                 <TableCell className="py-1.5 pr-0 pl-4 text-right">{figure}</TableCell>
               </TableRow>
@@ -186,7 +200,7 @@ export function Receipt({ priced }: { priced: PricedBundle }): React.ReactNode {
         </TableFooter>
       </Table>
 
-      <ul className="border-t md:hidden">
+      <ul className="border-t @lg:hidden">
         {lines.map((line, index) => (
           <li key={index} className="flex items-start gap-3 border-b py-3">
             <div className="min-w-0 flex-1">
@@ -202,7 +216,7 @@ export function Receipt({ priced }: { priced: PricedBundle }): React.ReactNode {
           </li>
         ))}
       </ul>
-      <dl className="pt-2 md:hidden">
+      <dl className="pt-2 @lg:hidden">
         <Totals
           priced={priced}
           row={(label, figure, className, percent) => (
