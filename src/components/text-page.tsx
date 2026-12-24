@@ -22,8 +22,8 @@ export function TextPage({ title, catalogue, children }: TextPageProps): React.R
       current={null}
       search={catalogue ? <ListSearchField /> : <SearchField value="" />}
     >
-      <div className="max-w-190 pt-6">
-        <article className="flex max-w-[68ch] flex-col gap-8">
+      <div className="max-w-[68ch] pt-6">
+        <article className="flex flex-col gap-8">
           <h1 className="type-title">{title}</h1>
           {children}
         </article>

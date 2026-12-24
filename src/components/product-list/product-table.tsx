@@ -23,11 +23,12 @@ import {
 import { useMediaQuery } from "#/hooks/use-media-query";
 import { useVirtualRows } from "#/hooks/use-virtual-rows";
 import { AMOUNT_PRESETS, formatAmount, makeUp, planFor } from "#/lib/amount";
+import type { ShopPrice } from "#/lib/catalogue";
 import { amountValue } from "#/lib/list-search";
 import { formatEuro } from "#/lib/money";
 import { flavourNote, shopsNote, sizeLabel } from "#/lib/product-list";
 import type { ListRow, Sort } from "#/lib/product-list";
-import { shopById } from "#/lib/shops";
+import { shopById, SHOPS } from "#/lib/shops";
 import type { UnitFamily } from "#/lib/units";
 
 /** A middle dot with spaces that survive at the edge of a flex item. */
@@ -67,6 +68,10 @@ const ProductRow = memo(function ProductRow({
   const flavour = flavourNote(product);
   const note = shopsNote(row);
   const others = product.shops.slice(1, 3);
+  const costAt = (price: ShopPrice): number =>
+    plan && product.packSize
+      ? planFor(product.packSize.amount, price.priceCents, amount).costCents
+      : price.priceCents;
   const picture = <PackPicture product={product} size={48} dimmed={out} />;
   const tag = isLowest && family ? <LowestTag amountLabel={formatAmount(amount, family)} /> : null;
   const shopLine = (
@@ -151,7 +156,7 @@ const ProductRow = memo(function ProductRow({
       )}
 
       {family && (
-        <TableCell className="py-0 pr-0 pl-4 text-right text-muted-foreground max-md:hidden">
+        <TableCell className="py-0 pr-0 pl-4 text-right text-muted-foreground max-lg:hidden">
           {unitCents === null ? "-" : formatEuro(Math.round(unitCents))}
         </TableCell>
       )}
@@ -207,24 +212,44 @@ const ProductRow = memo(function ProductRow({
         </Button>
       </TableCell>
 
-      <TableCell className="hidden py-0 pr-0 pl-8 type-meta text-muted-foreground ultra:table-cell">
+      <TableCell className="hidden py-0 pr-0 pl-8 type-meta text-muted-foreground ultra:table-cell vast:hidden">
         {others.length === 0 && "-"}
-        {others.map((other) => {
-          const cost =
-            plan && product.packSize
-              ? planFor(product.packSize.amount, other.priceCents, amount).costCents
-              : other.priceCents;
-          return (
-            <div key={other.shop} className="flex justify-between gap-3">
-              <span className="truncate">
-                {shopById(other.shop).name}
-                {!other.inStock && " · Out of stock"}
-              </span>
-              <span>{formatEuro(cost)}</span>
-            </div>
-          );
-        })}
+        {others.map((other) => (
+          <div key={other.shop} className="flex justify-between gap-3">
+            <span className="truncate">
+              {shopById(other.shop).name}
+              {!other.inStock && " · Out of stock"}
+            </span>
+            <span>{formatEuro(costAt(other))}</span>
+          </div>
+        ))}
       </TableCell>
+
+      {SHOPS.map(({ id }) => {
+        const price = product.shops.find((entry) => entry.shop === id);
+        return (
+          <TableCell key={id} className="hidden py-0 pr-0 pl-4 text-right vast:table-cell">
+            {price ? (
+              <a
+                href={price.url}
+                target="_blank"
+                rel="noreferrer"
+                className={cn(
+                  "relative rounded-sm outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring",
+                  price.shop === best.shop ? "font-semibold" : "text-muted-foreground",
+                )}
+              >
+                {formatEuro(costAt(price))}
+              </a>
+            ) : (
+              <span className="text-muted-foreground">-</span>
+            )}
+            {price && !price.inStock && (
+              <div className="type-unit text-muted-foreground">Out of stock</div>
+            )}
+          </TableCell>
+        );
+      })}
     </TableRow>
   );
 });
@@ -282,7 +307,7 @@ export function ProductTable({
                   sort={sort}
                   onSort={onSort}
                   align="end"
-                  className={cn(head, "w-27 pl-4")}
+                  className={cn(head, "w-27 pl-4 max-lg:hidden")}
                 />
                 <SortHead
                   label={`For ${formatAmount(amount, family)}`}
@@ -304,9 +329,17 @@ export function ProductTable({
               />
             )}
             <TableHead className={cn(head, "w-12")} />
-            <TableHead className={cn(head, "hidden w-80 pl-8 ultra:table-cell")}>
+            <TableHead className={cn(head, "hidden w-80 pl-8 ultra:table-cell vast:hidden")}>
               Other shops
             </TableHead>
+            {SHOPS.map(({ id, name }) => (
+              <TableHead
+                key={id}
+                className={cn(head, "hidden w-40 pl-4 text-right vast:table-cell")}
+              >
+                {name}
+              </TableHead>
+            ))}
           </TableRow>
         </TableHeader>
         <TableBody ref={ref} className={PHONE_BLOCK}>

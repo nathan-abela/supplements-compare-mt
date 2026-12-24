@@ -13,6 +13,7 @@ import { SiteFooter } from "#/components/site-footer";
 import { Button } from "#/components/ui/button";
 import { Empty, EmptyContent, EmptyHeader, EmptyTitle } from "#/components/ui/empty";
 import { Skeleton } from "#/components/ui/skeleton";
+import { useMediaQuery } from "#/hooks/use-media-query";
 import { presetsFrom } from "#/lib/amount";
 import { bundlesWith, priceBundles } from "#/lib/bundles";
 import { CATEGORIES } from "#/lib/categories";
@@ -154,6 +155,7 @@ function ProductView({ catalogue, product, firstSeenAt }: ProductViewProps): Rea
     () => bundlesWith(priceBundles(catalogue), product.key),
     [catalogue, product.key],
   );
+  const isUltra = useMediaQuery("(min-width: 131.25rem)");
 
   return (
     <div className="max-w-190 pt-2 min-[1500px]:max-w-327 ultra:max-w-560">
@@ -184,14 +186,6 @@ function ProductView({ catalogue, product, firstSeenAt }: ProductViewProps): Rea
             {family && sizes.length > 1 && (
               <SizesTable rows={sizes} currentKey={product.key} family={family} amount={amount} />
             )}
-            {bundles.length > 0 && (
-              <section>
-                <h2 className="pb-2 type-name font-bold">
-                  In {bundles.length} {bundles.length === 1 ? "bundle" : "bundles"}
-                </h2>
-                <BundleTable bundles={bundles} compact />
-              </section>
-            )}
             {firstSeenAt && (
               <section>
                 <h2 className="pb-1 type-name font-bold">Price history</h2>
@@ -199,6 +193,14 @@ function ProductView({ catalogue, product, firstSeenAt }: ProductViewProps): Rea
               </section>
             )}
           </div>
+          {bundles.length > 0 && (
+            <section className="ultra:col-span-full">
+              <h2 className="pb-2 type-name font-bold">
+                In {bundles.length} {bundles.length === 1 ? "bundle" : "bundles"}
+              </h2>
+              <BundleTable bundles={bundles} compact={!isUltra} />
+            </section>
+          )}
         </div>
       </div>
       <SiteFooter checkedAt={catalogue.checkedAt} />

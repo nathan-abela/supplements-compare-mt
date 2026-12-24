@@ -1,5 +1,6 @@
 import { IconChevronLeft } from "@tabler/icons-react";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { cn } from "cn";
 import { useMemo } from "react";
 
 import { BundleTable } from "#/components/bundles/bundle-table";
@@ -39,6 +40,12 @@ export const Route = createFileRoute("/b/$id")({
 const BACK =
   "-ml-1 inline-flex h-9 items-center gap-1 rounded-sm font-medium text-link outline-none focus-visible:ring-2 focus-visible:ring-ring max-md:h-11";
 const LAYOUT = "mt-4 grid items-start gap-x-10 gap-y-8 pinned:grid-cols-[minmax(0,1fr)_22.5rem]";
+/** With related bundles to show, a very wide screen gives them a column of their own. */
+const WIDE = {
+  page: "ultra:max-w-560",
+  layout: "ultra:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_22.5rem]",
+  column: "ultra:contents",
+};
 
 function BundlePending(): React.ReactNode {
   return (
@@ -112,8 +119,10 @@ function BundleView({ priced, related, checkedAt }: BundleViewProps): React.Reac
       ? ` · ${plural(packCount(lines), "pack")} · ${plural(lines.length, "product")}`
       : "";
 
+  const isWide = related.length > 0;
+
   return (
-    <div className="max-w-327 pt-2">
+    <div className={cn("max-w-327 pt-2", isWide && WIDE.page)}>
       <Link to="/b" className={BACK}>
         <IconChevronLeft className="size-4" />
         Bundles
@@ -125,11 +134,11 @@ function BundleView({ priced, related, checkedAt }: BundleViewProps): React.Reac
           {contents}
         </p>
       </div>
-      <div className={LAYOUT}>
+      <div className={cn(LAYOUT, isWide && WIDE.layout)}>
         <div className="pinned:order-last">
           <SavingPanel priced={priced} checkedAt={checkedAt} />
         </div>
-        <div className="flex flex-col gap-10">
+        <div className={cn("flex flex-col gap-10", isWide && WIDE.column)}>
           {lines.length > 0 ? (
             <Receipt priced={priced} />
           ) : (
