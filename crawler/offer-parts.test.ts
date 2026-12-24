@@ -134,6 +134,69 @@ describe("assemble", () => {
   });
 });
 
+describe("assemble on a title that overrules the shop", () => {
+  const [shop] = SHOPS;
+  const categoriesOf = (
+    ...products: [title: string, category: OfferClassification["category"]][]
+  ): unknown[] =>
+    assemble(
+      shop,
+      "2026-12-24",
+      products.map(([title, category], index) => ({
+        listing: {
+          key: `${index}`,
+          url: "https://example.com",
+          title,
+          brand: null,
+          imageUrl: null,
+        },
+        rule: rule({ category, form: category === "bars-snacks" ? "other" : null }),
+        sellables: [
+          {
+            label: "",
+            flavour: "",
+            priceCents: 500,
+            compareAtCents: null,
+            inStock: true,
+            imageUrl: null,
+          },
+        ],
+      })),
+    ).snapshot.offers.map((offer) => [offer.title, offer.category]);
+
+  it("skips jam, and keeps food and powder that taste of it", () => {
+    expect(
+      categoriesOf(
+        ["BeKeto Keto Jam Cherry 200g", "bars-snacks"],
+        ["Rabeko Light Jams – 230g – Apricot", null],
+        ["Peanut Butter & Jam Protein Flapjack", "bars-snacks"],
+        ["Creatine Strawberry Jam 300g", "creatine"],
+      ),
+    ).toEqual([
+      ["Peanut Butter & Jam Protein Flapjack", "bars-snacks"],
+      ["Creatine Strawberry Jam 300g", "creatine"],
+    ]);
+  });
+
+  it("files advent calendars under nothing and cream of rice under snacks", () => {
+    expect(
+      categoriesOf(
+        ["Advent Calendar with Nut Butter Cups", "bars-snacks"],
+        ["TBJP - Cream of Rice 2Kg", "vitamins"],
+      ),
+    ).toEqual([
+      ["Advent Calendar with Nut Butter Cups", null],
+      ["TBJP - Cream of Rice 2Kg", "bars-snacks"],
+    ]);
+  });
+
+  it("writes a title without look-alike letters", () => {
+    expect(categoriesOf(["VPLAB L-\u0421arnitine 500ml", "vitamins"])).toEqual([
+      ["VPLAB L-Carnitine 500ml", "vitamins"],
+    ]);
+  });
+});
+
 describe("flagsOf on a multiplied size", () => {
   const regener = readPackSize("", "Nutrend Regener Fresh Apple 450 g ( box of 6)", rule());
   const tablets = readPackSize("", "AN Collagen Effervescent Tablets 20tab X 6", rule());

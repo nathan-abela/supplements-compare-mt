@@ -26,6 +26,35 @@ export function editDistance(a: string, b: string): number {
   return previous[b.length];
 }
 
+const LATIN_LOOKALIKES: Record<string, string> = {
+  А: "A",
+  В: "B",
+  Е: "E",
+  І: "I",
+  К: "K",
+  М: "M",
+  Н: "H",
+  О: "O",
+  Р: "P",
+  С: "C",
+  Т: "T",
+  У: "Y",
+  Х: "X",
+  а: "a",
+  е: "e",
+  і: "i",
+  о: "o",
+  р: "p",
+  с: "c",
+  у: "y",
+  х: "x",
+};
+
+/** Cyrillic letters that look like a Latin one, turned into it, ex. a Cyrillic "С" in "L-Сarnitine". */
+export function foldLookalikes(text: string): string {
+  return text.replace(/\p{Script=Cyrillic}/gu, (letter) => LATIN_LOOKALIKES[letter] ?? letter);
+}
+
 /**
  * A deal bolted onto a title, ex. "+ FREE Shaker". What it gives away is not
  * the product. A word that ends in "-free", ex. "Gluten-Free", is no deal.

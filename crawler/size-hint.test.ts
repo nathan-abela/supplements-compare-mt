@@ -1,6 +1,19 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { specSizes } from "./size-hint.ts";
+import { monodoseSize, specSizes } from "./size-hint.ts";
+
+describe("monodoseSize", () => {
+  const table = "<table><tr><td></td><td>100 ml</td><td>25 ml</td></tr></table>";
+
+  it("reads the volume of a vial from its nutrition table", () => {
+    expect(monodoseSize(`<p>Maximum daily dose: 1 monodose.</p>${table}`)).toBe("25 ml");
+  });
+
+  it("reads nothing when the serving may not be the whole item", () => {
+    expect(monodoseSize(`<p>Take one serving a day.</p>${table}`)).toBeNull();
+    expect(monodoseSize("<p>Practical monodose</p>")).toBeNull();
+  });
+});
 
 describe("specSizes", () => {
   it("takes the sizes out of a spec line and leaves servings and nutrients", () => {

@@ -26,6 +26,7 @@ function toClassification(rule: Rule | null): Classification {
 
 /** Checked in order, since one product sits in several categories. */
 const ELITE_PATHS: [pattern: RegExp, rule: Rule][] = [
+  [/^brands\/yaya-kombucha$/, ["drinks", "drink"]],
   [/^performance\/creatine/, ["creatine", null]],
   [/^performance\/pre-workout/, ["pre-workout", null]],
   [/^protein\/ready-to-drink/, ["drinks", "drink"]],

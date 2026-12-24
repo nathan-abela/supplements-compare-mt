@@ -1,11 +1,18 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { editDistance, squash } from "./text.ts";
+import { editDistance, foldLookalikes, squash } from "./text.ts";
 
 describe("squash", () => {
   it("drops case, spaces and punctuation", () => {
     expect(squash("Be Keto")).toBe(squash("BeKeto"));
     expect(squash("Bett'r")).toBe("bettr");
+  });
+});
+
+describe("foldLookalikes", () => {
+  it("turns Cyrillic letters that look Latin into Latin ones", () => {
+    expect(foldLookalikes("VPLAB L-\u0421arnitine")).toBe("VPLAB L-Carnitine");
+    expect(foldLookalikes("Whey Jalapeño – 500g")).toBe("Whey Jalapeño – 500g");
   });
 });
 

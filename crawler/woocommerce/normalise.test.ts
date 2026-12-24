@@ -185,6 +185,40 @@ describe("normaliseWoo", () => {
     expect(snapshot.bundles).toMatchObject([{ id: "malta-elite-supps:offer", priceCents: 1999 }]);
   });
 
+  it("files kombucha under drinks, though the shop calls it health", () => {
+    const kombucha = item({
+      name: "YAYA Organic Kombucha Mate 330ml",
+      categories: [
+        category("Digestion", "health-wellness/digestion-gut-health"),
+        category("YAYA Kombucha", "brands/yaya-kombucha"),
+      ],
+    });
+    expect(normalise("malta-elite-supps", kombucha).snapshot.offers[0]).toMatchObject({
+      category: "drinks",
+      form: "drink",
+    });
+  });
+
+  it("sizes a vial sold singly or by the box from its description", () => {
+    const { snapshot } = normalise(
+      "malta-elite-supps",
+      item({
+        type: "variable",
+        name: "Nutrend MagnesLife",
+        description: "<p>1 monodose</p><table><td>100 ml</td><td>25 ml</td></table>",
+        categories: [category("Magnesium", "health-wellness/magnesium")],
+        attributes: [{ name: "Individual or Box", has_variations: true }],
+      }),
+      variation("Individual or Box: Individual", "125"),
+      variation("Individual or Box: Box of 10", "1250"),
+    );
+    const each = { value: 25, unit: "ml" };
+    expect(snapshot.offers.map((offer) => offer.packSize)).toEqual([
+      { family: "drinks", amount: 10, each },
+      { family: "drinks", amount: 1, each },
+    ]);
+  });
+
   it("skips gift vouchers filed under bundles", () => {
     const voucher = item({
       name: "Gift Vouchers",

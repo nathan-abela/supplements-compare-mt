@@ -38,6 +38,18 @@ function headingSize(line: string, titleWords: Set<string>): string | null {
   return repeatsTitle || standsAlone ? match[0] : null;
 }
 
+/** The heading of a nutrition table with one column per 100 ml and one per item, ex. "100 ml | 25 ml". */
+const PER_ITEM_HEADING = /\b100 ?ml\s+(\d+ ?ml)\b/i;
+
+/**
+ * The volume of one item, ex. "25 ml", for a liquid sold as a "monodose": a
+ * vial drunk whole, so the serving its nutrition table states is the item.
+ */
+export function monodoseSize(description: string | null | undefined): string | null {
+  if (!description || !/\bmonodose\b/i.test(description)) return null;
+  return PER_ITEM_HEADING.exec(toLines(description).join(" "))?.[1] ?? null;
+}
+
 /**
  * The pack sizes a description states as plain facts, joined into one text for
  * the pack-size parser, ex. "90 TABLETS 97G" from "90 TABLETS | 97G | 90 SERVINGS".

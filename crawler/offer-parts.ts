@@ -6,8 +6,8 @@ import type { Shop } from "../src/lib/shops.ts";
 import type { Form, PackSize, PackSizeFlag, UnitFamily } from "../src/lib/units.ts";
 import { identifyProduct } from "./match/product-key.ts";
 import { slugify } from "../src/lib/slug.ts";
-import { FREE_GIFT } from "./text.ts";
-import { ruleFromTitle } from "./title-category.ts";
+import { foldLookalikes, FREE_GIFT } from "./text.ts";
+import { ruleFromTitle, ruleOverLabel } from "./title-category.ts";
 
 /** What a shop's own labels say a product is. */
 export type Classification =
@@ -45,6 +45,11 @@ export interface Listing {
    * label, and only believed when the parser has no doubt about it.
    */
   sizeHint?: string | null;
+  /**
+   * The size of one item, ex. "25 ml", when only the description states it.
+   * Read for an offer sold singly or by the box that has no size otherwise.
+   */
+  itemHint?: string | null;
 }
 
 /** One thing that can be put in the basket: a variant, a variation or the product itself. */
@@ -194,6 +199,17 @@ function hintedSize(
   return parsed && parsed.flags.length === 0 ? parsed : null;
 }
 
+/** The size of an item sold singly or by the box, from the hint about one item. */
+function hintedItemSize(
+  listing: Listing,
+  label: string,
+  rule: OfferClassification,
+): ParsedPackSize | null {
+  const isByItem = SINGLE_ITEM.test(label) || BOX_OF_ITEMS.test(label);
+  if (!listing.itemHint || !isByItem) return null;
+  return readPackSize(label, `${listing.title} ${listing.itemHint}`, rule);
+}
+
 /** How many separate items a pack holds, 1 for a single tub or bottle. */
 function itemCount(size: PackSize): number {
   if (size.family === "bars" || size.family === "drinks") return size.amount;
@@ -269,7 +285,10 @@ export function buildOffers(
   return [...groups].flatMap(([label, group]) => {
     const price = pricing(group, listing);
     if (price.priceCents <= 0) return [];
-    const parsed = readPackSize(label, listing.title, rule) ?? hintedSize(listing, label, rule);
+    const parsed =
+      readPackSize(label, listing.title, rule) ??
+      hintedSize(listing, label, rule) ??
+      hintedItemSize(listing, label, rule);
     const title = label ? `${listing.title} - ${label}` : listing.title;
     const form = formOf(parsed, rule);
     const packSize = parsed?.size ?? null;
@@ -319,9 +338,14 @@ export function buildBundle(shop: Shop, listing: Listing, sellables: Sellable[])
 /**
  * A product its shop files under no category takes the one its title points
  * to. One filed under that same category without a form takes the title's form.
+ * A few titles overrule the shop's label, see `ruleOverLabel`.
  */
 function withTitleCategory(rule: Classification, title: string): Classification {
-  if (rule.kind !== "offer" || (rule.category && rule.form)) return rule;
+  if (rule.kind !== "offer") return rule;
+  const override = ruleOverLabel(title, rule);
+  if (override === "skip") return SKIP;
+  if (override) return { ...rule, category: override[0], form: override[1] };
+  if (rule.category && rule.form) return rule;
   const fromTitle = ruleFromTitle(title);
   if (!fromTitle) return rule;
   if (fromTitle === "skip") return rule.category ? rule : SKIP;
@@ -339,7 +363,8 @@ export function assemble(
   const offers: Offer[] = [];
   const bundles: Bundle[] = [];
   let skipped = 0;
-  for (const { listing, rule: labelled, sellables } of products) {
+  for (const { listing: stated, rule: labelled, sellables } of products) {
+    const listing = { ...stated, title: foldLookalikes(stated.title) };
     const rule = withTitleCategory(labelled, listing.title);
     if (rule.kind === "skip" || sellables.length === 0) {
       skipped++;

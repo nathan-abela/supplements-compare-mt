@@ -1,4 +1,14 @@
-import type { Rule } from "./offer-parts.ts";
+import type { OfferClassification, Rule } from "./offer-parts.ts";
+
+/** Jam sold as jam. In a title that also names one of these foods it is a flavour. */
+const JAM =
+  /^(?!.*\b(?:protein|whey|oats?|bars?|butter|cookies?|do(?:ugh)?nuts?)\b).*\bjams?(?![a-z])/;
+
+/** Titles that say more than the label of the shop, since shops file these products differently. */
+const OVERRIDES: [pattern: RegExp, rule: Rule][] = [
+  [/\badvent calendar\b/, [null, "other"]],
+  [/\bcream of rice\b/, ["bars-snacks", "other"]],
+];
 
 /**
  * Where a title points, for a product its shop files under no category.
@@ -26,11 +36,21 @@ const TITLE_RULES: [pattern: RegExp, rule: Rule][] = [
     /\b(?:whey|isolate|casein|iso.?xp|beef.?xp|gold standard)\b|\bprotein smoothie\b/,
     ["protein", "powder"],
   ],
-  [
-    /\bjams?(?![a-z])|\b(?:chips|noodles|cookies?|breakfast|cream of rice|(?:pea)?nut butter)\b/,
-    ["bars-snacks", "other"],
-  ],
+  [/\b(?:chips|noodles|cookies?|breakfast|(?:pea)?nut butter)\b/, ["bars-snacks", "other"]],
 ];
+
+/**
+ * The rule a title sets whatever the shop's own label says, or null. Jam is
+ * skipped as sauces are, but only among snacks and unlabelled products, since
+ * it is a flavour everywhere else.
+ */
+export function ruleOverLabel(title: string, labelled: OfferClassification): Rule | null {
+  const text = title.toLowerCase();
+  const canBeJam =
+    labelled.form !== "bar" && (!labelled.category || labelled.category === "bars-snacks");
+  if (canBeJam && JAM.test(text)) return "skip";
+  return OVERRIDES.find(([pattern]) => pattern.test(text))?.[1] ?? null;
+}
 
 /** The category and form a title points to, "skip" for food that is no supplement, or null. */
 export function ruleFromTitle(title: string): Rule | null {
