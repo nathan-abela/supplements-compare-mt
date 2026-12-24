@@ -1,8 +1,9 @@
-import { IconArrowUpRight } from "@tabler/icons-react";
 import { cn } from "cn";
+import { useState } from "react";
 
 import { AmountControl } from "#/components/amount-control";
 import { PackPicture } from "#/components/pack-picture";
+import { PictureZoom } from "#/components/picture-zoom";
 import { WasPrice } from "#/components/product-list/price-parts";
 import { ProductLink } from "#/components/product-link";
 import { Button } from "#/components/ui/button";
@@ -19,6 +20,56 @@ function standing(product: Product, { price }: ShopRow): string {
   if (!price.inStock)
     return product.shops.length > 1 ? "Out of stock at every shop" : "Out of stock";
   return stocked > 1 ? `Cheapest of ${stocked} shops in stock` : "In stock";
+}
+
+/** The side of the product's picture and of one flavour's picture under it, in CSS pixels. */
+const PICTURE_SIZE = 200;
+const FLAVOUR_SIZE = 36;
+
+interface FlavourPicturesProps {
+  product: Product;
+  pictures: Record<string, string>;
+  /** The flavour the large picture shows, if one is picked. */
+  picked: string | null;
+  onPick: (flavour: string | null) => void;
+  /** Shows a flavour in the large picture while the pointer rests on it. */
+  onPeek: (flavour: string | null) => void;
+}
+
+/** One small picture per flavour. Picking one shows it in the product's large picture. */
+function FlavourPictures({
+  product,
+  pictures,
+  picked,
+  onPick,
+  onPeek,
+}: FlavourPicturesProps): React.ReactNode {
+  return (
+    <ul aria-label="Flavours" className="flex flex-wrap gap-1 max-md:justify-center">
+      {product.flavours
+        .filter((flavour) => pictures[flavour])
+        .map((flavour) => (
+          <li key={flavour}>
+            <button
+              type="button"
+              title={flavour}
+              aria-label={flavour}
+              aria-pressed={picked === flavour}
+              onClick={() => onPick(picked === flavour ? null : flavour)}
+              onPointerEnter={(event) => event.pointerType === "mouse" && onPeek(flavour)}
+              onPointerLeave={() => onPeek(null)}
+              className="block cursor-pointer rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring aria-pressed:ring-2 aria-pressed:ring-foreground"
+            >
+              <PackPicture
+                product={{ ...product, imageUrl: pictures[flavour] }}
+                size={FLAVOUR_SIZE}
+                className="rounded-md max-md:size-11!"
+              />
+            </button>
+          </li>
+        ))}
+    </ul>
+  );
 }
 
 interface ProductSummaryProps {
@@ -47,15 +98,35 @@ export function ProductSummary({
   const shop = shopById(price.shop).name;
   const size = sizeLabel(product);
   const flavour = flavourNote(product);
+  const pictures = product.flavourPictures;
+  const [picked, setPicked] = useState<string | null>(null);
+  const [peeked, setPeeked] = useState<string | null>(null);
+  const shown = peeked ?? picked;
+  const picture = shown && pictures?.[shown] ? { ...product, imageUrl: pictures[shown] } : product;
 
   return (
     <section className="flex gap-7 max-md:flex-col max-md:gap-5">
-      <PackPicture
-        product={product}
-        size={200}
-        dimmed={!price.inStock}
-        className="rounded-xl max-md:self-center"
-      />
+      <div className="flex w-50 shrink-0 flex-col gap-2 max-md:w-full max-md:items-center">
+        <PictureZoom picture={picture} shownAt={PICTURE_SIZE} className="rounded-xl">
+          <PackPicture
+            key={picture.imageUrl}
+            product={picture}
+            size={PICTURE_SIZE}
+            placeholderSize={shown ? FLAVOUR_SIZE : undefined}
+            dimmed={!price.inStock}
+            className="rounded-xl"
+          />
+        </PictureZoom>
+        {pictures && (
+          <FlavourPictures
+            product={product}
+            pictures={pictures}
+            picked={picked}
+            onPick={setPicked}
+            onPeek={setPeeked}
+          />
+        )}
+      </div>
       <div className="flex min-w-0 flex-1 flex-col items-start gap-4">
         <div>
           {product.brand && <p className="text-muted-foreground">{product.brand}</p>}
@@ -69,7 +140,14 @@ export function ProductSummary({
           )}
           {flavours.length > 1 && (
             <p className="mt-1 type-meta text-pretty text-muted-foreground">
-              {flavours.join("\u00a0· ")}
+              {flavours.map((name, index) => (
+                <span key={name}>
+                  {index > 0 && "\u00a0· "}
+                  <span className={cn(name === shown && "font-semibold text-foreground")}>
+                    {name}
+                  </span>
+                </span>
+              ))}
             </p>
           )}
         </div>
@@ -125,8 +203,7 @@ export function ProductSummary({
           nativeButton={false}
           render={<a href={price.url} target="_blank" rel="noreferrer" />}
         >
-          Open at {shop}
-          <IconArrowUpRight data-icon="inline-end" />
+          View at {shop}
         </Button>
       </div>
     </section>

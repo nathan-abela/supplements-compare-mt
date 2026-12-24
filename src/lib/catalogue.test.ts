@@ -67,6 +67,47 @@ describe("buildCatalogue on flavours", () => {
     ]);
     expect(products[0].flavours).toEqual(["Banana Milkshake", "Cookies & Cream", "Lemon Lime"]);
   });
+
+  const CDN = "https://cdn.shopify.com/s/files/1";
+  const flavoured = (name: string, imageUrl: string | null, priceCents = 6325): Offer =>
+    offer("protein-malta", priceCents, { flavours: [{ name, inStock: true }], imageUrl });
+  const picturesOf = (...offers: Offer[]): Record<string, string> | undefined =>
+    buildCatalogue([snapshot("protein-malta", "2026-12-23", offers)]).products[0].flavourPictures;
+
+  it("gives each flavour the picture of the listing that sells it alone", () => {
+    const pictures = picturesOf(
+      flavoured("Chocolate", `${CDN}/chocolate.jpg`),
+      flavoured("Vanilla", `${CDN}/vanilla.jpg`, 6400),
+      flavoured("Banana", null, 6500),
+    );
+    expect(pictures).toEqual({
+      Chocolate: `${CDN}/chocolate.jpg`,
+      Vanilla: `${CDN}/vanilla.jpg`,
+    });
+  });
+
+  it("leaves flavour pictures out when they are all the same picture", () => {
+    const pictures = picturesOf(
+      flavoured("Chocolate", `${CDN}/tub.jpg`),
+      flavoured("Vanilla", `${CDN}/tub.jpg`, 6400),
+    );
+    expect(pictures).toBeUndefined();
+  });
+
+  it("takes no flavour picture from a shop's own server", () => {
+    const pictures = picturesOf(
+      flavoured(
+        "Chocolate",
+        "https://maltaelitesupps.com/wp-content/uploads/chocolate-300x300.webp",
+      ),
+      flavoured(
+        "Vanilla",
+        "https://maltaelitesupps.com/wp-content/uploads/vanilla-300x300.webp",
+        6400,
+      ),
+    );
+    expect(pictures).toBeUndefined();
+  });
 });
 
 describe("buildCatalogue", () => {

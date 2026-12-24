@@ -38,6 +38,11 @@ export interface Product {
   packSize: PackSize | null;
   /** Every flavour any shop lists, in alphabetical order. */
   flavours: string[];
+  /**
+   * A picture per flavour, by its name in `flavours`. Left out unless at
+   * least two flavours have pictures that differ.
+   */
+  flavourPictures?: Record<string, string>;
   /** A shop's picture that may be loaded, see `thumbnailUrl`. */
   imageUrl: string | null;
   /** One entry per shop, the cheapest shop with stock first. */
@@ -166,10 +171,27 @@ function flavoursOf(offers: Offer[]): string[] {
     .sort((a, b) => a.localeCompare(b));
 }
 
+/**
+ * The picture of each flavour, from the listings that sell one flavour only.
+ * Only a platform's image network is used: a product page shows a row of
+ * these, and that row is not worth a request each to a shop's own server.
+ */
+function flavourPicturesOf(offers: Offer[], flavours: string[]): Record<string, string> | null {
+  const names = new Map(flavours.map((name) => [flavourKey(name), name]));
+  const pictures: Record<string, string> = {};
+  for (const { flavours: sold, imageUrl } of offers) {
+    const name = sold.length === 1 ? names.get(flavourKey(sold[0].name)) : undefined;
+    if (name && imageUrl && isOnImageNetwork(imageUrl)) pictures[name] ??= imageUrl;
+  }
+  return new Set(Object.values(pictures)).size > 1 ? pictures : null;
+}
+
 function toProduct(key: string, offers: Offer[]): Product {
   const [first] = offers;
   const slug = nameSlug(first, key);
   const titles = offers.map((offer) => offer.title);
+  const flavours = flavoursOf(offers);
+  const flavourPictures = flavourPicturesOf(offers, flavours);
   return {
     key,
     brand: first.brand,
@@ -177,7 +199,8 @@ function toProduct(key: string, offers: Offer[]): Product {
     category: mostCommon(offers.map((offer) => offer.category)),
     form: mostCommon(offers.map((offer) => offer.form)),
     packSize: isDoubtful(first) ? null : first.packSize,
-    flavours: flavoursOf(offers),
+    flavours,
+    ...(flavourPictures && { flavourPictures }),
     imageUrl: pictureOf(offers),
     shops: toShopPrices(offers),
     offerCount: offers.length,

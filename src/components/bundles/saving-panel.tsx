@@ -1,7 +1,7 @@
-import { IconArrowUpRight } from "@tabler/icons-react";
 import { cn } from "cn";
 
-import { BundlePicture } from "#/components/bundles/bundle-parts";
+import { BundlePicture, posterOf } from "#/components/bundles/bundle-parts";
+import { PictureZoom } from "#/components/picture-zoom";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import { contentsNote } from "#/lib/bundles";
@@ -29,7 +29,9 @@ export function SavingPanel({ priced, checkedAt }: SavingPanelProps): React.Reac
   return (
     <aside aria-label="Saving" className="flex flex-col gap-4 rounded-xl bg-muted p-6 max-md:p-4">
       <div className="flex items-center gap-4">
-        <BundlePicture bundle={bundle} size={104} />
+        <PictureZoom picture={posterOf(bundle)} shownAt={104} className="rounded-lg">
+          <BundlePicture bundle={bundle} size={104} />
+        </PictureZoom>
         <div className="min-w-0">
           <p className="type-meta text-muted-foreground">
             {saves ? "Saving" : isCompared ? "More than the singles" : "Bundle price"}
@@ -60,8 +62,7 @@ export function SavingPanel({ priced, checkedAt }: SavingPanelProps): React.Reac
         nativeButton={false}
         render={<a href={bundle.url} target="_blank" rel="noreferrer" />}
       >
-        Open at {shop}
-        <IconArrowUpRight data-icon="inline-end" />
+        View at {shop}
       </Button>
 
       {isCompared && (

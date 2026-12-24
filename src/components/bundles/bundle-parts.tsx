@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { cn } from "cn";
 
 import { PackPicture } from "#/components/pack-picture";
+import type { Pictured } from "#/components/pack-picture";
 import type { PricedBundle } from "#/lib/bundles";
 import { formatEuro } from "#/lib/money";
 import type { Bundle } from "#/lib/offer-schema";
@@ -21,11 +22,16 @@ interface BundlePictureProps {
   className?: string;
 }
 
+/** A bundle as something to draw: the shop's own picture of it, under the bundle's title. */
+export function posterOf(bundle: Bundle): Pictured {
+  return { imageUrl: bundle.imageUrl, brand: null, name: bundle.title, form: null };
+}
+
 /** The shop's own picture of a bundle, or a drawn box. */
 export function BundlePicture({ bundle, size, className }: BundlePictureProps): React.ReactNode {
   return (
     <PackPicture
-      product={{ imageUrl: bundle.imageUrl, brand: null, name: bundle.title, form: null }}
+      product={posterOf(bundle)}
       size={size}
       dimmed={!bundle.inStock}
       className={className}

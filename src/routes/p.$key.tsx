@@ -167,6 +167,7 @@ function ProductView({ catalogue, product, firstSeenAt }: ProductViewProps): Rea
       <BackLink product={product} />
       <div className="mt-2 grid gap-x-14 gap-y-10 min-[1400px]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] ultra:grid-cols-[minmax(0,10fr)_minmax(0,11fr)_minmax(0,11fr)]">
         <ProductSummary
+          key={product.key}
           product={product}
           best={shops[0]}
           cheaper={cheaperSize(sizes, product.key)}
