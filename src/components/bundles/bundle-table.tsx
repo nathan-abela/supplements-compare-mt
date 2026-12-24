@@ -38,14 +38,18 @@ interface BundleTableProps {
   compact?: boolean;
 }
 
-/** Bundles as rows: what each holds, what the singles cost, the saving and the bundle's price. */
+/**
+ * Bundles as rows: what each holds, what the singles cost, the saving and the
+ * bundle's price. Short of room, on a phone or beside a pinned panel, a row is
+ * the bundle and its price only.
+ */
 export function BundleTable({ bundles, sorting, compact }: BundleTableProps): React.ReactNode {
   const savingKey = sorting?.sort.key === "percent" ? "percent" : "saving";
   const canHover = useCanHover();
   return (
-    <>
+    <div className="@container">
       <Table className="table-fixed">
-        <TableHeader className="max-md:hidden">
+        <TableHeader className="tight:hidden">
           <TableRow className="hover:bg-transparent">
             {sorting ? (
               <SortHead label="Bundle" sortKey="name" {...sorting} className={HEAD} />
@@ -96,7 +100,7 @@ export function BundleTable({ bundles, sorting, compact }: BundleTableProps): Re
             <TableHead className={cn(HEAD, "w-12")} />
           </TableRow>
         </TableHeader>
-        <TableBody className="max-md:border-t">
+        <TableBody className="tight:border-t">
           {bundles.map((priced) => {
             const { bundle, lines, singlesCents } = priced;
             const shop = shopById(bundle.shop).name;
@@ -128,16 +132,16 @@ export function BundleTable({ bundles, sorting, compact }: BundleTableProps): Re
                       >
                         {bundle.title}
                       </BundleLink>
-                      <div className="type-meta text-muted-foreground md:truncate">
-                        <span className="max-md:block max-md:truncate">
+                      <div className="type-meta text-muted-foreground roomy:truncate">
+                        <span className="tight:block tight:truncate">
                           {shop}
                           {!bundle.inStock && (
                             <span className="font-semibold"> · Out of stock</span>
                           )}
                         </span>
                         {note && (
-                          <span className={cn("max-md:line-clamp-2", !compact && "ultra:hidden")}>
-                            <span className="max-md:hidden"> · </span>
+                          <span className={cn("tight:line-clamp-2", !compact && "ultra:hidden")}>
+                            <span className="tight:hidden"> · </span>
                             {note}
                           </span>
                         )}
@@ -166,26 +170,26 @@ export function BundleTable({ bundles, sorting, compact }: BundleTableProps): Re
                   </TableCell>
                 )}
                 {!compact && (
-                  <TableCell className="py-2 pr-0 pl-4 text-right text-muted-foreground max-md:hidden">
+                  <TableCell className="py-2 pr-0 pl-4 text-right text-muted-foreground tight:hidden">
                     {singlesCents === null ? "-" : <s>{formatEuro(singlesCents)}</s>}
                   </TableCell>
                 )}
-                <TableCell className="py-2 pr-0 pl-4 text-right max-md:hidden">
+                <TableCell className="py-2 pr-0 pl-4 text-right tight:hidden">
                   <Saving priced={priced} />
                 </TableCell>
-                <TableCell className="py-2 pr-0 pl-4 text-right max-md:w-23 max-md:pl-3">
+                <TableCell className="py-2 pr-0 pl-4 text-right tight:w-23 tight:pl-3">
                   <div className={cn("type-lead", !bundle.inStock && "text-muted-foreground")}>
                     {formatEuro(bundle.priceCents)}
                   </div>
                   {compact && singlesCents !== null && (
-                    <s className="type-meta text-muted-foreground max-md:hidden">
+                    <s className="type-meta text-muted-foreground tight:hidden">
                       {formatEuro(singlesCents)}
                     </s>
                   )}
                   {priced.savingCents !== null && priced.savingPercent !== null && (
                     <div
                       className={cn(
-                        "type-meta md:hidden",
+                        "type-meta roomy:hidden",
                         priced.savingCents > 0 && bundle.inStock
                           ? "font-semibold text-good"
                           : "text-muted-foreground",
@@ -196,7 +200,7 @@ export function BundleTable({ bundles, sorting, compact }: BundleTableProps): Re
                     </div>
                   )}
                 </TableCell>
-                <TableCell className="py-2 pr-0 pl-3 text-right max-md:hidden">
+                <TableCell className="py-2 pr-0 pl-3 text-right tight:hidden">
                   <Button
                     variant="ghost"
                     size="icon-lg"
@@ -213,6 +217,6 @@ export function BundleTable({ bundles, sorting, compact }: BundleTableProps): Re
           })}
         </TableBody>
       </Table>
-    </>
+    </div>
   );
 }

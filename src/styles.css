@@ -5,6 +5,27 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * For a table that becomes a list when it is short of room: on a phone, or
+ * wherever its `@container` is under 32rem wide, ex. beside a pinned panel.
+ * `roomy` is every other case.
+ */
+@custom-variant tight {
+  @media (width < 48rem) {
+    @slot;
+  }
+  @container (width < 32rem) {
+    @slot;
+  }
+}
+@custom-variant roomy {
+  @media (width >= 48rem) {
+    @container (width >= 32rem) {
+      @slot;
+    }
+  }
+}
+
 @theme {
   --color-*: initial;
   --shadow-*: initial;
