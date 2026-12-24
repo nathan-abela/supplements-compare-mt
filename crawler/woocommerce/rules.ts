@@ -3,6 +3,7 @@ import { BUNDLE, offer, SKIP } from "../offer-parts.ts";
 import type { Classification, Rule } from "../offer-parts.ts";
 
 export interface WooLabels {
+  title: string;
   /** Category names, lower case. */
   names: string[];
   /** Category paths as the shop nests them, ex. "protein/whey-protein-powders". */
@@ -41,7 +42,9 @@ const ELITE_PATHS: [pattern: RegExp, rule: Rule][] = [
   [/^accessories\//, ["accessories", "other"]],
 ];
 
+/** The shop files its gift vouchers under "Bundles". */
 function classifyElite(labels: WooLabels): Classification {
+  if (/gift voucher/i.test(labels.title)) return SKIP;
   if (labels.names.includes("bundles")) return BUNDLE;
   return toClassification(firstMatch(labels.paths, ELITE_PATHS));
 }
@@ -54,7 +57,7 @@ function isWooShop(shop: ShopId): shop is WooShopId {
   return shop in CLASSIFIERS;
 }
 
-/** Decides from a shop's own categories what a product is and where it belongs. */
+/** Decides from a shop's own title and categories what a product is and where it belongs. */
 export function classifyWoo(shop: ShopId, labels: WooLabels): Classification {
   if (!isWooShop(shop)) throw new Error(`No WooCommerce rules for ${shop}`);
   return CLASSIFIERS[shop](labels);

@@ -3,6 +3,7 @@ import { SHOPS } from "../src/lib/shops.ts";
 import type { Shop } from "../src/lib/shops.ts";
 import { openPacedBrowser } from "./browser.ts";
 import type { PacedBrowser } from "./browser.ts";
+import { applyBundleContents, readBundleContents } from "./bundle-contents.ts";
 import { recordSnapshot } from "./history.ts";
 import { buildMatchingReview } from "./match/review.ts";
 import type { NormaliseResult } from "./offer-parts.ts";
@@ -69,16 +70,19 @@ function report(shop: Shop, snapshot: ShopSnapshot, skipped: number): void {
 
 /** Rebuilds snapshots and history from the saved feeds. Contacts no shop. */
 async function normalise(shops: Shop[]): Promise<void> {
+  const contents = await readBundleContents();
   for (const shop of shops) {
     const raw = await loadLatestRaw(shop.id);
     if (!raw) {
       console.warn(`${shop.name}: nothing crawled yet`);
       continue;
     }
-    const { snapshot, skipped } = ADAPTERS[shop.platform].normalise(shop, raw.items, raw.date);
+    const result = ADAPTERS[shop.platform].normalise(shop, raw.items, raw.date);
+    const { snapshot, warnings } = applyBundleContents(result.snapshot, contents);
     await writeSnapshot(snapshot);
     await writeHistory(recordSnapshot(await readHistory(shop.id), snapshot));
-    report(shop, snapshot, skipped);
+    report(shop, snapshot, result.skipped);
+    for (const warning of warnings) console.warn(`  Bundle contents: ${warning}`);
   }
 }
 

@@ -184,4 +184,15 @@ describe("normaliseWoo", () => {
     expect(snapshot.offers).toEqual([]);
     expect(snapshot.bundles).toMatchObject([{ id: "malta-elite-supps:offer", priceCents: 1999 }]);
   });
+
+  it("skips gift vouchers filed under bundles", () => {
+    const voucher = item({
+      name: "Gift Vouchers",
+      slug: "christmas-gift-vouchers",
+      categories: [category("Bundles", "special-offers")],
+    });
+    const { snapshot, skipped } = normalise("malta-elite-supps", voucher);
+    expect(skipped).toBe(1);
+    expect(snapshot.bundles).toEqual([]);
+  });
 });

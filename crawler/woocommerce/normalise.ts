@@ -100,6 +100,7 @@ function toSellables(product: WooItem, variations: WooItem[]): Sellable[] {
 
 function labelsOf(product: WooItem): WooLabels {
   return {
+    title: tidyTitle(product.name),
     names: product.categories.map((category) => decodeEntities(category.name).toLowerCase()),
     paths: product.categories.map((category) => categoryPath(category.link)),
   };

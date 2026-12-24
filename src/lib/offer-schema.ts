@@ -65,6 +65,19 @@ export const OfferSchema = z
     error: "compareAtCents must be above priceCents",
   });
 
+/** One line of a bundle's contents. */
+export const BundleItemSchema = z.object({
+  /**
+   * The same shop's own listing of the item, which gives it a single price.
+   * Any flavour's listing will do. Null when the shop does not sell the item
+   * on its own, ex. a free shaker.
+   */
+  offerId: z.string().min(1).nullable(),
+  /** What the item is, in the bundle's own words. Shown when there is no listing to name it. */
+  label: z.string().min(1),
+  quantity: z.int().positive(),
+});
+
 /** Several products sold together at one price. */
 export const BundleSchema = z.object({
   /** Built like an offer id, without a pack label. */
@@ -78,7 +91,7 @@ export const BundleSchema = z.object({
   inStock: z.boolean(),
   imageUrl: z.url().nullable(),
   /** What the bundle holds. Empty until the contents are entered by hand. */
-  items: z.array(z.object({ offerId: z.string().min(1), quantity: z.int().positive() })),
+  items: z.array(BundleItemSchema),
 });
 
 /** Everything one crawl of one shop found. */
@@ -126,6 +139,7 @@ export const ShopHistorySchema = z.object({
 export type Flavour = z.infer<typeof FlavourSchema>;
 export type Offer = z.infer<typeof OfferSchema>;
 export type Bundle = z.infer<typeof BundleSchema>;
+export type BundleItem = z.infer<typeof BundleItemSchema>;
 export type ShopSnapshot = z.infer<typeof ShopSnapshotSchema>;
 export type PricePoint = z.infer<typeof PricePointSchema>;
 export type ShopHistory = z.infer<typeof ShopHistorySchema>;
