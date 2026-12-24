@@ -334,7 +334,10 @@ export function ProductTable({
             {SHOPS.map(({ id, name }) => (
               <TableHead
                 key={id}
-                className={cn(head, "hidden w-34 pl-4 text-right ultra:table-cell")}
+                className={cn(
+                  head,
+                  "hidden w-30 pl-4 text-right leading-tight whitespace-normal ultra:table-cell",
+                )}
               >
                 {name}
               </TableHead>
