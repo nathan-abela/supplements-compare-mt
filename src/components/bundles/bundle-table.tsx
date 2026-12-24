@@ -18,6 +18,11 @@ import { formatEuro } from "#/lib/money";
 import { shopById } from "#/lib/shops";
 
 const HEAD = "h-9 px-0 type-meta font-normal text-muted-foreground";
+/** How many items the contents column lists before it counts the rest. */
+const LISTED_ITEMS = 4;
+/** An item, its single price and, on the widest screens, the shop that asks less. */
+const CONTENTS_LINE =
+  "grid grid-cols-[minmax(0,1fr)_4.5rem] gap-x-3 vast:grid-cols-[minmax(0,1fr)_4.5rem_13rem]";
 
 interface BundleTableProps {
   /** In the order to show them. */
@@ -41,8 +46,22 @@ export function BundleTable({ bundles, sorting, compact }: BundleTableProps): Re
             <TableHead className={HEAD}>Bundle</TableHead>
           )}
           {!compact && (
-            <TableHead className={cn(HEAD, "w-36 text-right")}>Bought separately</TableHead>
+            <TableHead className={cn(HEAD, "hidden w-120 pl-8 ultra:table-cell vast:w-176")}>
+              Contents
+            </TableHead>
           )}
+          {!compact &&
+            (sorting ? (
+              <SortHead
+                label="Bought separately"
+                sortKey="singles"
+                {...sorting}
+                align="end"
+                className={cn(HEAD, "w-36")}
+              />
+            ) : (
+              <TableHead className={cn(HEAD, "w-36 text-right")}>Bought separately</TableHead>
+            ))}
           {sorting ? (
             <>
               <SortHead
@@ -97,7 +116,7 @@ export function BundleTable({ bundles, sorting, compact }: BundleTableProps): Re
                         {!bundle.inStock && <span className="font-semibold"> · Out of stock</span>}
                       </span>
                       {note && (
-                        <span className="max-md:line-clamp-2">
+                        <span className={cn("max-md:line-clamp-2", !compact && "ultra:hidden")}>
                           <span className="max-md:hidden"> · </span>
                           {note}
                         </span>
@@ -106,6 +125,26 @@ export function BundleTable({ bundles, sorting, compact }: BundleTableProps): Re
                   </div>
                 </div>
               </TableCell>
+              {!compact && (
+                <TableCell className="hidden py-2 pr-0 pl-8 type-meta text-muted-foreground ultra:table-cell">
+                  {lines.length === 0 && "-"}
+                  {lines.slice(0, LISTED_ITEMS).map((line) => (
+                    <div key={line.label} className={CONTENTS_LINE}>
+                      <span className="truncate">
+                        {line.quantity} × {line.label}
+                      </span>
+                      <span className="text-right">
+                        {line.singleCents === null ? "-" : formatEuro(line.singleCents)}
+                      </span>
+                      <span className="truncate max-vast:hidden">
+                        {line.cheaper &&
+                          `${formatEuro(line.cheaper.priceCents)} at ${shopById(line.cheaper.shop).name}`}
+                      </span>
+                    </div>
+                  ))}
+                  {lines.length > LISTED_ITEMS && <div>+{lines.length - LISTED_ITEMS} more</div>}
+                </TableCell>
+              )}
               {!compact && (
                 <TableCell className="py-2 pr-0 pl-4 text-right text-muted-foreground max-md:hidden">
                   {singlesCents === null ? "-" : <s>{formatEuro(singlesCents)}</s>}

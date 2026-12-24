@@ -110,7 +110,7 @@ export function priceBundles({ bundles, products, productKeys }: Catalogue): Pri
   return bundles.map((bundle) => priceBundle(bundle, byKey, productKeys));
 }
 
-export const BUNDLE_SORT_KEYS = ["saving", "percent", "price", "name"] as const;
+export const BUNDLE_SORT_KEYS = ["saving", "percent", "singles", "price", "name"] as const;
 export type BundleSortKey = (typeof BUNDLE_SORT_KEYS)[number];
 
 export interface BundleSort {
@@ -124,6 +124,7 @@ export const DEFAULT_BUNDLE_SORT: BundleSort = { key: "saving", descending: true
 const FIGURES: Record<BundleSortKey, (priced: PricedBundle) => number | null> = {
   saving: ({ savingCents }) => savingCents,
   percent: ({ savingPercent }) => savingPercent,
+  singles: ({ singlesCents }) => singlesCents,
   price: ({ bundle }) => bundle.priceCents,
   name: () => 0,
 };

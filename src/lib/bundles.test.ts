@@ -154,6 +154,22 @@ describe("compareBundles", () => {
     expect(smallestFirst.slice(3)).toEqual(["mystery", "unsure", "gone"]);
   });
 
+  it("sorts by the singles total, with the bundles that have none after the rest", () => {
+    const rest = ["mystery", "unsure", "gone"];
+    expect(titles({ key: "singles", descending: false })).toEqual([
+      "stack",
+      "abe-twice",
+      "dear",
+      ...rest,
+    ]);
+    expect(titles({ key: "singles", descending: true })).toEqual([
+      "abe-twice",
+      "dear",
+      "stack",
+      ...rest,
+    ]);
+  });
+
   it("sorts the buyable ones by price and by name", () => {
     const buyable = priced.filter(({ bundle }) => bundle.inStock);
     const cheapest = buyable.toSorted((a, b) => a.bundle.priceCents - b.bundle.priceCents)[0];

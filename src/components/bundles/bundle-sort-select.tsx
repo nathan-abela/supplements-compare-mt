@@ -13,6 +13,10 @@ import type { BundleSort, BundleSortKey } from "#/lib/bundles";
 const LABELS: Record<BundleSortKey, { label: [string, string]; descendingFirst: boolean }> = {
   saving: { label: ["Biggest saving", "Smallest saving"], descendingFirst: true },
   percent: { label: ["Biggest saving in %", "Smallest saving in %"], descendingFirst: true },
+  singles: {
+    label: ["Lowest bought separately", "Highest bought separately"],
+    descendingFirst: false,
+  },
   price: { label: ["Lowest price", "Highest price"], descendingFirst: false },
   name: { label: ["Name", "Name, Z to A"], descendingFirst: false },
 };

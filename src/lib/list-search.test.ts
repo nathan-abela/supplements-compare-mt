@@ -56,6 +56,8 @@ describe("bundle sort in the URL", () => {
   it("round-trips every other sort", () => {
     expect(bundleSortValue({ key: "saving", descending: false })).toBe("saving");
     expect(resolveBundleSort("-price")).toEqual({ key: "price", descending: true });
+    expect(BundlesSearchSchema.parse({ sort: "-singles" })).toEqual({ sort: "-singles" });
+    expect(bundleSortValue({ key: "singles", descending: false })).toBe("singles");
     expect(resolveBundleSort(bundleSortValue({ key: "percent", descending: true }))).toEqual({
       key: "percent",
       descending: true,

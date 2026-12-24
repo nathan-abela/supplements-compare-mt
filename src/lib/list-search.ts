@@ -38,7 +38,7 @@ export const ListSearchSchema = z.object({
     .enum([ALL_CATEGORIES, ...CATEGORY_IDS])
     .default(DEFAULT_CATEGORY)
     .catch(DEFAULT_CATEGORY),
-  /** Search text, matched against brand and name. */
+  /** Search text, matched against brand and name, or a link to a shop's product page. */
   q: z.string().trim().min(1).optional().catch(undefined),
   /** Target amount in the ranked family's base unit, ex. 1000 for 1kg. */
   amount: z.number().positive().optional().catch(undefined),
