@@ -37,15 +37,25 @@ interface CategorySidebarProps extends CategoryNavProps {
   children?: React.ReactNode;
 }
 
+/**
+ * The router marks a link as the current page when its search is part of the
+ * URL's, which the default category's always is. Asking for an exact match
+ * leaves the mark to `isCurrent`.
+ */
+const ONLY_THIS_PAGE = { exact: true };
+
 function CategoryLink({
   id,
+  isCurrent,
   ...props
-}: { id: NavId } & React.ComponentProps<"a">): React.ReactNode {
-  if (id === BUNDLES) return <Link {...props} to="/b" />;
+}: { id: NavId; isCurrent: boolean } & React.ComponentProps<"a">): React.ReactNode {
+  const marked = { ...props, "aria-current": isCurrent ? ("page" as const) : undefined };
+  if (id === BUNDLES) return <Link {...marked} to="/b" activeOptions={ONLY_THIS_PAGE} />;
   return (
     <Link
-      {...props}
+      {...marked}
       to="/"
+      activeOptions={ONLY_THIS_PAGE}
       search={(previous) => ({ cat: id, ...CarriedSearchSchema.parse(previous) })}
     />
   );
@@ -81,7 +91,7 @@ export function CategorySidebar({
                   <SidebarMenuButton
                     isActive={id === current}
                     className="px-2.5"
-                    render={<CategoryLink id={id} />}
+                    render={<CategoryLink id={id} isCurrent={id === current} />}
                   >
                     <span>{label}</span>
                   </SidebarMenuButton>
@@ -112,8 +122,8 @@ export function CategoryRow({ categories, current }: CategoryNavProps): React.Re
         <CategoryLink
           key={id}
           id={id}
+          isCurrent={id === current}
           ref={id === current ? centreInRow : undefined}
-          aria-current={id === current ? "page" : undefined}
           className={cn(
             "inline-flex h-11 shrink-0 items-center gap-1.5 rounded-4xl border border-input px-3.5 select-none md:h-9",
             id === current && "border-primary bg-primary font-semibold text-primary-foreground",
