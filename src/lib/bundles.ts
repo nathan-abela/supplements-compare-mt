@@ -1,0 +1,127 @@
+import type { Catalogue, Product } from "./catalogue.ts";
+import type { Bundle } from "./offer-schema.ts";
+import { sizeLabel } from "./product-list.ts";
+
+/** One line of a bundle's receipt. */
+export interface BundleLine {
+  quantity: number;
+  /** The product's name with its pack size, or the bundle's own words for an item without a listing. */
+  label: string;
+  /** The item's product. Null when the shop does not sell it on its own. */
+  product: Product | null;
+  /** What the bundle's shop asks for one today, in cents. Null without a listing. */
+  singleCents: number | null;
+  /** The single price with the bundle's saving spread over it, in cents. */
+  impliedCents: number | null;
+  /** Quantity times the single price, in cents. */
+  lineCents: number | null;
+}
+
+/** A bundle set against buying its items one by one at the same shop. */
+export interface PricedBundle {
+  bundle: Bundle;
+  /** Empty when the bundle's contents are not known. */
+  lines: BundleLine[];
+  /** What the items with a single price cost bought one by one. Null when none has one. */
+  singlesCents: number | null;
+  /** Singles total minus the bundle price. Negative when the bundle costs more. */
+  savingCents: number | null;
+  /** The saving as a share of the singles total, in whole percent. */
+  savingPercent: number | null;
+}
+
+/** The product's name with its pack size. A single bar or drink is left as the name alone. */
+function nameOf(product: Product): string {
+  const isSingle = product.packSize?.amount === 1 && product.packSize.family !== "count";
+  return [product.name, !isSingle && sizeLabel(product)].filter(Boolean).join(" ");
+}
+
+function priceBundle(
+  bundle: Bundle,
+  products: Map<string, Product>,
+  productKeys: Catalogue["productKeys"],
+): PricedBundle {
+  const found = bundle.items.map((item) => {
+    const product = (item.offerId && products.get(productKeys[item.offerId])) || null;
+    const single = product?.shops.find((price) => price.shop === bundle.shop)?.priceCents ?? null;
+    return { item, product: single === null ? null : product, single };
+  });
+  const singles = found.reduce((sum, { item, single }) => sum + item.quantity * (single ?? 0), 0);
+  const saving = singles - bundle.priceCents;
+  const isCompared = saving > 0 || found.every(({ single }) => single !== null);
+  const lines = found.map(({ item, product, single }) => ({
+    quantity: item.quantity,
+    label: product ? nameOf(product) : item.label,
+    product,
+    singleCents: single,
+    impliedCents:
+      single === null || !isCompared ? null : Math.round((single * bundle.priceCents) / singles),
+    lineCents: single === null ? null : item.quantity * single,
+  }));
+  if (!isCompared || singles === 0) {
+    return { bundle, lines, singlesCents: null, savingCents: null, savingPercent: null };
+  }
+  return {
+    bundle,
+    lines,
+    singlesCents: singles,
+    savingCents: saving,
+    savingPercent: Math.round((saving / singles) * 100),
+  };
+}
+
+/**
+ * Sets every bundle against the single prices of its items at the bundle's own
+ * shop. An item the shop does not sell on its own has no price and is left out
+ * of the singles total, so the saving is then the least the bundle saves. When
+ * the priced items alone cost less than the bundle, the unpriced one may be
+ * what makes up the difference, so the bundle gets no saving at all.
+ */
+export function priceBundles({ bundles, products, productKeys }: Catalogue): PricedBundle[] {
+  const byKey = new Map(products.map((product) => [product.key, product]));
+  return bundles.map((bundle) => priceBundle(bundle, byKey, productKeys));
+}
+
+/** Buyable bundles first, then the biggest saving in euro, then bundles whose contents are not known, by title. */
+export function bySaving(a: PricedBundle, b: PricedBundle): number {
+  return (
+    Number(b.bundle.inStock) - Number(a.bundle.inStock) ||
+    Number(b.savingCents !== null) - Number(a.savingCents !== null) ||
+    (b.savingCents ?? 0) - (a.savingCents ?? 0) ||
+    a.bundle.title.localeCompare(b.bundle.title)
+  );
+}
+
+/** The bundles that hold a product, the biggest saving first. */
+export function bundlesWith(priced: PricedBundle[], productKey: string): PricedBundle[] {
+  return priced
+    .filter(({ lines }) => lines.some((line) => line.product?.key === productKey))
+    .sort(bySaving);
+}
+
+/** The other bundles that hold any of a bundle's items, the biggest saving first. */
+export function relatedBundles(
+  priced: PricedBundle[],
+  { bundle, lines }: PricedBundle,
+): PricedBundle[] {
+  const keys = new Set(lines.flatMap(({ product }) => (product ? [product.key] : [])));
+  return priced
+    .filter(
+      (other) =>
+        other.bundle.id !== bundle.id &&
+        other.lines.some(({ product }) => product && keys.has(product.key)),
+    )
+    .sort(bySaving);
+}
+
+/** A bundle's contents on one line, ex. "2 × Critical Whey 2kg, Shaker". */
+export function contentsNote(lines: BundleLine[]): string {
+  return lines
+    .map(({ quantity, label }) => (quantity > 1 ? `${quantity} × ${label}` : label))
+    .join(", ");
+}
+
+/** How many packs a bundle holds, counting each quantity. */
+export function packCount(lines: BundleLine[]): number {
+  return lines.reduce((sum, line) => sum + line.quantity, 0);
+}

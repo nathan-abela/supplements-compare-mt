@@ -1,0 +1,126 @@
+import { IconArrowDown, IconArrowUpRight } from "@tabler/icons-react";
+import { cn } from "cn";
+
+import { BundleLink, BundleThumb, Saving } from "#/components/bundles/bundle-parts";
+import { Button } from "#/components/ui/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "#/components/ui/table";
+import { contentsNote } from "#/lib/bundles";
+import type { PricedBundle } from "#/lib/bundles";
+import { formatEuro } from "#/lib/money";
+import { shopById } from "#/lib/shops";
+
+const HEAD = "h-9 px-0 type-meta font-normal text-muted-foreground";
+
+interface BundleTableProps {
+  /** In the order to show them. The header marks the saving as the sorted column. */
+  bundles: PricedBundle[];
+  /** For a narrow column: the singles total moves under the bundle price. */
+  compact?: boolean;
+}
+
+/** Bundles as rows: what each holds, what the singles cost, the saving and the bundle's price. */
+export function BundleTable({ bundles, compact }: BundleTableProps): React.ReactNode {
+  return (
+    <Table className="table-fixed">
+      <TableHeader className="max-md:hidden">
+        <TableRow className="hover:bg-transparent">
+          <TableHead className={HEAD}>Bundle</TableHead>
+          {!compact && (
+            <TableHead className={cn(HEAD, "w-36 text-right")}>Bought separately</TableHead>
+          )}
+          <TableHead className={cn(HEAD, "w-24 text-right")}>
+            <span className="inline-flex items-center gap-1 text-foreground">
+              Saving
+              <IconArrowDown className="size-3.5" aria-label="largest first" />
+            </span>
+          </TableHead>
+          <TableHead className={cn(HEAD, "w-28 text-right")}>Bundle price</TableHead>
+          <TableHead className={cn(HEAD, "w-12")} />
+        </TableRow>
+      </TableHeader>
+      <TableBody className="max-md:border-t">
+        {bundles.map((priced) => {
+          const { bundle, lines, singlesCents } = priced;
+          const shop = shopById(bundle.shop).name;
+          const note = contentsNote(lines);
+          return (
+            <TableRow key={bundle.id} className="relative hover:bg-accent">
+              <TableCell className="py-2 pr-0 pl-0 whitespace-normal">
+                <div className="flex items-center gap-3">
+                  <BundleThumb priced={priced} size={48} />
+                  <div className="min-w-0">
+                    <BundleLink
+                      bundle={bundle}
+                      title={bundle.title}
+                      className={cn(
+                        "line-clamp-2 type-name outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset",
+                        !bundle.inStock && "text-muted-foreground",
+                      )}
+                    >
+                      {bundle.title}
+                    </BundleLink>
+                    <div className="truncate type-meta text-muted-foreground">
+                      {shop}
+                      {!bundle.inStock && <span className="font-semibold"> · Out of stock</span>}
+                      {note && ` · ${note}`}
+                    </div>
+                  </div>
+                </div>
+              </TableCell>
+              {!compact && (
+                <TableCell className="py-2 pr-0 pl-4 text-right text-muted-foreground max-md:hidden">
+                  {singlesCents === null ? "-" : <s>{formatEuro(singlesCents)}</s>}
+                </TableCell>
+              )}
+              <TableCell className="py-2 pr-0 pl-4 text-right max-md:hidden">
+                <Saving priced={priced} />
+              </TableCell>
+              <TableCell className="py-2 pr-0 pl-4 text-right max-md:w-28">
+                <div className={cn("type-lead", !bundle.inStock && "text-muted-foreground")}>
+                  {formatEuro(bundle.priceCents)}
+                </div>
+                {compact && singlesCents !== null && (
+                  <s className="type-meta text-muted-foreground max-md:hidden">
+                    {formatEuro(singlesCents)}
+                  </s>
+                )}
+                {priced.savingCents !== null && priced.savingPercent !== null && (
+                  <div
+                    className={cn(
+                      "type-meta md:hidden",
+                      priced.savingCents > 0 && bundle.inStock
+                        ? "font-semibold text-good"
+                        : "text-muted-foreground",
+                    )}
+                  >
+                    {priced.savingPercent > 0 ? "-" : "+"}
+                    {Math.abs(priced.savingPercent)}%
+                  </div>
+                )}
+              </TableCell>
+              <TableCell className="py-2 pr-0 pl-3 text-right max-md:hidden">
+                <Button
+                  variant="outline"
+                  size="icon-lg"
+                  aria-label={`Open at ${shop}`}
+                  className="relative bg-background text-muted-foreground hover:text-foreground"
+                  nativeButton={false}
+                  render={<a href={bundle.url} target="_blank" rel="noreferrer" />}
+                >
+                  <IconArrowUpRight />
+                </Button>
+              </TableCell>
+            </TableRow>
+          );
+        })}
+      </TableBody>
+    </Table>
+  );
+}

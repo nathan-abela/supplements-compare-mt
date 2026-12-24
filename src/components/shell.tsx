@@ -1,28 +1,32 @@
-import { CategoryRow, CategorySidebar } from "#/components/category-nav";
-import type { CategoryEntry } from "#/components/category-nav";
+import { BUNDLES, CategoryRow, CategorySidebar } from "#/components/category-nav";
+import type { CategoryEntry, NavId } from "#/components/category-nav";
 import { TopBar } from "#/components/top-bar";
 import { SidebarProvider } from "#/components/ui/sidebar";
 import { CATEGORIES } from "#/lib/categories";
-import type { Product } from "#/lib/catalogue";
+import type { Catalogue } from "#/lib/catalogue";
 import { ALL_CATEGORIES } from "#/lib/list-search";
-import type { ListSearch } from "#/lib/list-search";
 
 export const ALL_LABEL = "All";
 const SIDEBAR_WIDTH = { "--sidebar-width": "16.5rem" } as React.CSSProperties;
 
-/** The categories with how many products each holds. Counts are left out while the catalogue loads. */
-export function categoryEntries(products?: Product[]): CategoryEntry[] {
+/**
+ * The nav's entries: every category with how many products it holds, then the
+ * bundles. Counts are left out while the catalogue loads.
+ */
+export function categoryEntries(catalogue?: Catalogue): CategoryEntry[] {
   const count = (id: string): number | undefined =>
-    products?.filter((product) => product.category === id).length;
+    catalogue?.products.filter((product) => product.category === id).length;
   return [
-    { id: ALL_CATEGORIES, label: ALL_LABEL, count: products?.length },
+    { id: ALL_CATEGORIES, label: ALL_LABEL, count: catalogue?.products.length },
     ...CATEGORIES.map(({ id, label }) => ({ id, label, count: count(id) })),
+    { id: BUNDLES, label: "Bundles", count: catalogue?.bundles.length },
   ];
 }
 
 interface ShellProps {
   categories: CategoryEntry[];
-  current: ListSearch["cat"];
+  /** The entry to mark as the page the visitor is on. Null on a page that is none of them. */
+  current: NavId | null;
   search: React.ReactNode;
   /** The sidebar's part under the categories. */
   filters?: React.ReactNode;

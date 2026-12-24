@@ -1,0 +1,153 @@
+import { describe, expect, it } from "vite-plus/test";
+
+import {
+  bundlesWith,
+  bySaving,
+  contentsNote,
+  packCount,
+  priceBundles,
+  relatedBundles,
+} from "./bundles.ts";
+import { buildCatalogue } from "./catalogue.ts";
+import type { Bundle, BundleItem, Offer } from "./offer-schema.ts";
+
+function offer(handle: string, priceCents: number, patch: Partial<Offer> = {}): Offer {
+  return {
+    id: `j-supps:${handle}`,
+    shop: "j-supps",
+    url: "https://example.com",
+    title: handle,
+    brand: "Applied Nutrition",
+    category: "pre-workout",
+    form: "powder",
+    packSize: { family: "weight", amount: 375 },
+    packSizeFlags: [],
+    flavours: [],
+    priceCents,
+    compareAtCents: null,
+    inStock: true,
+    imageUrl: null,
+    productKey: null,
+    ...patch,
+  };
+}
+
+function bundle(handle: string, priceCents: number, items: BundleItem[], inStock = true): Bundle {
+  return {
+    id: `j-supps:${handle}`,
+    shop: "j-supps",
+    url: "https://example.com",
+    title: handle,
+    priceCents,
+    compareAtCents: null,
+    inStock,
+    imageUrl: null,
+    items,
+  };
+}
+
+const ABE = "applied-nutrition-abe-preworkout-375g";
+const abe = { offerId: "j-supps:abe-cherry", label: "ABE", quantity: 2 };
+const shaker = { offerId: null, label: "Shaker", quantity: 1 };
+
+const catalogue = buildCatalogue([
+  {
+    shop: "j-supps",
+    checkedAt: "2026-12-23",
+    offers: [
+      offer("abe-cherry", 3495, { title: "ABE Preworkout Cherry 375g", productKey: ABE }),
+      offer("abe-cola", 2995, { title: "ABE Preworkout Cola 375g", productKey: ABE }),
+      offer("creatine", 2000, { packSize: { family: "weight", amount: 250 } }),
+    ],
+    bundles: [
+      bundle("abe-twice", 4999, [abe, shaker]),
+      bundle("stack", 4500, [
+        { ...abe, quantity: 1 },
+        { offerId: "j-supps:creatine", label: "Creatine", quantity: 1 },
+      ]),
+      bundle("dear", 7000, [abe]),
+      bundle("unsure", 7000, [abe, shaker]),
+      bundle("mystery", 3000, []),
+      bundle("gone", 1000, [abe], false),
+    ],
+  },
+]);
+const priced = priceBundles(catalogue);
+const find = (handle: string) => priced.find(({ bundle: { id } }) => id === `j-supps:${handle}`);
+
+describe("priceBundles", () => {
+  it("prices an item at the shop's cheapest listing of its product", () => {
+    const twice = find("abe-twice");
+    expect(twice?.singlesCents).toBe(5990);
+    expect(twice?.savingCents).toBe(991);
+    expect(twice?.savingPercent).toBe(17);
+    expect(twice?.lines[0]).toMatchObject({
+      label: "ABE Preworkout 375g",
+      singleCents: 2995,
+      impliedCents: 2500,
+      lineCents: 5990,
+    });
+  });
+
+  it("leaves an item the shop does not sell out of the singles total", () => {
+    expect(find("abe-twice")?.lines[1]).toMatchObject({
+      label: "Shaker",
+      product: null,
+      singleCents: null,
+      lineCents: null,
+    });
+  });
+
+  it("gives a negative saving when the bundle costs more", () => {
+    expect(find("dear")?.savingCents).toBe(-1010);
+  });
+
+  it("gives no saving when an unpriced item may make up the difference", () => {
+    expect(find("unsure")).toMatchObject({ singlesCents: null, savingCents: null });
+    expect(find("unsure")?.lines[0]).toMatchObject({ singleCents: 2995, impliedCents: null });
+  });
+
+  it("has no saving for a bundle whose contents are not known", () => {
+    expect(find("mystery")).toMatchObject({ lines: [], singlesCents: null, savingCents: null });
+  });
+});
+
+describe("bySaving", () => {
+  it("puts buyable bundles first, the biggest saving on top and unknown contents last", () => {
+    expect(priced.toSorted(bySaving).map(({ bundle: { title } }) => title)).toEqual([
+      "abe-twice",
+      "stack",
+      "dear",
+      "mystery",
+      "unsure",
+      "gone",
+    ]);
+  });
+});
+
+describe("bundlesWith", () => {
+  it("finds the bundles that hold a product", () => {
+    expect(bundlesWith(priced, "j-supps:creatine").map(({ bundle: { title } }) => title)).toEqual([
+      "stack",
+    ]);
+    expect(bundlesWith(priced, ABE)).toHaveLength(5);
+  });
+});
+
+describe("relatedBundles", () => {
+  it("finds the other bundles that share an item", () => {
+    const stack = priced.find(({ bundle: { title } }) => title === "stack");
+    const related = stack
+      ? relatedBundles(priced, stack).map(({ bundle: { title } }) => title)
+      : [];
+    expect(related).toEqual(["abe-twice", "dear", "unsure", "gone"]);
+  });
+});
+
+describe("contentsNote and packCount", () => {
+  it("writes the contents on one line and counts every pack", () => {
+    const lines = find("abe-twice")?.lines ?? [];
+    expect(contentsNote(lines)).toBe("2 × ABE Preworkout 375g, Shaker");
+    expect(packCount(lines)).toBe(3);
+  });
+});

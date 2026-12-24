@@ -5,6 +5,9 @@ import type { Product } from "#/lib/catalogue";
 import { thumbnailUrl } from "#/lib/images";
 import type { Form } from "#/lib/units";
 
+/** What a picture is drawn from. A bundle passes its own picture and title. */
+type Pictured = Pick<Product, "imageUrl" | "brand" | "name" | "form">;
+
 type Shape = "tub" | "bottle" | "bar" | "can" | "box";
 
 const SHAPE_OF_FORM: Partial<Record<Form, Shape>> = {
@@ -66,7 +69,7 @@ function initialsOf(text: string): string {
 }
 
 /** A pack drawn from the product's brand and form, for when no picture can be shown. */
-function PackArt({ product }: { product: Product }): React.ReactNode {
+function PackArt({ product }: { product: Pictured }): React.ReactNode {
   const label = product.brand ?? product.name;
   const hue = hueOf(label);
   const { body, lid, label: band } = SHAPES[(product.form && SHAPE_OF_FORM[product.form]) ?? "box"];
@@ -91,7 +94,7 @@ function PackArt({ product }: { product: Product }): React.ReactNode {
 }
 
 interface PackPictureProps {
-  product: Product;
+  product: Pictured;
   /** The side of the square tile, in CSS pixels. */
   size: number;
   /** Greys the picture out, for a product no shop has in stock. */

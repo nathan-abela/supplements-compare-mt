@@ -9,6 +9,7 @@ import { ProductGrid } from "#/components/product-list/product-grid";
 import { ProductTable } from "#/components/product-list/product-table";
 import { SearchField } from "#/components/search-field";
 import { ALL_LABEL, categoryEntries, Shell } from "#/components/shell";
+import { SiteFooter } from "#/components/site-footer";
 import { Button } from "#/components/ui/button";
 import { Empty, EmptyContent, EmptyHeader, EmptyTitle } from "#/components/ui/empty";
 import { Skeleton } from "#/components/ui/skeleton";
@@ -94,7 +95,8 @@ function brandNamesOf(products: Product[]): Map<string, string> {
 }
 
 function ListPage(): React.ReactNode {
-  const { products, checkedAt } = Route.useLoaderData();
+  const catalogue = Route.useLoaderData();
+  const { products, checkedAt } = catalogue;
   const search = Route.useSearch();
   const { cat, q, form, shop, brand, size, price, stock, sale } = search;
   const navigate = Route.useNavigate();
@@ -102,7 +104,7 @@ function ListPage(): React.ReactNode {
   const takesFocus = useRouterState({ select: (state) => state.location.state.focusSearch });
   const isPhone = useMediaQuery("(max-width: 47.99rem)");
 
-  const categories = useMemo(() => categoryEntries(products), [products]);
+  const categories = useMemo(() => categoryEntries(catalogue), [catalogue]);
   const inCategory = useMemo(
     () =>
       cat === ALL_CATEGORIES ? products : products.filter((product) => product.category === cat),
@@ -235,6 +237,9 @@ function ListPage(): React.ReactNode {
           </EmptyContent>
         </Empty>
       )}
+      <div className="max-w-327 ultra:max-w-399">
+        <SiteFooter checkedAt={checkedAt} />
+      </div>
       <FiltersPill count={active.length} onClick={() => setIsSheetOpen(true)} />
       <FilterSheet
         open={isSheetOpen}

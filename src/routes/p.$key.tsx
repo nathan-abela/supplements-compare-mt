@@ -2,14 +2,18 @@ import { IconChevronLeft } from "@tabler/icons-react";
 import { createFileRoute, Link, useRouter, useRouterState } from "@tanstack/react-router";
 import { useMemo } from "react";
 
+import { BundleTable } from "#/components/bundles/bundle-table";
+import { ListSearchField } from "#/components/list-search-field";
 import { ProductSummary } from "#/components/product-page/product-summary";
 import { ShopsTable } from "#/components/product-page/shops-table";
 import { SizesTable } from "#/components/product-page/sizes-table";
 import { SearchField } from "#/components/search-field";
 import { ALL_LABEL, categoryEntries, Shell } from "#/components/shell";
+import { SiteFooter } from "#/components/site-footer";
 import { Button } from "#/components/ui/button";
 import { Empty, EmptyContent, EmptyHeader, EmptyTitle } from "#/components/ui/empty";
 import { Skeleton } from "#/components/ui/skeleton";
+import { bundlesWith, priceBundles } from "#/lib/bundles";
 import { CATEGORIES } from "#/lib/categories";
 import type { Catalogue, Product } from "#/lib/catalogue";
 import { formatDate } from "#/lib/dates";
@@ -46,24 +50,6 @@ export const Route = createFileRoute("/p/$key")({
   pendingComponent: ProductPending,
 });
 
-/** A search that starts here carries on in the list, across every category. */
-function ListSearchField(): React.ReactNode {
-  const router = useRouter();
-  return (
-    <SearchField
-      value=""
-      onChange={(text) => {
-        if (!text.trim()) return;
-        void router.navigate({
-          to: "/",
-          search: { cat: ALL_CATEGORIES, q: text.trim() },
-          state: { focusSearch: true },
-        });
-      }}
-    />
-  );
-}
-
 function ProductPending(): React.ReactNode {
   return (
     <Shell
@@ -97,7 +83,7 @@ function ProductPending(): React.ReactNode {
 function ProductPage(): React.ReactNode {
   const { catalogue, product, firstSeenAt } = Route.useLoaderData();
   const search = <ListSearchField />;
-  const categories = useMemo(() => categoryEntries(catalogue.products), [catalogue.products]);
+  const categories = useMemo(() => categoryEntries(catalogue), [catalogue]);
 
   if (!product) {
     return (
@@ -161,6 +147,10 @@ function ProductView({ catalogue, product, firstSeenAt }: ProductViewProps): Rea
     () => sizeRows(catalogue.products, product, amount),
     [catalogue.products, product, amount],
   );
+  const bundles = useMemo(
+    () => bundlesWith(priceBundles(catalogue), product.key),
+    [catalogue, product.key],
+  );
 
   return (
     <div className="max-w-190 pt-2 min-[1500px]:max-w-327 ultra:max-w-560">
@@ -190,6 +180,14 @@ function ProductView({ catalogue, product, firstSeenAt }: ProductViewProps): Rea
             {family && sizes.length > 1 && (
               <SizesTable rows={sizes} currentKey={product.key} family={family} amount={amount} />
             )}
+            {bundles.length > 0 && (
+              <section>
+                <h2 className="pb-2 type-name font-bold">
+                  In {bundles.length} {bundles.length === 1 ? "bundle" : "bundles"}
+                </h2>
+                <BundleTable bundles={bundles} compact />
+              </section>
+            )}
             {firstSeenAt && (
               <section>
                 <h2 className="pb-1 type-name font-bold">Price history</h2>
@@ -199,6 +197,7 @@ function ProductView({ catalogue, product, firstSeenAt }: ProductViewProps): Rea
           </div>
         </div>
       </div>
+      <SiteFooter checkedAt={catalogue.checkedAt} />
     </div>
   );
 }

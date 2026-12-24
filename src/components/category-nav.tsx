@@ -14,16 +14,21 @@ import {
 } from "#/components/ui/sidebar";
 import type { ListSearch } from "#/lib/list-search";
 
+/** The nav entry that leads to the bundles list, which is not a category of the product list. */
+export const BUNDLES = "bundles";
+
+export type NavId = ListSearch["cat"] | typeof BUNDLES;
+
 export interface CategoryEntry {
-  id: ListSearch["cat"];
+  id: NavId;
   label: string;
-  /** Products in the category. Left out while the page is loading. */
+  /** Products in the category, or bundles. Left out while the page is loading. */
   count?: number;
 }
 
 interface CategoryNavProps {
   categories: CategoryEntry[];
-  current: ListSearch["cat"];
+  current: NavId | null;
 }
 
 interface CategorySidebarProps extends CategoryNavProps {
@@ -34,7 +39,8 @@ interface CategorySidebarProps extends CategoryNavProps {
 function CategoryLink({
   id,
   ...props
-}: { id: ListSearch["cat"] } & React.ComponentProps<"a">): React.ReactNode {
+}: { id: NavId } & React.ComponentProps<"a">): React.ReactNode {
+  if (id === BUNDLES) return <Link {...props} to="/b" />;
   return (
     <Link
       {...props}

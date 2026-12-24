@@ -1,7 +1,7 @@
 import { borrowSizes } from "./borrow-sizes.ts";
 import type { CategoryId } from "./categories.ts";
 import { isOnImageNetwork, thumbnailUrl } from "./images.ts";
-import type { Offer, ShopSnapshot } from "./offer-schema.ts";
+import type { Bundle, Offer, ShopSnapshot } from "./offer-schema.ts";
 import { SHOP_IDS } from "./shops.ts";
 import type { ShopId } from "./shops.ts";
 import { slugify } from "./slug.ts";
@@ -48,6 +48,10 @@ export interface Product {
 
 export interface Catalogue {
   products: Product[];
+  /** Every shop's bundles, as the snapshots hold them. */
+  bundles: Bundle[];
+  /** The key of the product each listing was folded into, by offer id. */
+  productKeys: Record<string, string>;
   /** The day of the latest crawl of any shop, as an ISO date. */
   checkedAt: string;
 }
@@ -170,8 +174,14 @@ export function buildCatalogue(snapshots: ShopSnapshot[]): Catalogue {
   const groups = Map.groupBy(offers, (offer) =>
     offer.productKey && !isDoubtful(offer) ? offer.productKey : offer.id,
   );
+  const productKeys: Record<string, string> = {};
+  for (const [key, group] of groups) {
+    for (const offer of group) productKeys[offer.id] = key;
+  }
   return {
     products: [...groups].map(([key, group]) => toProduct(key, group)),
+    bundles: snapshots.flatMap((snapshot) => snapshot.bundles),
+    productKeys,
     checkedAt:
       snapshots
         .map((snapshot) => snapshot.checkedAt)

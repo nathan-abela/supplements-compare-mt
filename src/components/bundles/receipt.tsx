@@ -1,0 +1,176 @@
+import { cn } from "cn";
+
+import { PackPicture } from "#/components/pack-picture";
+import { ProductLink } from "#/components/product-link";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "#/components/ui/table";
+import type { BundleLine, PricedBundle } from "#/lib/bundles";
+import { formatEuro } from "#/lib/money";
+import { sizeLabel } from "#/lib/product-list";
+
+const HEAD = "h-9 px-0 type-meta font-normal text-muted-foreground";
+const FIGURE = "py-2.5 pr-0 pl-4 text-right";
+const LINK =
+  "rounded-sm font-semibold outline-none hover:text-link focus-visible:ring-2 focus-visible:ring-ring";
+
+function euro(cents: number | null): string {
+  return cents === null ? "-" : formatEuro(cents);
+}
+
+interface ItemProps {
+  line: BundleLine;
+  /** Writes the quantity before the name, for the phone rows, which have no quantity column. */
+  counted?: boolean;
+}
+
+/** The item's picture, name and brand. An item the shop does not sell on its own gets a drawn box and no link. */
+function Item({ line, counted }: ItemProps): React.ReactNode {
+  const { product, label } = line;
+  const count = counted && line.quantity > 1 && `${line.quantity} × `;
+  return (
+    <div className="flex items-center gap-3">
+      <PackPicture
+        product={product ?? { imageUrl: null, brand: null, name: label, form: null }}
+        size={40}
+      />
+      <div className="min-w-0">
+        {product ? (
+          <ProductLink product={product} amount={undefined} origin="list" className={LINK}>
+            {count}
+            {product.name}
+          </ProductLink>
+        ) : (
+          <span className="font-semibold">
+            {count}
+            {label}
+          </span>
+        )}
+        <div className="truncate type-meta text-muted-foreground">
+          {product
+            ? [product.brand, counted && sizeLabel(product)].filter(Boolean).join(" · ")
+            : "Not sold on its own"}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+interface TotalsProps {
+  priced: PricedBundle;
+  /** How a totals row is laid out: its label, its percent if any, and its figure. */
+  row: (label: string, figure: string, className?: string, percent?: string) => React.ReactNode;
+}
+
+function Totals({ priced, row }: TotalsProps): React.ReactNode {
+  const { bundle, singlesCents, savingCents, savingPercent } = priced;
+  if (singlesCents === null || savingCents === null || savingPercent === null) return null;
+  const saves = savingCents > 0;
+  return (
+    <>
+      {row("Singles total", formatEuro(singlesCents))}
+      {row("Bundle price", formatEuro(bundle.priceCents), "text-base font-bold")}
+      {row(
+        saves ? "Saving" : "More than the singles",
+        `${saves ? "-" : "+"}${formatEuro(Math.abs(savingCents))}`,
+        saves ? "font-bold text-good" : "text-muted-foreground",
+        `${saves ? "-" : "+"}${Math.abs(savingPercent)}%`,
+      )}
+    </>
+  );
+}
+
+/**
+ * A bundle as a receipt: each item with its single price at the same shop, the
+ * price it comes to inside the bundle, and the totals. Every figure shares one
+ * right edge.
+ */
+export function Receipt({ priced }: { priced: PricedBundle }): React.ReactNode {
+  const { lines } = priced;
+  return (
+    <div>
+      <Table className="table-fixed max-md:hidden">
+        <TableHeader>
+          <TableRow className="hover:bg-transparent">
+            <TableHead className={cn(HEAD, "w-12")}>Qty</TableHead>
+            <TableHead className={HEAD}>Product</TableHead>
+            <TableHead className={cn(HEAD, "w-24 pl-4")}>Pack size</TableHead>
+            <TableHead className={cn(HEAD, "w-24 text-right")}>Single price</TableHead>
+            <TableHead className={cn(HEAD, "w-24 text-right")}>In bundle</TableHead>
+            <TableHead className={cn(HEAD, "w-24 text-right")}>Line total</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {lines.map((line, index) => (
+            <TableRow key={index} className="hover:bg-transparent">
+              <TableCell className="px-0 py-2.5 font-semibold">{line.quantity} ×</TableCell>
+              <TableCell className="px-0 py-2.5 whitespace-normal">
+                <Item line={line} />
+              </TableCell>
+              <TableCell className="py-2.5 pr-0 pl-4">
+                {(line.product && sizeLabel(line.product)) ?? "-"}
+              </TableCell>
+              <TableCell className={FIGURE}>{euro(line.singleCents)}</TableCell>
+              <TableCell className={cn(FIGURE, "text-muted-foreground")}>
+                {euro(line.impliedCents)}
+              </TableCell>
+              <TableCell className={cn(FIGURE, "font-semibold")}>{euro(line.lineCents)}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+        <TableFooter className="bg-transparent font-normal [&>tr:first-child>td]:pt-3">
+          <Totals
+            priced={priced}
+            row={(label, figure, className, percent) => (
+              <TableRow key={label} className={cn("border-0 hover:bg-transparent", className)}>
+                <TableCell className="p-0" />
+                <TableCell colSpan={3} className="px-0 py-1.5">
+                  {label}
+                </TableCell>
+                <TableCell className="py-1.5 pr-0 pl-4 text-right">{percent}</TableCell>
+                <TableCell className="py-1.5 pr-0 pl-4 text-right">{figure}</TableCell>
+              </TableRow>
+            )}
+          />
+        </TableFooter>
+      </Table>
+
+      <ul className="border-t md:hidden">
+        {lines.map((line, index) => (
+          <li key={index} className="flex items-start gap-3 border-b py-3">
+            <div className="min-w-0 flex-1">
+              <Item line={line} counted />
+              {line.singleCents !== null && (
+                <div className="mt-1 type-meta text-muted-foreground">
+                  {formatEuro(line.singleCents)} single
+                  {line.impliedCents !== null && ` · ${formatEuro(line.impliedCents)} in bundle`}
+                </div>
+              )}
+            </div>
+            <div className="shrink-0 text-right font-semibold">{euro(line.lineCents)}</div>
+          </li>
+        ))}
+      </ul>
+      <dl className="pt-2 md:hidden">
+        <Totals
+          priced={priced}
+          row={(label, figure, className, percent) => (
+            <div key={label} className={cn("flex justify-between gap-4 py-1", className)}>
+              <dt>{label}</dt>
+              <dd className="flex gap-3">
+                {percent && <span>{percent}</span>}
+                {figure}
+              </dd>
+            </div>
+          )}
+        />
+      </dl>
+    </div>
+  );
+}

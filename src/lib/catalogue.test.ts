@@ -53,7 +53,7 @@ describe("displayName", () => {
 });
 
 describe("buildCatalogue", () => {
-  const { products, checkedAt } = buildCatalogue([
+  const { products, checkedAt, productKeys } = buildCatalogue([
     snapshot("protein-malta", "2026-12-23", [
       offer("protein-malta", 6325, {
         title: "Applied Nutrition Critical Whey Vanilla 2kg",
@@ -117,5 +117,12 @@ describe("buildCatalogue", () => {
 
   it("reports the latest crawl", () => {
     expect(checkedAt).toBe("2026-12-23");
+  });
+
+  it("records the product each listing was folded into", () => {
+    expect(productKeys["prime-health:critical-whey:5600"]).toBe(
+      "applied-nutrition-critical-whey-2kg",
+    );
+    expect(productKeys["malta-elite-supps:abe-shot"]).toBe("malta-elite-supps:abe-shot");
   });
 });
