@@ -1,10 +1,11 @@
-import { IconArrowDown, IconArrowUp, IconArrowUpRight } from "@tabler/icons-react";
+import { IconArrowUpRight } from "@tabler/icons-react";
 import { cn } from "cn";
 import { memo } from "react";
 
 import { PackPicture } from "#/components/pack-picture";
 import { ProductLink } from "#/components/product-link";
 import { LowestTag, WasPrice } from "#/components/product-list/price-parts";
+import { SortHead } from "#/components/sort-head";
 import { Button } from "#/components/ui/button";
 import {
   Table,
@@ -20,46 +21,13 @@ import { AMOUNT_PRESETS, formatAmount, makeUp, planFor } from "#/lib/amount";
 import { amountValue } from "#/lib/list-search";
 import { formatEuro } from "#/lib/money";
 import { flavourNote, shopsNote, sizeLabel } from "#/lib/product-list";
-import type { ListRow, Sort, SortKey } from "#/lib/product-list";
+import type { ListRow, Sort } from "#/lib/product-list";
 import { shopById } from "#/lib/shops";
 import type { UnitFamily } from "#/lib/units";
 
 /** A middle dot with spaces that survive at the edge of a flex item. */
 const SEPARATOR = "\u00a0·\u00a0";
 const ROW_HEIGHT = { desktop: 64, phone: 80 };
-
-interface SortHeadProps {
-  label: string;
-  sortKey: SortKey;
-  sort: Sort;
-  onSort: (sort: Sort) => void;
-  className?: string;
-}
-
-function SortHead({ label, sortKey, sort, onSort, className }: SortHeadProps): React.ReactNode {
-  const active = sort.key === sortKey;
-  const direction = sort.descending ? "descending" : "ascending";
-  return (
-    <TableHead aria-sort={active ? direction : "none"} className={className}>
-      <button
-        type="button"
-        className={cn(
-          "inline-flex items-center gap-1 rounded-sm outline-none select-none focus-visible:ring-2 focus-visible:ring-ring",
-          active && "font-semibold text-foreground",
-        )}
-        onClick={() => onSort({ key: sortKey, descending: active && !sort.descending })}
-      >
-        {label}
-        {active &&
-          (sort.descending ? (
-            <IconArrowDown className="size-3.5" />
-          ) : (
-            <IconArrowUp className="size-3.5" />
-          ))}
-      </button>
-    </TableHead>
-  );
-}
 
 interface ProductRowProps {
   row: ListRow;
@@ -278,21 +246,24 @@ export function ProductTable({
                 sortKey="pack"
                 sort={sort}
                 onSort={onSort}
-                className={cn(head, "w-49 pl-4 text-right")}
+                align="end"
+                className={cn(head, "w-49 pl-4")}
               />
               <SortHead
                 label={`Per ${AMOUNT_PRESETS[family].unitLabel}`}
                 sortKey="unit"
                 sort={sort}
                 onSort={onSort}
-                className={cn(head, "w-22 pl-4 text-right 2xl:w-27")}
+                align="end"
+                className={cn(head, "w-27 pl-4")}
               />
               <SortHead
                 label={`For ${formatAmount(amount, family)}`}
                 sortKey="cost"
                 sort={sort}
                 onSort={onSort}
-                className={cn(head, "w-46 pr-3 text-right 2xl:w-50")}
+                align="end"
+                className={cn(head, "w-46 pr-3 2xl:w-50")}
               />
             </>
           ) : (
@@ -301,7 +272,8 @@ export function ProductTable({
               sortKey="pack"
               sort={sort}
               onSort={onSort}
-              className={cn(head, "w-50 pr-3 text-right")}
+              align="end"
+              className={cn(head, "w-50 pr-3")}
             />
           )}
           <TableHead className={cn(head, "w-12")} />
