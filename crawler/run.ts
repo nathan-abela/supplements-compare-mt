@@ -4,6 +4,9 @@ import type { Shop } from "../src/lib/shops.ts";
 import { openPacedBrowser } from "./browser.ts";
 import type { PacedBrowser } from "./browser.ts";
 import { applyBundleContents, readBundleContents } from "./bundle-contents.ts";
+import { buildChangesReport, diffSnapshots, summariseChanges } from "./changes.ts";
+import type { ShopChanges } from "./changes.ts";
+import { DATA_DIR, IS_DATA_COPY } from "./data-dir.ts";
 import { recordSnapshot } from "./history.ts";
 import { buildMatchingReview } from "./match/review.ts";
 import type { NormaliseResult } from "./offer-parts.ts";
@@ -13,6 +16,7 @@ import { fetchShopifyFeed } from "./shopify/feed.ts";
 import { normaliseShopify } from "./shopify/normalise.ts";
 import {
   readHistory,
+  readPreviousSnapshot,
   readSnapshot,
   writeHistory,
   writeReview,
@@ -68,6 +72,17 @@ function report(shop: Shop, snapshot: ShopSnapshot, skipped: number): void {
   }
 }
 
+/** What the shop's latest crawl changed, or null when no earlier crawl was kept. */
+async function changesAt(shop: Shop): Promise<ShopChanges | null> {
+  const [previous, current] = await Promise.all([
+    readPreviousSnapshot(shop.id),
+    readSnapshot(shop.id),
+  ]);
+  return previous && current && previous.checkedAt < current.checkedAt
+    ? diffSnapshots(previous, current)
+    : null;
+}
+
 /** Rebuilds snapshots and history from the saved feeds. Contacts no shop. */
 async function normalise(shops: Shop[]): Promise<void> {
   const contents = await readBundleContents();
@@ -83,6 +98,8 @@ async function normalise(shops: Shop[]): Promise<void> {
     await writeHistory(recordSnapshot(await readHistory(shop.id), snapshot));
     report(shop, snapshot, result.skipped);
     for (const warning of warnings) console.warn(`  Bundle contents: ${warning}`);
+    const changes = await changesAt(shop);
+    if (changes) console.log(`  ${summariseChanges(changes)}`);
   }
 }
 
@@ -102,14 +119,21 @@ async function crawl(shops: Shop[]): Promise<void> {
   await normalise(shops);
 }
 
-/** Writes a report on how listings match across all shops. Contacts no shop. */
+/**
+ * Writes two reports: how listings match across all shops, and what the latest
+ * crawl changed at each shop. Contacts no shop.
+ */
 async function review(): Promise<void> {
   const snapshots = await Promise.all(SHOPS.map((shop) => readSnapshot(shop.id)));
   const offers = snapshots.flatMap((snapshot) => snapshot?.offers ?? []);
   console.log(`Wrote ${await writeReview("matching.md", buildMatchingReview(offers))}`);
+  const changes = await Promise.all(SHOPS.map(changesAt));
+  const report = buildChangesReport(changes.filter((shop) => shop !== null));
+  console.log(`Wrote ${await writeReview("changes.md", report)}`);
 }
 
 const [command, ...ids] = process.argv.slice(2);
+if (IS_DATA_COPY) console.log(`Working on the data in ${DATA_DIR}`);
 if (command === "crawl") {
   await crawl(selectShops(ids));
 } else if (command === "normalise") {

@@ -6,8 +6,9 @@ import * as z from "zod";
 import { BundleItemSchema } from "../src/lib/offer-schema.ts";
 import type { ShopSnapshot } from "../src/lib/offer-schema.ts";
 import { SHOP_IDS } from "../src/lib/shops.ts";
+import { DATA_DIR } from "./data-dir.ts";
 
-const FILE = path.resolve(import.meta.dirname, "../data/bundle-contents.json");
+const FILE = path.join(DATA_DIR, "bundle-contents.json");
 
 const bundleId = z
   .string()

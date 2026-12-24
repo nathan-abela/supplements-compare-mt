@@ -74,4 +74,10 @@ describe("recordSnapshot", () => {
     };
     expect(recordSnapshot(first, empty)).toEqual(first);
   });
+
+  it("leaves no trace of a crawl the offer was missing from, when it returns unchanged", () => {
+    const first = recordSnapshot(null, snapshot("2026-09-20"));
+    const missing = recordSnapshot(first, { ...snapshot("2026-12-23"), offers: [] });
+    expect(recordSnapshot(missing, snapshot("2027-01-05"))).toEqual(first);
+  });
 });

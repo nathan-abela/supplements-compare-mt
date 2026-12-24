@@ -4,8 +4,7 @@ import path from "node:path";
 import { ShopHistorySchema, ShopSnapshotSchema } from "../src/lib/offer-schema.ts";
 import type { ShopHistory, ShopSnapshot } from "../src/lib/offer-schema.ts";
 import type { ShopId } from "../src/lib/shops.ts";
-
-const DATA_DIR = path.resolve(import.meta.dirname, "../data");
+import { DATA_DIR } from "./data-dir.ts";
 
 function lines(records: unknown[]): string {
   return records.map((record) => JSON.stringify(record)).join(",\n");
@@ -30,17 +29,45 @@ async function write(file: string, content: string): Promise<void> {
   await writeFile(file, content);
 }
 
-/** Validates and writes `data/snapshots/<shop>.json`, replacing the previous crawl. */
+function snapshotFile(shop: ShopId): string {
+  return path.join(DATA_DIR, "snapshots", `${shop}.json`);
+}
+
+function previousFile(shop: ShopId): string {
+  return path.join(DATA_DIR, "review", "previous", `${shop}.json`);
+}
+
+async function readSnapshotFile(file: string): Promise<ShopSnapshot | null> {
+  const text = await readFile(file, "utf8").catch(() => null);
+  return text === null ? null : ShopSnapshotSchema.parse(JSON.parse(text));
+}
+
+/**
+ * Validates and writes `data/snapshots/<shop>.json`, replacing the previous
+ * crawl. The snapshot of an earlier day is kept in `data/review/previous`
+ * first, so the two crawls can be compared. Writing the same day again leaves
+ * that copy alone.
+ */
 export async function writeSnapshot(snapshot: ShopSnapshot): Promise<void> {
   const valid = ShopSnapshotSchema.parse(snapshot);
-  await write(path.join(DATA_DIR, "snapshots", `${valid.shop}.json`), serialiseSnapshot(valid));
+  const earlier = await readSnapshot(valid.shop);
+  if (earlier && earlier.checkedAt < valid.checkedAt) {
+    await write(previousFile(valid.shop), serialiseSnapshot(earlier));
+  }
+  await write(snapshotFile(valid.shop), serialiseSnapshot(valid));
 }
 
 /** The shop's latest snapshot, or null before its first crawl. */
-export async function readSnapshot(shop: ShopId): Promise<ShopSnapshot | null> {
-  const file = path.join(DATA_DIR, "snapshots", `${shop}.json`);
-  const text = await readFile(file, "utf8").catch(() => null);
-  return text === null ? null : ShopSnapshotSchema.parse(JSON.parse(text));
+export function readSnapshot(shop: ShopId): Promise<ShopSnapshot | null> {
+  return readSnapshotFile(snapshotFile(shop));
+}
+
+/**
+ * The snapshot the latest one replaced, or null when the shop was crawled once
+ * or the git-ignored copy is gone.
+ */
+export function readPreviousSnapshot(shop: ShopId): Promise<ShopSnapshot | null> {
+  return readSnapshotFile(previousFile(shop));
 }
 
 /**

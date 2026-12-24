@@ -2,8 +2,9 @@ import { appendFile, mkdir, readdir, readFile, rm, writeFile } from "node:fs/pro
 import path from "node:path";
 
 import type { ShopId } from "../src/lib/shops.ts";
+import { DATA_DIR } from "./data-dir.ts";
 
-const RAW_DIR = path.resolve(import.meta.dirname, "../data/raw");
+const RAW_DIR = path.join(DATA_DIR, "raw");
 
 /** What one crawl of one shop fetched, before any interpretation. */
 export interface RawCrawl {
