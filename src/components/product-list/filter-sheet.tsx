@@ -2,6 +2,14 @@ import { IconFilter2, IconX } from "@tabler/icons-react";
 
 import { Button } from "#/components/ui/button";
 import {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+} from "#/components/ui/drawer";
+import {
   Sheet,
   SheetClose,
   SheetContent,
@@ -71,7 +79,37 @@ interface FilterSheetProps {
   children: React.ReactNode;
 }
 
-/** The filter groups in a sheet, for screens where the sidebar is not pinned. */
+function ClearButton({ onClick }: { onClick: () => void }): React.ReactNode {
+  return (
+    <button
+      type="button"
+      className="h-11 rounded-sm px-2 font-medium text-link outline-none select-none focus-visible:ring-2 focus-visible:ring-ring"
+      onClick={onClick}
+    >
+      Clear
+    </button>
+  );
+}
+
+function CloseLabel(): React.ReactNode {
+  return (
+    <>
+      <IconX />
+      <span className="sr-only">Close</span>
+    </>
+  );
+}
+
+const HEADER_CLASS = "h-14 shrink-0 flex-row items-center gap-1 border-b py-0 pr-1.5 pl-5";
+const TITLE_CLASS = "flex-1 text-left type-name font-bold";
+const BODY_CLASS =
+  "min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5 [scrollbar-width:thin]";
+const FOOTER_CLASS = "border-t px-5 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))]";
+
+/**
+ * The filter groups on screens where the sidebar is not pinned: a drawer that
+ * can be dragged down to close on a phone, a sheet on wider screens.
+ */
 export function FilterSheet({
   open,
   onOpenChange,
@@ -81,38 +119,45 @@ export function FilterSheet({
   doneLabel,
   children,
 }: FilterSheetProps): React.ReactNode {
+  if (side === "bottom") {
+    return (
+      <Drawer open={open} onOpenChange={onOpenChange}>
+        <DrawerContent className="text-base data-[swipe-axis=y]:[--drawer-content-max-height:calc(100dvh-3rem)]">
+          <DrawerHeader className={HEADER_CLASS}>
+            <DrawerTitle className={TITLE_CLASS}>Filters</DrawerTitle>
+            {count > 0 && <ClearButton onClick={onClear} />}
+            <DrawerClose render={<Button variant="ghost" size="icon" className="size-11" />}>
+              <CloseLabel />
+            </DrawerClose>
+          </DrawerHeader>
+          <div className={BODY_CLASS}>{children}</div>
+          <DrawerFooter className={FOOTER_CLASS}>
+            <DrawerClose render={<Button className="h-12 w-full text-base font-semibold" />}>
+              {doneLabel}
+            </DrawerClose>
+          </DrawerFooter>
+        </DrawerContent>
+      </Drawer>
+    );
+  }
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
-        side={side}
+        side="left"
         showCloseButton={false}
-        className="gap-0 type-body data-[side=bottom]:max-h-[calc(100dvh-3rem)] data-[side=bottom]:rounded-t-xl data-[side=left]:w-80 max-md:text-base"
+        className="gap-0 type-body data-[side=left]:w-80"
       >
-        <SheetHeader className="h-14 shrink-0 flex-row items-center gap-1 border-b py-0 pr-1.5 pl-5">
-          <SheetTitle className="flex-1 type-name font-bold">Filters</SheetTitle>
-          {count > 0 && (
-            <button
-              type="button"
-              className="h-11 rounded-sm px-2 font-medium text-link outline-none select-none focus-visible:ring-2 focus-visible:ring-ring"
-              onClick={onClear}
-            >
-              Clear
-            </button>
-          )}
+        <SheetHeader className={HEADER_CLASS}>
+          <SheetTitle className={TITLE_CLASS}>Filters</SheetTitle>
+          {count > 0 && <ClearButton onClick={onClear} />}
           <SheetClose render={<Button variant="ghost" size="icon" className="size-11" />}>
-            <IconX />
-            <span className="sr-only">Close</span>
+            <CloseLabel />
           </SheetClose>
         </SheetHeader>
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5 [scrollbar-width:thin]">
-          {children}
-        </div>
-        <SheetFooter className="border-t px-5 pb-[calc(1rem+env(safe-area-inset-bottom))]">
-          <SheetClose
-            render={
-              <Button className="h-11 w-full type-body font-semibold max-md:h-12 max-md:text-base" />
-            }
-          >
+        <div className={BODY_CLASS}>{children}</div>
+        <SheetFooter className={FOOTER_CLASS}>
+          <SheetClose render={<Button className="h-11 w-full type-body font-semibold" />}>
             {doneLabel}
           </SheetClose>
         </SheetFooter>

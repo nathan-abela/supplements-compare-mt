@@ -42,6 +42,7 @@ export function PriceRangeFilter({
         ))}
       </div>
       <Slider
+        data-base-ui-swipe-ignore
         min={0}
         max={bars.length}
         step={1}
