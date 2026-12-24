@@ -61,6 +61,9 @@ export const ListSearchSchema = z.object({
 
 export type ListSearch = z.infer<typeof ListSearchSchema>;
 
+/** A product page's state in the URL: the amount it is priced for, under the list's key. */
+export const ProductSearchSchema = ListSearchSchema.pick({ amount: true });
+
 /**
  * The sort a list uses: the one in the URL when the list can be sorted that
  * way, else cost for a ranked list and name for one without a unit family.
@@ -148,4 +151,9 @@ export function filtersToSearch(filters: ListFilters): FilterSearchPatch {
     stock: inStock ? 1 : undefined,
     sale: onSale ? 1 : undefined,
   };
+}
+
+/** An amount as it sits in the URL: left out when it is the family's default. */
+export function amountValue(amount: number, family: UnitFamily | null): number | undefined {
+  return family && amount !== AMOUNT_PRESETS[family].default ? amount : undefined;
 }

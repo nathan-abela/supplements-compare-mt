@@ -186,7 +186,8 @@ export interface FilterFacets {
   histogram: PriceHistogram;
 }
 
-const BAR_COUNT = 20;
+const MIN_BARS = 5;
+const MAX_BARS = 20;
 /** The share of unit prices the bars are spread over. The rest lands in the last bar. */
 const SPREAD_SHARE = 0.95;
 
@@ -196,14 +197,22 @@ function roundStep(cents: number): number {
   return [1, 2, 5, 10].map((factor) => factor * magnitude).find((step) => step >= cents) ?? 1;
 }
 
-/** Spreads unit prices, in cents, over at most 20 bars with a round width. */
+/** How many bars suit a number of prices: twice its square root, so a short list is not mostly gaps. */
+function barsFor(priceCount: number): number {
+  return Math.min(MAX_BARS, Math.max(MIN_BARS, Math.ceil(2 * Math.sqrt(priceCount))));
+}
+
+/**
+ * Spreads unit prices, in cents, over bars with a round width. The fewer the
+ * prices, the fewer and wider the bars, and never more than 20.
+ */
 export function priceHistogram(unitPrices: number[]): PriceHistogram {
   if (unitPrices.length === 0) return { startCents: 0, stepCents: 1, bars: [], maxCents: 0 };
   const sorted = unitPrices.toSorted((a, b) => a - b);
   const spreadEnd = sorted[Math.ceil(sorted.length * SPREAD_SHARE) - 1];
-  const stepCents = roundStep((spreadEnd - sorted[0]) / BAR_COUNT);
+  const stepCents = roundStep((spreadEnd - sorted[0]) / barsFor(sorted.length));
   const startCents = Math.floor(sorted[0] / stepCents) * stepCents;
-  const lastBar = Math.min(BAR_COUNT - 1, Math.floor((spreadEnd - startCents) / stepCents));
+  const lastBar = Math.min(MAX_BARS - 1, Math.floor((spreadEnd - startCents) / stepCents));
   const bars = Array.from({ length: lastBar + 1 }, () => 0);
   for (const cents of sorted) {
     bars[Math.min(lastBar, Math.floor((cents - startCents) / stepCents))] += 1;
@@ -213,18 +222,21 @@ export function priceHistogram(unitPrices: number[]): PriceHistogram {
 
 /**
  * A price range as the two bar edges it covers, 0 to the number of bars.
- * An open end sits at the outer edge.
+ * An open end sits at the outer edge. A range picked on other bars is widened to
+ * the edges around it, and always covers at least one bar.
  */
 export function rangeToEdges(
   price: PriceRange | null,
   histogram: PriceHistogram,
 ): [number, number] {
   const { startCents, stepCents, bars } = histogram;
-  const edge = (cents: number | null, open: number): number =>
-    cents === null
-      ? open
-      : Math.min(bars.length, Math.max(0, Math.round((cents - startCents) / stepCents)));
-  return [edge(price?.minCents ?? null, 0), edge(price?.maxCents ?? null, bars.length)];
+  const barsBelow = (cents: number): number => (cents - startCents) / stepCents;
+  const minCents = price?.minCents ?? null;
+  const maxCents = price?.maxCents ?? null;
+  const lowest = minCents === null ? 0 : Math.floor(barsBelow(minCents));
+  const low = Math.max(0, Math.min(bars.length - 1, lowest));
+  const highest = maxCents === null ? bars.length : Math.ceil(barsBelow(maxCents));
+  return [low, Math.min(bars.length, Math.max(low + 1, highest))];
 }
 
 /** The price range between two bar edges. Null when it covers every bar. */

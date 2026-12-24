@@ -13,12 +13,16 @@ const DOUBTFUL_FLAGS: readonly PackSizeFlag[] = ["ambiguous", "out-of-range", "s
 
 /** What one shop asks for a product: its cheapest listing, a buyable one first. */
 export interface ShopPrice {
+  /** The id of the listing the price is taken from. Price history is keyed on it. */
+  id: string;
   shop: ShopId;
   url: string;
   priceCents: number;
   /** The shop's own "was" price. Null when not reduced. */
   compareAtCents: number | null;
   inStock: boolean;
+  /** How many of the shop's listings were folded into this one, ex. one per flavour. */
+  offerCount: number;
 }
 
 /** One product in one pack size, with every shop that lists it. */
@@ -52,7 +56,9 @@ function isDoubtful(offer: Offer): boolean {
   return offer.packSizeFlags.some((flag) => DOUBTFUL_FLAGS.includes(flag));
 }
 
-function byStockThenPrice(a: ShopPrice, b: ShopPrice): number {
+type Ranked = Pick<ShopPrice, "shop" | "priceCents" | "inStock">;
+
+function byStockThenPrice(a: Ranked, b: Ranked): number {
   return (
     Number(b.inStock) - Number(a.inStock) ||
     a.priceCents - b.priceCents ||
@@ -114,14 +120,11 @@ function nameSlug(offer: Offer, key: string): string | null {
 function toShopPrices(offers: Offer[]): ShopPrice[] {
   const perShop = Map.groupBy(offers, (offer) => offer.shop);
   return [...perShop.values()]
-    .map((listings) => listings.toSorted(byStockThenPrice)[0])
-    .map(({ shop, url, priceCents, compareAtCents, inStock }) => ({
-      shop,
-      url,
-      priceCents,
-      compareAtCents,
-      inStock,
-    }))
+    .map((listings) => {
+      const [{ id, shop, url, priceCents, compareAtCents, inStock }] =
+        listings.toSorted(byStockThenPrice);
+      return { id, shop, url, priceCents, compareAtCents, inStock, offerCount: listings.length };
+    })
     .sort(byStockThenPrice);
 }
 

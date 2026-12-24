@@ -25,11 +25,13 @@ function product(key: string, priceCents: number, patch: Partial<Product> = {}):
     imageUrl: null,
     shops: [
       {
+        id: "protein-malta:listing",
         shop: "protein-malta",
         url: "https://example.com",
         priceCents,
         compareAtCents: null,
         inStock: true,
+        offerCount: 1,
       },
     ],
     offerCount: 1,

@@ -15,11 +15,13 @@ import type { ShopId } from "./shops.ts";
 
 function price(shop: ShopId, priceCents: number, patch: Partial<ShopPrice> = {}): ShopPrice {
   return {
+    id: `${shop}:listing`,
     shop,
     url: "https://example.com",
     priceCents,
     compareAtCents: null,
     inStock: true,
+    offerCount: 1,
     ...patch,
   };
 }
@@ -117,19 +119,37 @@ describe("filterProducts", () => {
 describe("priceHistogram", () => {
   it("spreads prices over round steps", () => {
     expect(priceHistogram([360, 400, 480, 560, 600])).toEqual({
-      startCents: 360,
-      stepCents: 20,
-      bars: [1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1],
+      startCents: 350,
+      stepCents: 50,
+      bars: [1, 1, 1, 0, 1, 1],
       maxCents: 600,
     });
   });
 
+  it("uses fewer, wider bars for fewer prices over the same spread", () => {
+    const spread = (count: number): number[] =>
+      Array.from({ length: count }, (_, index) => 300 + Math.round((index * 400) / (count - 1)));
+    const few = priceHistogram(spread(12));
+    const many = priceHistogram(spread(200));
+    expect([few.stepCents, few.bars.length]).toEqual([100, 5]);
+    expect([many.stepCents, many.bars.length]).toEqual([20, 20]);
+  });
+
+  it("keeps two different prices in separate bars", () => {
+    expect(priceHistogram([300, 301]).bars).toEqual([1, 1]);
+    expect(priceHistogram([300, 900]).bars).toEqual([1, 0, 0, 1]);
+  });
+
+  it("puts equal prices in one bar", () => {
+    expect(priceHistogram([450, 450, 450]).bars).toEqual([3]);
+  });
+
   it("puts dear outliers in the last bar", () => {
-    const prices = [...Array.from({ length: 40 }, (_, index) => 300 + index * 10), 9000];
+    const prices = [...Array.from({ length: 100 }, (_, index) => 300 + index * 4), 9000];
     const { bars, stepCents } = priceHistogram(prices);
     expect(stepCents).toBe(20);
     expect(bars).toHaveLength(20);
-    expect(bars.at(-1)).toBe(3);
+    expect(bars.at(-1)).toBe(6);
   });
 
   it("is empty without prices", () => {
@@ -151,7 +171,24 @@ describe("price range and bar edges", () => {
     expect(edgesToRange([0, 5], histogram)).toEqual({ minCents: null, maxCents: 400 });
   });
 
-  it("puts a range back on the nearest edges", () => {
+  it("survives a round trip on a short list's wider bars", () => {
+    const short = priceHistogram([360, 400, 480, 560, 600]);
+    expect(rangeToEdges(edgesToRange([1, 4], short), short)).toEqual([1, 4]);
+    expect(edgesToRange([0, short.bars.length], short)).toBeNull();
+  });
+
+  it("widens a range picked on narrower bars to the edges around it", () => {
+    const wide = { startCents: 300, stepCents: 100, bars: [1, 1, 1, 1], maxCents: 700 };
+    expect(rangeToEdges({ minCents: 420, maxCents: 440 }, wide)).toEqual([1, 2]);
+    expect(rangeToEdges({ minCents: 380, maxCents: 520 }, wide)).toEqual([0, 3]);
+  });
+
+  it("covers one bar for a range beyond every price", () => {
+    expect(rangeToEdges({ minCents: 900, maxCents: null }, histogram)).toEqual([19, 20]);
+    expect(rangeToEdges({ minCents: null, maxCents: 100 }, histogram)).toEqual([0, 1]);
+  });
+
+  it("puts a range back on its edges", () => {
     expect(rangeToEdges(null, histogram)).toEqual([0, 20]);
     expect(rangeToEdges({ minCents: 340, maxCents: null }, histogram)).toEqual([2, 20]);
     expect(rangeToEdges({ minCents: 0, maxCents: 99_999 }, histogram)).toEqual([0, 20]);
