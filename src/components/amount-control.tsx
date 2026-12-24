@@ -23,7 +23,7 @@ export function AmountControl({
   onAmount,
 }: AmountControlProps): React.ReactNode {
   return (
-    <div className="flex items-center gap-3 max-md:w-full">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 max-md:w-full">
       <span className="text-muted-foreground max-md:sr-only">Amount</span>
       <ToggleGroup
         aria-label="Amount"

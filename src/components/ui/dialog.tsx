@@ -57,7 +57,13 @@ function DialogContent({
         {showCloseButton && (
           <DialogPrimitive.Close
             data-slot="dialog-close"
-            render={<Button variant="ghost" className="absolute top-2 right-2" size="icon-sm" />}
+            render={
+              <Button
+                variant="ghost"
+                className="absolute top-2 right-2 max-md:top-1 max-md:right-1 max-md:size-11"
+                size="icon-sm"
+              />
+            }
           >
             <IconX />
             <span className="sr-only">Close</span>

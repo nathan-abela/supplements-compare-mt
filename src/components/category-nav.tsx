@@ -51,6 +51,13 @@ function CategoryLink({
   );
 }
 
+/** Scrolls the row sideways until the current pill sits in its middle. */
+function centreInRow(pill: HTMLAnchorElement | null): void {
+  const row = pill?.parentElement;
+  if (!pill || !row) return;
+  row.scrollLeft = pill.offsetLeft - (row.clientWidth - pill.offsetWidth) / 2;
+}
+
 /** The categories as the pinned sidebar of wide screens. */
 export function CategorySidebar({
   categories,
@@ -105,6 +112,7 @@ export function CategoryRow({ categories, current }: CategoryNavProps): React.Re
         <CategoryLink
           key={id}
           id={id}
+          ref={id === current ? centreInRow : undefined}
           aria-current={id === current ? "page" : undefined}
           className={cn(
             "inline-flex h-11 shrink-0 items-center gap-1.5 rounded-4xl border border-input px-3.5 select-none md:h-9",

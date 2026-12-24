@@ -25,7 +25,7 @@ import { shopById } from "#/lib/shops";
 const HEAD = "h-9 px-0 type-meta font-normal text-muted-foreground";
 const FIGURE = "py-2.5 pr-0 pl-4 text-right";
 const LINK =
-  "rounded-sm font-semibold underline decoration-control-strong underline-offset-4 outline-none hover:text-link hover:decoration-link focus-visible:ring-2 focus-visible:ring-ring";
+  "rounded-sm max-md:after:absolute max-md:after:inset-x-0 max-md:after:-inset-y-1 font-semibold underline decoration-control-strong underline-offset-4 outline-none hover:text-link hover:decoration-link focus-visible:ring-2 focus-visible:ring-ring";
 
 /** The side of an item's picture, in CSS pixels. */
 const ITEM_PICTURE = 40;
@@ -67,7 +67,7 @@ function Item({ line, counted }: ItemProps): React.ReactNode {
     />
   );
   return (
-    <div className="flex items-center gap-3">
+    <div className="relative flex items-center gap-3">
       {product && canHover && hasPreview(product) ? (
         <PicturePreviewTrigger
           picture={product}

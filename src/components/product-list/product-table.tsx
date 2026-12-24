@@ -128,7 +128,7 @@ const ProductRow = memo(function ProductRow({
                 {product.name}
               </ProductLink>
             </div>
-            <div className="flex items-center gap-1.5 type-meta text-muted-foreground">
+            <div className="flex items-center gap-x-1.5 type-meta text-muted-foreground max-md:flex-wrap">
               <span className="flex min-w-0">
                 {product.brand && <span className="truncate 2xl:hidden">{product.brand}</span>}
                 {product.brand && size && <span className="shrink-0 2xl:hidden">{SEPARATOR}</span>}
@@ -141,7 +141,10 @@ const ProductRow = memo(function ProductRow({
               </span>
               <span className="shrink-0">{tag}</span>
             </div>
-            <div className="type-meta text-muted-foreground md:hidden">{shopLine}</div>
+            <div className="flex flex-wrap gap-x-2 type-meta text-muted-foreground md:hidden">
+              <span className="truncate">{shop}</span>
+              {note && <span className={cn("shrink-0", out && "font-semibold")}>{note}</span>}
+            </div>
           </div>
         </div>
       </TableCell>
