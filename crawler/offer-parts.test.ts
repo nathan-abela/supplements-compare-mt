@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { assemble, readPackSize } from "./offer-parts.ts";
+import { assemble, flagsOf, readPackSize } from "./offer-parts.ts";
 import type { Sellable } from "./offer-parts.ts";
 import { SHOPS } from "../src/lib/shops.ts";
 import type { OfferClassification } from "./offer-parts.ts";
@@ -112,5 +112,20 @@ describe("assemble", () => {
       product("Creatine Gummies", "vitamins"),
     ]);
     expect(snapshot.offers.map((offer) => offer.form)).toEqual([null, "liquid"]);
+  });
+});
+
+describe("flagsOf on a multiplied size", () => {
+  const regener = readPackSize("", "Nutrend Regener Fresh Apple 450 g ( box of 6)", rule());
+  const tablets = readPackSize("", "AN Collagen Effervescent Tablets 20tab X 6", rule());
+
+  it("doubts a case named in the title at the price of one item", () => {
+    expect(flagsOf(regener, 1769)).toContain("suspect-multipack");
+    expect(flagsOf(tablets, 899)).toContain("suspect-multipack");
+  });
+
+  it("trusts it at a price a whole box could cost", () => {
+    expect(flagsOf(regener, 9900)).toEqual(["multiplier"]);
+    expect(flagsOf(tablets, 4500)).toEqual(["multiplier"]);
   });
 });

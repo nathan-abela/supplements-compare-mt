@@ -81,6 +81,12 @@ const POWDER_CATEGORIES: ReadonlySet<CategoryId> = new Set([
 const FAMILY_FORMS: Partial<Record<UnitFamily, Form>> = { bars: "bar", drinks: "drink" };
 /** No bar, can or sachet in these shops sells for less than this. */
 const MIN_ITEM_CENTS = 40;
+/**
+ * The least a multiplied size costs per gram or per capsule when the price
+ * really is for the whole box, in cents. Below it the title names a case, ex.
+ * "450 g ( box of 6)" at the price of one tub.
+ */
+const MIN_MULTIPLIED_UNIT_CENTS: Partial<Record<UnitFamily, number>> = { weight: 1, count: 10 };
 /** Pack labels that mean one item, as against a box. */
 const SINGLE_ITEM = /^(?:individual|single(?: (?:tub|unit|bar|can))?|1 unit)$/i;
 /** Pack labels that mean a box of single items. */
@@ -179,11 +185,18 @@ function itemCount(size: PackSize): number {
   return size.family === "weight" && size.each ? size.amount / size.each.value : 1;
 }
 
+/** True when a multiplied size costs less per gram or per capsule than anything sold that way. */
+function isBelowUnitFloor({ size, flags }: ParsedPackSize, priceCents: number): boolean {
+  const floor = MIN_MULTIPLIED_UNIT_CENTS[size.family];
+  return flags.includes("multiplier") && floor !== undefined && priceCents / size.amount < floor;
+}
+
 /** A box title on a single-item price would put the offer at the top of every list. */
 export function flagsOf(parsed: ParsedPackSize | null, priceCents: number): PackSizeFlag[] {
   if (!parsed) return [];
   const items = itemCount(parsed.size);
-  const isSuspect = items > 1 && priceCents / items < MIN_ITEM_CENTS;
+  const isSuspect =
+    (items > 1 && priceCents / items < MIN_ITEM_CENTS) || isBelowUnitFloor(parsed, priceCents);
   return isSuspect ? [...parsed.flags, "suspect-multipack"] : parsed.flags;
 }
 
