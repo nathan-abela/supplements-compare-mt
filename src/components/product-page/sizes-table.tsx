@@ -45,8 +45,8 @@ export function SizesTable({ rows, currentKey, family, amount }: SizesTableProps
           <TableHeader className="max-md:hidden">
             <TableRow className="hover:bg-transparent">
               <TableHead className={cn(HEAD, "pl-3")}>Size</TableHead>
-              <TableHead className={cn(HEAD, "w-36 text-right")}>Pack price</TableHead>
-              <TableHead className={cn(HEAD, "w-36 text-right")}>
+              <TableHead className={cn(HEAD, "w-31 text-right")}>Pack price</TableHead>
+              <TableHead className={cn(HEAD, "w-31 text-right")}>
                 Per {AMOUNT_PRESETS[family].unitLabel}
               </TableHead>
               <TableHead className={cn(HEAD, "w-32 text-right")}>For {amountLabel}</TableHead>

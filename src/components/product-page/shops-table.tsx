@@ -62,9 +62,9 @@ export function ShopsTable({ product, rows, amount, checkedAt }: ShopsTableProps
         <TableHeader className="max-md:hidden">
           <TableRow className="hover:bg-transparent">
             <TableHead className={HEAD}>Shop</TableHead>
-            <TableHead className={cn(HEAD, "w-36 text-right")}>Pack price</TableHead>
+            <TableHead className={cn(HEAD, "w-31 text-right")}>Pack price</TableHead>
             {several && (
-              <TableHead className={cn(HEAD, "w-36 text-right")}>Against cheapest</TableHead>
+              <TableHead className={cn(HEAD, "w-31 text-right")}>Against cheapest</TableHead>
             )}
             {packSize && (
               <TableHead className={cn(HEAD, "w-32 text-right")}>

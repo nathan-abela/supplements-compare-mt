@@ -158,9 +158,9 @@ function ProductView({ catalogue, product, firstSeenAt }: ProductViewProps): Rea
   const isUltra = useMediaQuery("(min-width: 131.25rem)");
 
   return (
-    <div className="max-w-190 pt-2 min-[1500px]:max-w-327 ultra:max-w-560">
+    <div className="max-w-190 pt-2 min-[1400px]:max-w-327 ultra:max-w-560">
       <BackLink product={product} />
-      <div className="mt-2 grid gap-x-14 gap-y-10 min-[1500px]:grid-cols-[minmax(0,11fr)_minmax(0,13fr)] ultra:grid-cols-[minmax(0,10fr)_minmax(0,11fr)_minmax(0,11fr)]">
+      <div className="mt-2 grid gap-x-14 gap-y-10 min-[1400px]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] ultra:grid-cols-[minmax(0,10fr)_minmax(0,11fr)_minmax(0,11fr)]">
         <ProductSummary
           product={product}
           best={shops[0]}
