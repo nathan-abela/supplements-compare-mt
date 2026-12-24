@@ -4,6 +4,11 @@ import { memo } from "react";
 
 import { PackPicture } from "#/components/pack-picture";
 import { ProductLink } from "#/components/product-link";
+import {
+  hasPreview,
+  PicturePreview,
+  PicturePreviewTrigger,
+} from "#/components/product-list/picture-preview";
 import { LowestTag, WasPrice } from "#/components/product-list/price-parts";
 import { SortHead } from "#/components/sort-head";
 import { Button } from "#/components/ui/button";
@@ -36,6 +41,8 @@ interface ProductRowProps {
   family: UnitFamily | null;
   amount: number;
   isLowest: boolean;
+  /** Whether the pointer can hover, so the picture can open its enlarged copy. */
+  canHover: boolean;
 }
 
 const ProductRow = memo(function ProductRow({
@@ -45,6 +52,7 @@ const ProductRow = memo(function ProductRow({
   family,
   amount,
   isLowest,
+  canHover,
 }: ProductRowProps) {
   const { product, best, plan, unitCents } = row;
   const shop = shopById(best.shop).name;
@@ -53,6 +61,7 @@ const ProductRow = memo(function ProductRow({
   const flavour = flavourNote(product);
   const note = shopsNote(row);
   const others = product.shops.slice(1, 3);
+  const picture = <PackPicture product={product} size={48} dimmed={out} />;
   const tag = isLowest && family ? <LowestTag amountLabel={formatAmount(amount, family)} /> : null;
   const shopLine = (
     <span className="flex min-w-0">
@@ -65,7 +74,13 @@ const ProductRow = memo(function ProductRow({
     <TableRow ref={measure} data-index={index} className="relative h-20 hover:bg-accent md:h-16">
       <TableCell className="p-0 whitespace-normal">
         <div className="flex items-center gap-3">
-          <PackPicture product={product} size={48} dimmed={out} />
+          {canHover && hasPreview(product) ? (
+            <PicturePreviewTrigger product={product} amount={amountValue(amount, family)}>
+              {picture}
+            </PicturePreviewTrigger>
+          ) : (
+            picture
+          )}
           <div className="min-w-0 flex-1">
             <div className="flex items-baseline gap-1.5">
               {product.brand && (
@@ -220,6 +235,7 @@ export function ProductTable({
   onSort,
 }: ProductTableProps): React.ReactNode {
   const isDesktop = useMediaQuery("(min-width: 48rem)");
+  const canHover = useMediaQuery("(hover: hover) and (pointer: fine)");
   const height = isDesktop ? ROW_HEIGHT.desktop : ROW_HEIGHT.phone;
   const { ref, measure, items, before, after } = useVirtualRows<HTMLTableSectionElement>(
     rows.length,
@@ -228,86 +244,90 @@ export function ProductTable({
   const head = "h-9 px-0 type-meta font-normal text-muted-foreground";
 
   return (
-    <Table className="table-fixed">
-      {!isDesktop && (
-        <colgroup>
-          <col />
-          <col className="w-34" />
-        </colgroup>
-      )}
-      <TableHeader className="max-md:hidden">
-        <TableRow className="hover:bg-transparent">
-          <SortHead label="Product" sortKey="name" sort={sort} onSort={onSort} className={head} />
-          <TableHead className={cn(head, "w-43 pl-4 max-2xl:hidden")}>Shop</TableHead>
-          {family ? (
-            <>
+    <>
+      {canHover && <PicturePreview />}
+      <Table className="table-fixed">
+        {!isDesktop && (
+          <colgroup>
+            <col />
+            <col className="w-34" />
+          </colgroup>
+        )}
+        <TableHeader className="max-md:hidden">
+          <TableRow className="hover:bg-transparent">
+            <SortHead label="Product" sortKey="name" sort={sort} onSort={onSort} className={head} />
+            <TableHead className={cn(head, "w-43 pl-4 max-2xl:hidden")}>Shop</TableHead>
+            {family ? (
+              <>
+                <SortHead
+                  label="Pack price"
+                  sortKey="pack"
+                  sort={sort}
+                  onSort={onSort}
+                  align="end"
+                  className={cn(head, "w-49 pl-4")}
+                />
+                <SortHead
+                  label={`Per ${AMOUNT_PRESETS[family].unitLabel}`}
+                  sortKey="unit"
+                  sort={sort}
+                  onSort={onSort}
+                  align="end"
+                  className={cn(head, "w-27 pl-4")}
+                />
+                <SortHead
+                  label={`For ${formatAmount(amount, family)}`}
+                  sortKey="cost"
+                  sort={sort}
+                  onSort={onSort}
+                  align="end"
+                  className={cn(head, "w-46 pr-3 2xl:w-50")}
+                />
+              </>
+            ) : (
               <SortHead
                 label="Pack price"
                 sortKey="pack"
                 sort={sort}
                 onSort={onSort}
                 align="end"
-                className={cn(head, "w-49 pl-4")}
+                className={cn(head, "w-50 pr-3")}
               />
-              <SortHead
-                label={`Per ${AMOUNT_PRESETS[family].unitLabel}`}
-                sortKey="unit"
-                sort={sort}
-                onSort={onSort}
-                align="end"
-                className={cn(head, "w-27 pl-4")}
-              />
-              <SortHead
-                label={`For ${formatAmount(amount, family)}`}
-                sortKey="cost"
-                sort={sort}
-                onSort={onSort}
-                align="end"
-                className={cn(head, "w-46 pr-3 2xl:w-50")}
-              />
-            </>
-          ) : (
-            <SortHead
-              label="Pack price"
-              sortKey="pack"
-              sort={sort}
-              onSort={onSort}
-              align="end"
-              className={cn(head, "w-50 pr-3")}
-            />
+            )}
+            <TableHead className={cn(head, "w-12")} />
+            <TableHead className={cn(head, "hidden w-80 pl-8 ultra:table-cell")}>
+              Other shops
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody ref={ref}>
+          {before > 0 && (
+            <tr aria-hidden="true">
+              <td style={{ height: before }} />
+            </tr>
           )}
-          <TableHead className={cn(head, "w-12")} />
-          <TableHead className={cn(head, "hidden w-80 pl-8 ultra:table-cell")}>
-            Other shops
-          </TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody ref={ref}>
-        {before > 0 && (
-          <tr aria-hidden="true">
-            <td style={{ height: before }} />
-          </tr>
-        )}
-        {items.map(({ index }) => {
-          const row = rows[index];
-          return (
-            <ProductRow
-              key={row.product.key}
-              row={row}
-              index={index}
-              measure={measure}
-              family={family}
-              amount={amount}
-              isLowest={row.product.key === lowestKey}
-            />
-          );
-        })}
-        {after > 0 && (
-          <tr aria-hidden="true">
-            <td style={{ height: after }} />
-          </tr>
-        )}
-      </TableBody>
-    </Table>
+          {items.map(({ index }) => {
+            const row = rows[index];
+            return (
+              <ProductRow
+                key={row.product.key}
+                row={row}
+                index={index}
+                measure={measure}
+                family={family}
+                amount={amount}
+                isLowest={row.product.key === lowestKey}
+                canHover={canHover}
+              />
+            );
+          })}
+          {after > 0 && (
+            <tr aria-hidden="true">
+              <td style={{ height: after }} />
+            </tr>
+          )}
+        </TableBody>
+      </Table>
+    </>
   );
 }
