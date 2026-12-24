@@ -37,6 +37,7 @@ pnpm dev
 | `pnpm build`         | Prerenders the site to `dist/client`                                 |
 | `pnpm check`         | Format, lint and typecheck in one pass. `pnpm fix` applies the fixes |
 | `pnpm test run`      | Runs the tests once                                                  |
+| `pnpm clean`         | Deletes `node_modules`, build and test output.                       |
 | `pnpm normalise`     | Rebuilds snapshots and history from saved feeds. Contacts no shop    |
 | `pnpm crawl [shops]` | Fetches the shops' feeds, then normalises                            |
 | `pnpm review`        | Writes `data/review/matching.md`, a report on how listings match     |

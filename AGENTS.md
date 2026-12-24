@@ -10,6 +10,7 @@ A static site that compares gym supplement prices across Maltese online shops, w
 | `pnpm build`         | Prerenders the site to `dist/client`                                 |
 | `pnpm check`         | Format, lint and typecheck in one pass. `pnpm fix` applies the fixes |
 | `pnpm test run`      | Runs the tests once                                                  |
+| `pnpm clean`         | Deletes `node_modules`, build and test output. Keeps `data`          |
 | `pnpm normalise`     | Rebuilds snapshots and history from saved feeds. Contacts no shop    |
 | `pnpm crawl [shops]` | Fetches the shops' feeds, then normalises. See the crawling rules    |
 | `pnpm review`        | Writes `data/review/matching.md`, a report on how listings match     |
