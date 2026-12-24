@@ -194,6 +194,13 @@ export const NAME_ALIASES: Record<string, Record<string, string>> = {
     "protein bites peanut butter": "protein bites",
     "pure creatine monohydrate": "creatine monohydrate",
   },
+  biotechusa: {
+    "creatine candy 240 chewing": "creatine candy",
+  },
+  "diet-food": {
+    "bio kale": "organic kale",
+    "collagen pure": "pure collagen peptides",
+  },
   "dragon-superfoods": {
     "bio ashwagandha": "organic ashwagandha",
     "calming blend": "organic calming blend",
@@ -295,6 +302,9 @@ export const NAME_ALIASES: Record<string, Record<string, string>> = {
     "sojavit 85": "sojavit",
   },
   "optimum-nutrition": {
+    "creatine monohydrate micronised": "micronised creatine",
+    "gold standard isolate whey": "gold standard isolate",
+    "gold standard plant protein": "gold standard plant",
     "gold standard whey delicious": "gold standard whey",
     "gold standard whey peanut butter": "gold standard whey",
     "gold standard whey protein": "gold standard whey",
@@ -310,7 +320,7 @@ export const NAME_ALIASES: Record<string, Record<string, string>> = {
   },
   qnt: {
     burner: "fat burner",
-    "care collagen hydrolyzed 500mg": "collagen hydrolyzed 500mg",
+    "care collagen hydrolysed 500mg": "collagen hydrolysed 500mg",
     "care day burner": "day burner",
     "care night burner": "night burner",
     "carnitine drink": "l carnitine drink",
@@ -351,6 +361,25 @@ export const NAME_ALIASES: Record<string, Record<string, string>> = {
     "thavage preworkout 6 peat": "thavage preworkout",
     "thavage preworkout blackberry": "thavage preworkout",
     "thavage preworkout bum": "thavage preworkout",
+  },
+  "scitec-nutrition": {
+    "ami no xpress": "ami-no xpress",
+    "amino express no 440grms": "ami-no xpress",
+    aminos: "all aminos",
+    "amino liquid 50 1 lit": "amino liquid 50",
+    "cla c": "cla",
+    "hot hardcore": "hot blood hardcore",
+    "hot hardcore 2x": "hot blood hardcore",
+    "hot hardcore shot": "hot blood hardcore shot",
+    "hot infinity": "hot blood infinity",
+    "hot infinity no stim": "hot blood infinity no stim",
+    "hot infinity special": "hot blood infinity special edition",
+    "iso whey clear 2x": "iso whey clear",
+    "liquid carni 000 0 5 lit": "liquid carni-x 100000",
+    "omega3 c": "omega 3",
+    "vegan protein 2x": "vegan protein",
+    "vitamin e c": "vitamin e",
+    "whey protein professional special": "whey protein professional special edition",
   },
   "smarter-snacks": {
     "hazelnut protein waffle": "protein waffle",

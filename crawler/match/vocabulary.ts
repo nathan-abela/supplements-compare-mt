@@ -11,6 +11,8 @@ export const REWRITES: [pattern: RegExp, replacement: string][] = [
   [/\b(?:vit|vitamins)\b/g, "vitamin"],
   [/\b([bdkq])[ -](\d{1,2})\b/g, "$1$2"],
   [/\bflavor/g, "flavour"],
+  [/\bhydrol[iy][sz]ed\b/g, "hydrolysed"],
+  [/\bforrest\b/g, "forest"],
   [/\bcookiesn ?(?=cream\b)/g, "cookies "],
   [/\bcookiesn\b/g, "cookies"],
   [/\bbrust\b/g, "burst"],
