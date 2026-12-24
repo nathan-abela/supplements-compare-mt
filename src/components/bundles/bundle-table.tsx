@@ -4,7 +4,6 @@ import { cn } from "cn";
 import { BundleLink, BundleThumb, posterOf, Saving } from "#/components/bundles/bundle-parts";
 import {
   hasPreview,
-  PicturePreview,
   PicturePreviewTrigger,
   PREVIEW_LINK,
   useCanHover,
@@ -215,7 +214,6 @@ export function BundleTable({ bundles, sorting, compact }: BundleTableProps): Re
           })}
         </TableBody>
       </Table>
-      {canHover && <PicturePreview />}
     </>
   );
 }

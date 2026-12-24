@@ -152,7 +152,7 @@ export function PackPicture({
           alt=""
           width={size}
           height={size}
-          loading="lazy"
+          loading={placeholder ? "eager" : "lazy"}
           decoding="async"
           referrerPolicy="no-referrer"
           onLoad={() => setStatus("loaded")}

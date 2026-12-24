@@ -1,5 +1,6 @@
 import { BUNDLES, CategoryRow, CategorySidebar } from "#/components/category-nav";
 import type { CategoryEntry, NavId } from "#/components/category-nav";
+import { PicturePreview } from "#/components/picture-preview";
 import { TopBar } from "#/components/top-bar";
 import { SidebarProvider } from "#/components/ui/sidebar";
 import { CATEGORIES } from "#/lib/categories";
@@ -57,6 +58,7 @@ export function Shell({
           {footer}
         </div>
       </div>
+      <PicturePreview />
     </SidebarProvider>
   );
 }

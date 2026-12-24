@@ -1,6 +1,12 @@
 import { cn } from "cn";
 
 import { PackPicture } from "#/components/pack-picture";
+import {
+  hasPreview,
+  PicturePreviewTrigger,
+  PREVIEW_LINK,
+  useCanHover,
+} from "#/components/picture-preview";
 import { ProductLink } from "#/components/product-link";
 import {
   Table,
@@ -20,6 +26,9 @@ const HEAD = "h-9 px-0 type-meta font-normal text-muted-foreground";
 const FIGURE = "py-2.5 pr-0 pl-4 text-right";
 const LINK =
   "rounded-sm font-semibold underline decoration-control-strong underline-offset-4 outline-none hover:text-link hover:decoration-link focus-visible:ring-2 focus-visible:ring-ring";
+
+/** The side of an item's picture, in CSS pixels. */
+const ITEM_PICTURE = 40;
 
 function euro(cents: number | null): string {
   return cents === null ? "-" : formatEuro(cents);
@@ -50,12 +59,28 @@ function Cheaper({ line: { cheaper } }: { line: BundleLine }): React.ReactNode {
 function Item({ line, counted }: ItemProps): React.ReactNode {
   const { product, label } = line;
   const count = counted && line.quantity > 1 && `${line.quantity} × `;
+  const canHover = useCanHover();
+  const picture = (
+    <PackPicture
+      product={product ?? { imageUrl: null, brand: null, name: label, form: null }}
+      size={ITEM_PICTURE}
+    />
+  );
   return (
     <div className="flex items-center gap-3">
-      <PackPicture
-        product={product ?? { imageUrl: null, brand: null, name: label, form: null }}
-        size={40}
-      />
+      {product && canHover && hasPreview(product) ? (
+        <PicturePreviewTrigger
+          picture={product}
+          shownAt={ITEM_PICTURE}
+          render={
+            <ProductLink product={product} amount={undefined} origin="list" {...PREVIEW_LINK} />
+          }
+        >
+          {picture}
+        </PicturePreviewTrigger>
+      ) : (
+        picture
+      )}
       <div className="min-w-0">
         {product ? (
           <ProductLink product={product} amount={undefined} origin="list" className={LINK}>

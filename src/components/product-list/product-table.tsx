@@ -6,7 +6,6 @@ import { PackPicture } from "#/components/pack-picture";
 import { ProductLink } from "#/components/product-link";
 import {
   hasPreview,
-  PicturePreview,
   PicturePreviewTrigger,
   PREVIEW_LINK,
   useCanHover,
@@ -298,7 +297,6 @@ export function ProductTable({
 
   return (
     <>
-      {canHover && <PicturePreview />}
       <Table className={cn("table-fixed", PHONE_BLOCK)}>
         <TableHeader className="max-md:hidden">
           <TableRow className="hover:bg-transparent">

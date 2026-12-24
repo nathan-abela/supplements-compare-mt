@@ -2,12 +2,7 @@ import { cn } from "cn";
 import { memo, useLayoutEffect, useState } from "react";
 
 import { PackPicture } from "#/components/pack-picture";
-import {
-  hasPreview,
-  PicturePreview,
-  PicturePreviewTrigger,
-  useCanHover,
-} from "#/components/picture-preview";
+import { hasPreview, PicturePreviewTrigger, useCanHover } from "#/components/picture-preview";
 import { ProductLink } from "#/components/product-link";
 import { LowestTag, WasPrice } from "#/components/product-list/price-parts";
 import { useVirtualRows } from "#/hooks/use-virtual-rows";
@@ -179,7 +174,6 @@ export function ProductGrid({
             )),
         )}
       </ul>
-      {canHover && <PicturePreview />}
     </>
   );
 }
