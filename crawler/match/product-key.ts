@@ -36,6 +36,10 @@ const STRENGTH = new RegExp(String.raw`(${NUMBER})\s*(mg|mcg|ug|iu|billion)\b`, 
 const PRICE = /€\s*\d+(?:[.,]\d+)?(?:\s*each)?/g;
 /** A deal bolted onto a title, ex. "+ FREE Shaker". */
 const PROMO = /[-–+]\s*free\b.*$/;
+/** The sizes a product comes in, listed in its title, ex. "(250g, 500g or 1000kg)". */
+const SIZE_OPTIONS = /\(\s*\d+\s*[a-z]*(?:(?:,\s+|\s+or\s+|\s+and\s+)\d+\s*[a-z]*)+\s*\)/g;
+/** Words left hanging at the end of a name once its flavour or sizes are gone, ex. "cakes in". */
+const JOINERS = new Set(["and", "for", "in", "of", "or", "with"]);
 /** Everything a read pack size already holds, so it must not split a product in two. */
 const SIZES = [
   /\b\d+\s*(?:servings?|serv|doses?|portions?)\b/g,
@@ -73,6 +77,7 @@ function toWords(title: string, hasPackSize: boolean): string[] {
     .toLowerCase()
     .normalize("NFD")
     .replace(/\p{M}|['’‘`]/gu, "")
+    .replace(SIZE_OPTIONS, " ")
     .replace(PRICE, " ")
     .replace(PROMO, " ")
     .replace(
@@ -158,6 +163,12 @@ function splitFlavour(words: string[]): { name: string[]; flavour: string[] } {
   return { name, flavour };
 }
 
+/** The words without the joiners at their end. A name made of joiners alone is kept. */
+function withoutTrailingJoiners(words: string[]): string[] {
+  const end = words.findLastIndex((word) => !JOINERS.has(word)) + 1;
+  return end > 0 ? words.slice(0, end) : words;
+}
+
 function titleCase(words: string[]): string {
   return words.map((word) => word[0].toUpperCase() + word.slice(1)).join(" ");
 }
@@ -187,7 +198,7 @@ export function identifyProduct(source: ProductSource): ProductIdentity | null {
   const named = withoutBrand(words, brand).filter((word) => !NOISE.has(word));
   const split = canHaveFlavour(source) ? splitFlavour(named) : { name: named, flavour: [] };
   const hasName = split.name.length > 0;
-  const written = (hasName ? split.name : named).join(" ");
+  const written = withoutTrailingJoiners(hasName ? split.name : named).join(" ");
   if (!written) return null;
 
   const name = resolveAlias(brand, written, source.packSize);

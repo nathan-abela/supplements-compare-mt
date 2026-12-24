@@ -190,4 +190,37 @@ describe("identifyProduct", () => {
       keyOf("Leap Nutrition Creahead CREATINE Monohydrate 1kg", { ...leap, packSize: grams(1000) }),
     ).toBe("leap-nutrition-cre-ahead-1kg");
   });
+
+  it("drops the list of sizes a product comes in, and keeps a strength in brackets", () => {
+    const myProtein = { brand: "MyProtein", category: "creatine" as const };
+    expect(
+      identifyProduct(
+        source("MyProtein Creatine Monohydrate (250g, 500g or 1000Kg) - 250g (83 Servings)", {
+          ...myProtein,
+          packSize: grams(250),
+        }),
+      ),
+    ).toMatchObject({ key: "myprotein-creatine-monohydrate-250g", name: "creatine monohydrate" });
+    expect(
+      keyOf("Now Foods Vitamin D3 & K2 (1,000 IU / 45mcg)", {
+        brand: "Now Foods",
+        category: "vitamins",
+        form: "capsules",
+        packSize: capsules(120),
+      }),
+    ).toContain("1000iu");
+  });
+
+  it("drops a joining word left at the end of a name by its flavour", () => {
+    expect(
+      identifyProduct(
+        source("Lestello Rice cakes in dark chocolate 72 g", {
+          brand: "Lestello",
+          category: "bars-snacks",
+          form: null,
+          packSize: grams(72),
+        }),
+      ),
+    ).toMatchObject({ key: "lestello-rice-cakes-72g", name: "rice cakes" });
+  });
 });

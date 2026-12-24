@@ -58,7 +58,6 @@ export const NAME_ALIASES: Record<string, Record<string, string>> = {
     "creatine peptide": "creatine monohydrate peptide",
     "micronised glutamine": "l glutamine",
 
-    "critical greens and": "critical greens",
     "critical mass @2-4kg": "critical mass professional",
     "critical mass gainer @2-4kg": "critical mass professional",
     "critical mass high calorie gainer": "critical mass original",
@@ -182,7 +181,7 @@ export const NAME_ALIASES: Record<string, Record<string, string>> = {
     "delicious bar peanut butter": "delicious bar",
     "delicious bar protein": "delicious bar",
     "excelent protein bar": "excellent protein bar",
-    "excelent protein bar peanut butter in": "excellent protein bar",
+    "excelent protein bar peanut butter": "excellent protein bar",
     "excellent 25 protein bar peanut butter": "excellent 25 protein bar",
     glutamine: "l glutamine",
     "lifestyle creatine protein bar": "creatine protein bar",
@@ -256,7 +255,6 @@ export const NAME_ALIASES: Record<string, Record<string, string>> = {
   "smarter-snacks": {
     "hazelnut protein waffle": "protein waffle",
     "protein pancake dble cho cream": "protein pancake",
-    "protein waffle with": "protein waffle",
     "protein waffle with protein": "protein waffle",
   },
   smartshake: {
