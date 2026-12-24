@@ -30,6 +30,7 @@ const GRAMS_PER_UNIT: Record<string, number> = {
   kilos: 1000,
   g: 1,
   gr: 1,
+  grms: 1,
   gm: 1,
   gms: 1,
   gram: 1,
@@ -44,6 +45,7 @@ const ML_PER_UNIT: Record<string, number> = {
   cl: 10,
   l: 1000,
   ltr: 1000,
+  lit: 1000,
   litre: 1000,
   litres: 1000,
   liter: 1000,
@@ -70,9 +72,13 @@ const NUMBER = String.raw`(\d+(?:\.\d+)?)`;
 /** Keeps a number from matching in the middle of a word or a decimal. */
 const START = String.raw`(?<![\w.])`;
 const END = String.raw`(?![\w-])`;
-const WEIGHT_UNIT = "(kilos?|kgs?|grams?|gms?|gr|g|lbs?|oz)";
-const VOLUME_UNIT = "(litres?|liters?|ltr|ml|cl|l)";
-const MEASURE_UNIT = "(kilos?|kgs?|grams?|gms?|gr|g|litres?|liters?|ltr|ml|cl|l)";
+const WEIGHT_UNIT = "(kilos?|kgs?|grams?|grms|gms?|gr|g|lbs?|oz)";
+const VOLUME_UNIT = "(litres?|liters?|ltr|lit|ml|cl|l)";
+const MEASURE_UNIT = "(kilos?|kgs?|grams?|grms|gms?|gr|g|litres?|liters?|ltr|lit|ml|cl|l)";
+/** The dose of each item, written as a multiplier, ex. the "x 50 mg" of "100 tabs x 50 mg". */
+const DOSE_MULTIPLIER = /\bx\s?\d+(?:[.,]\d+)?\s?(?:mg|mcg|iu)\b/g;
+/** Before a kilo or a litre, a comma and three digits is a decimal, ex. "1,815 kg", not a thousand. */
+const DECIMAL_COMMA = /(\d),(\d{3})(?=\s*(?:kilos?|kgs?|litres?|liters?|ltr|lit|l)(?![a-z]))/g;
 /** A size typed straight onto the previous word, ex. "Vanilla6Kg". */
 const GLUED_MEASURE = new RegExp(`([a-z])(?=\\d+(?:\\.\\d+)?\\s*${MEASURE_UNIT}${END})`, "g");
 
@@ -85,11 +91,11 @@ const COUNT_NOUN =
   "(capsules?|caps?|v-?caps?|tablets?|tabs?|tbl|soft\\s?gels?|gel\\s?caps?|gummies|gummy|chewables?|chews|lozenges?|pills?)";
 /** A count, also when written as a multiplier, ex. "x90 caps". In "3 x 60 caps" the 3 stays a multiplier. */
 const COUNT = new RegExp(
-  `(?<![\\w.-])(?:(?<!\\d\\s?)x\\s?)?(\\d+)\\s*(?:veg(?:e|gie|an|etarian)?\\.?\\s*)?${COUNT_NOUN}${END}`,
+  `(?<![\\w.-])(?:(?<!\\d\\s?)x\\s?)?(\\d+)\\s*(?:(?:veg(?:e|gie|an|etarian)?\\.?|chewing|chewable)\\s*)?${COUNT_NOUN}${END}`,
   "g",
 );
 /** The count written after the noun, ex. "Tablets 60s". */
-const COUNT_AFTER_NOUN = new RegExp(`\\b${COUNT_NOUN}\\s+(\\d+)s${END}`, "g");
+const COUNT_AFTER_NOUN = new RegExp(`\\b${COUNT_NOUN}\\s+(?:(\\d+)s|x\\s?(\\d+))${END}`, "g");
 const PACK_OF = new RegExp(`(?:box|pack|case|tray)\\s+of\\s+(\\d+)${END}`, "g");
 const PACK_COUNT = new RegExp(
   `${START}(\\d{1,3})\\s*-?\\s*(?:bars?|cans?|bottles?|shots?|ampoules?|vials?|packs?|pk)${END}`,
@@ -133,6 +139,9 @@ function normalise(text: string): string {
     .toLowerCase()
     .replaceAll("×", "x")
     .replace(/\s*\*\s*(?=\d)/g, " x")
+    .replace(/\bg\.\s?c\.?(?![a-z])/g, " softgels")
+    .replace(DOSE_MULTIPLIER, " ")
+    .replace(DECIMAL_COMMA, "$1.$2")
     .replace(/(\d),(\d{3})(?!\d)/g, "$1$2")
     .replace(/(\d),(\d)/g, "$1.$2")
     .replace(GLUED_MEASURE, "$1 ")
@@ -154,8 +163,12 @@ function largest(values: number[]): number {
   return Math.max(...values);
 }
 
+/** How far two sizes may differ and still be one size in two units, ex. "2.2lbs (1kg)". */
+const SAME_SIZE_RATIO = 1.02;
+
+/** Whether the text states sizes too far apart to be one size written twice. */
 function isAmbiguous(values: number[]): boolean {
-  return new Set(values).size > 1;
+  return Math.max(...values) > Math.min(...values) * SAME_SIZE_RATIO;
 }
 
 /** Forms that can be a liquid sold by the bottle. A powder that states a volume is saying what it makes. */
@@ -196,7 +209,8 @@ export function parsePackSize(
 
   const counts: number[] = [];
   let detectedForm: Form | undefined;
-  take(COUNT_AFTER_NOUN, ([, noun, count]) => {
+  take(COUNT_AFTER_NOUN, ([, noun, plural, multiplied]) => {
+    const count = plural ?? multiplied;
     counts.push(Number(count));
     detectedForm ??= formOfCountNoun(noun ?? "");
   });
@@ -215,6 +229,7 @@ export function parsePackSize(
   const weights: WeightCandidate[] = [];
   take(WEIGHT, ([, value, unit, nutrientWord]) => {
     const grams = toMeasure(Number(value), unit ?? "g").value;
+    if (grams === 0) return;
     weights.push({ grams, isNutrient: Boolean(nutrientWord) && grams <= NUTRIENT_MAX_GRAMS });
   });
 

@@ -27,6 +27,9 @@ describe("weights", () => {
     ["Whey 80 1kg / Vanilla", ["weight", 1000]],
     ["Pure Oats 1,000g", ["weight", 1000]],
     ["500gr Glutamine Powder", ["weight", 500]],
+    ["100% Whey Protein Professional (1,815 KG)", ["weight", 1815]],
+    ["Jumbo Hardcore! (5,355 kg)", ["weight", 5355]],
+    ["Amino Express NO 440grms", ["weight", 440]],
   ])("%s", (text, expected) => check(text, expected));
 
   it("multiplies sachets given as a multipack", () => {
@@ -49,6 +52,10 @@ describe("counts", () => {
   it.each<[string, Expected]>([
     ["Creatine 3000 - 120 caps", ["count", 120]],
     ["Omega 3 1000mg 90 Softgels", ["count", 90]],
+    ["OMEGA 3 (100 G.C.)", ["count", 100]],
+    ["Dhea 100 Tabs X 50 Mg", ["count", 100]],
+    ["AAKG Mega Caps x 120", ["count", 120]],
+    ["Creatine Candy - 240 chewing tablets", ["count", 240]],
     ["Vitamin D3 5000IU 360 softgels", ["count", 360]],
     ["Vitamin B12 1000mcg 60 Tabs", ["count", 60]],
     ["ZMA 90 Veg Capsules", ["count", 90]],
@@ -127,6 +134,11 @@ describe("flags", () => {
     check("Creatine 500g Twin Pack of 2", ["weight", 1000]);
   });
 
+  it("reads one size written in two units without a flag", () => {
+    check("Diet Fuel Chocolate 2.2lbs (1kg)", ["weight", 1000]);
+    expect(flagsOf("Diet Fuel Chocolate 2.2lbs (1kg)")).toEqual([]);
+  });
+
   it("flags two different sizes in one title", () => {
     expect(flagsOf("Whey 1kg + Creatine 250g")).toContain("ambiguous");
     check("Whey 1kg + Creatine 250g", ["weight", 1000]);
@@ -143,6 +155,7 @@ describe("flags", () => {
 describe("text that is not a pack size", () => {
   it.each<[string, Expected]>([
     ["Whey Protein Isolate", null],
+    ["100% Whey Protein Professional (0,30G)", null],
     ["Caffeine 200mg", null],
     ["30 servings", null],
     ["5% Nutrition Kill It", null],
