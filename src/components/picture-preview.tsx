@@ -11,7 +11,13 @@ const PREVIEW_SIZE = 240;
 /** Long enough that a pointer crossing the picture on its way elsewhere opens nothing. */
 const OPEN_DELAY_MS = 250;
 
-const previews = PreviewCard.createHandle<Pictured>();
+interface Preview {
+  picture: Pictured;
+  /** The side of the small picture the pointer rests on, when it shows the same picture. */
+  shownAt?: number;
+}
+
+const previews = PreviewCard.createHandle<Preview>();
 
 /**
  * For a trigger that is a link to the page its row opens. The link is left out
@@ -38,6 +44,12 @@ interface PicturePreviewTriggerProps {
   /** What to enlarge. */
   picture: Pictured;
   /**
+   * The side of the small picture inside, in CSS pixels. It stands in for the
+   * enlarged one while that loads. Left out when the small picture shows
+   * something else, ex. a bundle's first item for its poster.
+   */
+  shownAt?: number;
+  /**
    * The element that carries the hover: a link with `PREVIEW_LINK` in a row,
    * or a plain element inside a card that is a link already.
    */
@@ -48,13 +60,14 @@ interface PicturePreviewTriggerProps {
 /** Wraps a small picture so that resting the pointer on it opens the enlarged one. */
 export function PicturePreviewTrigger({
   picture,
+  shownAt,
   render,
   children,
 }: PicturePreviewTriggerProps): React.ReactNode {
   return (
     <HoverCardTrigger
       handle={previews}
-      payload={picture}
+      payload={{ picture, shownAt }}
       delay={OPEN_DELAY_MS}
       closeDelay={0}
       render={render}
@@ -67,7 +80,8 @@ export function PicturePreviewTrigger({
 /**
  * The enlarged picture, one for the whole page. It opens away from the name,
  * so the name stays readable, and flips over when there is no room. The
- * picture is only requested when the card opens.
+ * picture is only requested when the card opens, and the small one stands in
+ * for it until it arrives.
  */
 export function PicturePreview(): React.ReactNode {
   return (
@@ -75,7 +89,12 @@ export function PicturePreview(): React.ReactNode {
       {({ payload }) =>
         payload && (
           <HoverCardContent side="left" align="start" sideOffset={8} className="w-auto p-0">
-            <PackPicture key={payload.imageUrl} product={payload} size={PREVIEW_SIZE} />
+            <PackPicture
+              key={payload.picture.imageUrl}
+              product={payload.picture}
+              size={PREVIEW_SIZE}
+              placeholderSize={payload.shownAt}
+            />
           </HoverCardContent>
         )
       }

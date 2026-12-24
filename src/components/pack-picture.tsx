@@ -100,8 +100,16 @@ interface PackPictureProps {
   size: number;
   /** Greys the picture out, for a product no shop has in stock. */
   dimmed?: boolean;
+  /**
+   * The side of a smaller copy the page already shows, in CSS pixels. That
+   * copy stands in while this one loads, so an enlarged picture opens without
+   * an empty tile.
+   */
+  placeholderSize?: number;
   className?: string;
 }
+
+const IMAGE = "absolute inset-0 size-full object-contain p-0.5";
 
 /**
  * A product's picture on a white tile. A skeleton holds the tile while the
@@ -112,9 +120,11 @@ export function PackPicture({
   product,
   size,
   dimmed,
+  placeholderSize,
   className,
 }: PackPictureProps): React.ReactNode {
   const src = thumbnailUrl(product.imageUrl, size);
+  const placeholder = placeholderSize ? thumbnailUrl(product.imageUrl, placeholderSize) : null;
   const [status, setStatus] = useState<"loading" | "loaded" | "failed">("loading");
   return (
     <span
@@ -125,7 +135,13 @@ export function PackPicture({
       )}
       style={{ width: size, height: size }}
     >
-      {src && status === "loading" && <Skeleton className="absolute inset-0 rounded-none" />}
+      {src &&
+        status === "loading" &&
+        (placeholder ? (
+          <img src={placeholder} alt="" referrerPolicy="no-referrer" className={IMAGE} />
+        ) : (
+          <Skeleton className="absolute inset-0 rounded-none" />
+        ))}
       {(!src || status === "failed") && <PackArt product={product} />}
       {src && status !== "failed" && (
         <img
@@ -141,10 +157,7 @@ export function PackPicture({
           referrerPolicy="no-referrer"
           onLoad={() => setStatus("loaded")}
           onError={() => setStatus("failed")}
-          className={cn(
-            "absolute inset-0 size-full object-contain p-0.5",
-            status !== "loaded" && "invisible",
-          )}
+          className={cn(IMAGE, status !== "loaded" && "invisible")}
         />
       )}
     </span>

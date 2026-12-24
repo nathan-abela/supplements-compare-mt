@@ -57,7 +57,11 @@ const ProductCard = memo(function ProductCard({
         className="flex h-31 items-center gap-3 rounded-xl border px-3 outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
       >
         {canHover && hasPreview(product) ? (
-          <PicturePreviewTrigger picture={product} render={<span className="shrink-0" />}>
+          <PicturePreviewTrigger
+            picture={product}
+            shownAt={84}
+            render={<span className="shrink-0" />}
+          >
             {picture}
           </PicturePreviewTrigger>
         ) : (
