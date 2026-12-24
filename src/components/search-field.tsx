@@ -8,6 +8,8 @@ interface SearchFieldProps {
   value: string;
   /** Left out while the page is loading, which makes the field read-only. */
   onChange?: (value: string) => void;
+  /** Puts the cursor after the text on arrival, for a search that began on another page. */
+  takesFocus?: boolean;
 }
 
 /**
@@ -15,12 +17,17 @@ interface SearchFieldProps {
  * never lags behind the keys. The URL is only read back while the box is not
  * in use, ex. after the search is cleared from the list.
  */
-export function SearchField({ value, onChange }: SearchFieldProps): React.ReactNode {
+export function SearchField({ value, onChange, takesFocus }: SearchFieldProps): React.ReactNode {
   const [text, setText] = useState(value);
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (document.activeElement !== input.current) setText(value);
   }, [value]);
+  useEffect(() => {
+    if (!takesFocus || !input.current) return;
+    input.current.focus();
+    input.current.setSelectionRange(input.current.value.length, input.current.value.length);
+  }, [takesFocus]);
 
   return (
     <InputGroup className="h-10 max-w-130 border-transparent bg-muted">

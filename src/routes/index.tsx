@@ -1,8 +1,6 @@
-import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
+import { createFileRoute, stripSearchParams, useRouterState } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 
-import { CategoryRow, CategorySidebar } from "#/components/category-nav";
-import type { CategoryEntry } from "#/components/category-nav";
 import { ActiveFilters } from "#/components/product-list/active-filters";
 import { FilterGroups } from "#/components/product-list/filter-groups";
 import { FilterSheet, FiltersButton, FiltersPill } from "#/components/product-list/filter-sheet";
@@ -10,13 +8,11 @@ import { ListToolbar } from "#/components/product-list/list-toolbar";
 import { ProductGrid } from "#/components/product-list/product-grid";
 import { ProductTable } from "#/components/product-list/product-table";
 import { SearchField } from "#/components/search-field";
-import { TopBar } from "#/components/top-bar";
+import { ALL_LABEL, categoryEntries, Shell } from "#/components/shell";
 import { Button } from "#/components/ui/button";
 import { Empty, EmptyContent, EmptyHeader, EmptyTitle } from "#/components/ui/empty";
-import { SidebarProvider } from "#/components/ui/sidebar";
 import { Skeleton } from "#/components/ui/skeleton";
 import { useMediaQuery } from "#/hooks/use-media-query";
-import { CATEGORIES } from "#/lib/categories";
 import type { Product } from "#/lib/catalogue";
 import { formatDate } from "#/lib/dates";
 import {
@@ -30,6 +26,7 @@ import {
 import type { ListFilters } from "#/lib/list-filters";
 import {
   ALL_CATEGORIES,
+  amountValue,
   DEFAULT_CATEGORY,
   filtersFromSearch,
   filtersToSearch,
@@ -42,13 +39,10 @@ import type { ListSearch } from "#/lib/list-search";
 import { lowestCostKey, matchesSearch, sortRows, toRows } from "#/lib/product-list";
 import { loadCatalogue } from "#/load-catalogue";
 
-const ALL_LABEL = "All";
-const SIDEBAR_WIDTH = { "--sidebar-width": "16.5rem" } as React.CSSProperties;
-
 export const Route = createFileRoute("/")({
   ssr: false,
   validateSearch: ListSearchSchema,
-  search: { middlewares: [stripSearchParams({ cat: DEFAULT_CATEGORY })] },
+  search: { middlewares: [stripSearchParams({ cat: DEFAULT_CATEGORY, view: "list" })] },
   loader: () => loadCatalogue(),
   staleTime: Infinity,
   pendingMinMs: 0,
@@ -56,43 +50,8 @@ export const Route = createFileRoute("/")({
   pendingComponent: ListPending,
 });
 
-function categoryEntries(products?: Product[]): CategoryEntry[] {
-  const count = (id: string): number | undefined =>
-    products?.filter((product) => product.category === id).length;
-  return [
-    { id: ALL_CATEGORIES, label: ALL_LABEL, count: products?.length },
-    ...CATEGORIES.map(({ id, label }) => ({ id, label, count: count(id) })),
-  ];
-}
-
 function plural(count: number, noun: string): string {
   return `${count.toLocaleString("en")} ${noun}${count === 1 ? "" : "s"}`;
-}
-
-interface ShellProps {
-  categories: CategoryEntry[];
-  current: ListSearch["cat"];
-  search: React.ReactNode;
-  /** The sidebar's part under the categories. */
-  filters?: React.ReactNode;
-  children?: React.ReactNode;
-}
-
-function Shell({ categories, current, search, filters, children }: ShellProps): React.ReactNode {
-  return (
-    <SidebarProvider style={SIDEBAR_WIDTH} className="min-h-dvh flex-col">
-      <TopBar>{search}</TopBar>
-      <div className="flex flex-1">
-        <CategorySidebar categories={categories} current={current}>
-          {filters}
-        </CategorySidebar>
-        <div className="min-w-0 flex-1">
-          <CategoryRow categories={categories} current={current} />
-          <main className="px-4 pb-24 md:px-8 md:pb-12">{children}</main>
-        </div>
-      </div>
-    </SidebarProvider>
-  );
 }
 
 const PENDING_ROWS = Array.from({ length: 12 }, (_, index) => index);
@@ -105,7 +64,7 @@ function ListPending(): React.ReactNode {
       current={DEFAULT_CATEGORY}
       search={<SearchField value="" />}
     >
-      <div className="max-w-280" aria-hidden="true">
+      <div className="max-w-327" aria-hidden="true">
         <div className="flex h-17 items-center">
           <Skeleton className="h-7 w-32" />
         </div>
@@ -140,7 +99,7 @@ function ListPage(): React.ReactNode {
   const { cat, q, form, shop, brand, size, price, stock, sale } = search;
   const navigate = Route.useNavigate();
   const [isSheetOpen, setIsSheetOpen] = useState(false);
-  const isWide = useMediaQuery("(min-width: 112.5rem)");
+  const takesFocus = useRouterState({ select: (state) => state.location.state.focusSearch });
   const isPhone = useMediaQuery("(max-width: 47.99rem)");
 
   const categories = useMemo(() => categoryEntries(products), [products]);
@@ -159,7 +118,7 @@ function ListPage(): React.ReactNode {
   );
   const amount = family ? resolveAmount(search.amount, family) : 0;
   const sort = resolveSort(search.sort, family);
-  const view = isPhone ? "list" : (search.view ?? (isWide ? "grid" : "list"));
+  const view = isPhone ? "list" : (search.view ?? "list");
 
   const searched = useMemo(
     () => (q ? inCategory.filter((product) => matchesSearch(product, q)) : inCategory),
@@ -175,7 +134,9 @@ function ListPage(): React.ReactNode {
     return {
       rows: sortRows(priced, sort),
       lowestKey: lowestCostKey(priced),
-      offers: found.reduce((total, product) => total + product.offerCount, 0),
+      offers: found
+        .flatMap((product) => product.shops)
+        .reduce((total, shop) => total + shop.offerCount, 0),
     };
   }, [searched, filters, family, amount, sort.key, sort.descending]);
   const active = useMemo(
@@ -190,8 +151,7 @@ function ListPage(): React.ReactNode {
   const clearFilters = (): void => setFilters(NO_FILTERS);
   const title = categories.find((category) => category.id === cat)?.label ?? ALL_LABEL;
   const found = plural(rows.length, "product");
-  const offersNote = filters.shops.length === 0 ? ` · ${plural(offers, "offer")}` : "";
-  const summary = `${found}${offersNote} · checked ${formatDate(checkedAt)}`;
+  const summary = `${found} · ${plural(offers, "offer")} · checked ${formatDate(checkedAt)}`;
   const groups = (
     <FilterGroups facets={facets} filters={filters} family={family} onChange={setFilters} />
   );
@@ -201,7 +161,11 @@ function ListPage(): React.ReactNode {
       categories={categories}
       current={cat}
       search={
-        <SearchField value={q ?? ""} onChange={(text) => update({ q: text.trim() || undefined })} />
+        <SearchField
+          value={q ?? ""}
+          takesFocus={takesFocus}
+          onChange={(text) => update({ q: text.trim() || undefined })}
+        />
       }
       filters={
         <div className="mx-5 border-t pt-4 pb-6">
@@ -221,7 +185,7 @@ function ListPage(): React.ReactNode {
         </div>
       }
     >
-      <div className="max-w-280 ultra:max-w-368">
+      <div className="max-w-327 ultra:max-w-399">
         <ListToolbar
           title={title}
           summary={summary}
@@ -229,11 +193,7 @@ function ListPage(): React.ReactNode {
           amount={amount}
           sort={sort}
           view={view}
-          onAmount={(next) =>
-            update({
-              amount: next === resolveAmount(undefined, family ?? "weight") ? undefined : next,
-            })
-          }
+          onAmount={(next) => update({ amount: amountValue(next, family) })}
           onSort={(next) => update({ sort: sortValue(next, family) })}
           onView={(next) => update({ view: next })}
         >
@@ -255,7 +215,7 @@ function ListPage(): React.ReactNode {
         <ProductGrid rows={rows} family={family} amount={amount} lowestKey={lowestKey} />
       )}
       {rows.length === 0 && (
-        <Empty className="max-w-280 py-16">
+        <Empty className="max-w-327 py-16">
           <EmptyHeader>
             <EmptyTitle>No offers match</EmptyTitle>
           </EmptyHeader>

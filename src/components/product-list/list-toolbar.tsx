@@ -1,5 +1,6 @@
 import { IconLayoutGrid, IconList } from "@tabler/icons-react";
 
+import { AmountControl } from "#/components/amount-control";
 import {
   Select,
   SelectContent,
@@ -28,11 +29,6 @@ interface ListToolbarProps {
   onView: (view: View) => void;
   /** Sits before the Amount control, ex. the Filters button of a mid-width screen. */
   children?: React.ReactNode;
-}
-
-/** Counts and drinks are bare numbers in the control. Their unit is in the column header. */
-function presetLabel(preset: number, family: UnitFamily): string {
-  return family === "count" || family === "drinks" ? String(preset) : formatAmount(preset, family);
 }
 
 function sortLabels(family: UnitFamily | null, amount: number): Partial<Record<SortKey, string>> {
@@ -72,31 +68,7 @@ export function ListToolbar({
       </div>
       <div className="flex flex-wrap items-center gap-3 max-md:w-full md:ml-auto">
         {children}
-        {family && (
-          <div className="flex items-center gap-3 max-md:w-full">
-            <span className="text-muted-foreground max-md:sr-only">Amount</span>
-            <ToggleGroup
-              aria-label="Amount"
-              variant="segment"
-              spacing={0.5}
-              className="bg-muted p-0.5 max-md:w-full"
-              value={[String(amount)]}
-              onValueChange={([picked]: string[]) => {
-                if (picked) onAmount(Number(picked));
-              }}
-            >
-              {AMOUNT_PRESETS[family].presets.map((preset) => (
-                <ToggleGroupItem
-                  key={preset}
-                  value={String(preset)}
-                  className="max-md:h-11 max-md:flex-1"
-                >
-                  {presetLabel(preset, family)}
-                </ToggleGroupItem>
-              ))}
-            </ToggleGroup>
-          </div>
-        )}
+        {family && <AmountControl family={family} amount={amount} onAmount={onAmount} />}
         <ToggleGroup
           aria-label="View"
           variant="segment"

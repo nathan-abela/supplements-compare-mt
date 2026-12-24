@@ -1,0 +1,160 @@
+import { IconArrowUpRight } from "@tabler/icons-react";
+import { cn } from "cn";
+
+import { Badge } from "#/components/ui/badge";
+import { Button } from "#/components/ui/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "#/components/ui/table";
+import { AMOUNT_PRESETS, formatAmount, makeUp } from "#/lib/amount";
+import type { Product, ShopPrice } from "#/lib/catalogue";
+import { formatDate } from "#/lib/dates";
+import { formatEuro } from "#/lib/money";
+import { salePercent } from "#/lib/product-list";
+import type { ShopRow } from "#/lib/product-page";
+import { shopById } from "#/lib/shops";
+
+const HEAD = "h-9 px-0 type-meta font-normal text-muted-foreground";
+
+function isReduced(price: ShopPrice): boolean {
+  return price.inStock && salePercent(price) !== null;
+}
+
+function signed(cents: number): string {
+  return `${cents < 0 ? "-" : "+"}${formatEuro(Math.abs(cents))}`;
+}
+
+/** "+€3.92 +11%" against the first row's cost. A dash for the first row itself. */
+function against({ extraCents, costCents }: ShopRow): string {
+  if (!extraCents) return "-";
+  const percent = Math.round((extraCents / (costCents - extraCents)) * 100);
+  return `${signed(extraCents)}\u2002${percent < 0 ? "" : "+"}${percent}%`;
+}
+
+interface ShopsTableProps {
+  product: Product;
+  rows: ShopRow[];
+  amount: number;
+  /** The day of the latest crawl, as an ISO date. */
+  checkedAt: string;
+}
+
+/** Every shop that lists the product, cheapest with stock first, each with its way out. */
+export function ShopsTable({ product, rows, amount, checkedAt }: ShopsTableProps): React.ReactNode {
+  const { packSize, form } = product;
+  const unit = packSize && AMOUNT_PRESETS[packSize.family].unitLabel;
+  const several = rows.length > 1;
+
+  return (
+    <section>
+      <div className="flex items-baseline gap-3 pb-2">
+        <h2 className="type-name font-bold">
+          {rows.length} {several ? "shops" : "shop"}
+        </h2>
+        <p className="type-meta text-muted-foreground">checked {formatDate(checkedAt)}</p>
+      </div>
+      <Table className="table-fixed">
+        <TableHeader className="max-md:hidden">
+          <TableRow className="hover:bg-transparent">
+            <TableHead className={HEAD}>Shop</TableHead>
+            <TableHead className={cn(HEAD, "w-36 text-right")}>Pack price</TableHead>
+            {several && (
+              <TableHead className={cn(HEAD, "w-36 text-right")}>Against cheapest</TableHead>
+            )}
+            {packSize && (
+              <TableHead className={cn(HEAD, "w-32 text-right")}>
+                For {formatAmount(amount, packSize.family)}
+              </TableHead>
+            )}
+            <TableHead className={cn(HEAD, "w-12")} />
+          </TableRow>
+        </TableHeader>
+        <TableBody className="max-md:border-t">
+          {rows.map((row) => {
+            const { price, plan, unitCents } = row;
+            const shop = shopById(price.shop).name;
+            const each = unitCents === null ? null : `${formatEuro(Math.round(unitCents))}/${unit}`;
+            return (
+              <TableRow key={price.shop} className="hover:bg-transparent">
+                <TableCell className="px-0 py-2.5 whitespace-normal">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                    <span className={cn("font-medium", !price.inStock && "text-muted-foreground")}>
+                      {shop}
+                    </span>
+                    {several && row.isCheapest && <Badge variant="good">Cheapest</Badge>}
+                  </div>
+                  <div className="type-meta text-muted-foreground md:hidden">
+                    {formatEuro(price.priceCents)}
+                    {each && ` · ${each}`}
+                  </div>
+                  <div className="type-meta text-muted-foreground">
+                    <span className={cn(!price.inStock && "font-semibold")}>
+                      {price.inStock ? "In stock" : "Out of stock"}
+                    </span>
+                    {price.offerCount > 1 && ` · ${price.offerCount} listings`}
+                  </div>
+                </TableCell>
+
+                <TableCell className="py-2.5 pr-0 pl-4 text-right max-md:hidden">
+                  <div className="flex items-center justify-end gap-2">
+                    {isReduced(price) && (
+                      <s className="text-muted-foreground">
+                        <span className="sr-only">was </span>
+                        {formatEuro(price.compareAtCents ?? 0)}
+                      </s>
+                    )}
+                    {formatEuro(price.priceCents)}
+                  </div>
+                  {each && <div className="type-meta text-muted-foreground">{each}</div>}
+                </TableCell>
+
+                {several && (
+                  <TableCell className="py-2.5 pr-0 pl-4 text-right text-muted-foreground max-md:hidden">
+                    {against(row)}
+                  </TableCell>
+                )}
+
+                <TableCell
+                  className={cn(
+                    "py-2.5 pr-0 pl-4 text-right max-md:w-32 max-md:pl-2",
+                    !packSize && "md:hidden",
+                  )}
+                >
+                  <div className={cn("type-lead", !price.inStock && "text-muted-foreground")}>
+                    {formatEuro(row.costCents)}
+                  </div>
+                  {plan && packSize && (
+                    <div className="type-meta text-muted-foreground">
+                      {makeUp(plan, packSize, form)}
+                    </div>
+                  )}
+                  {!!row.extraCents && (
+                    <div className="type-meta text-muted-foreground md:hidden">{against(row)}</div>
+                  )}
+                </TableCell>
+
+                <TableCell className="w-12 py-2.5 pr-0 pl-3 max-md:w-14">
+                  <Button
+                    variant="outline"
+                    size="icon-lg"
+                    aria-label={`Open at ${shop}`}
+                    className="text-muted-foreground hover:text-foreground max-md:size-11"
+                    nativeButton={false}
+                    render={<a href={price.url} target="_blank" rel="noreferrer" />}
+                  >
+                    <IconArrowUpRight />
+                  </Button>
+                </TableCell>
+              </TableRow>
+            );
+          })}
+        </TableBody>
+      </Table>
+    </section>
+  );
+}

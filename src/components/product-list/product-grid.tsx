@@ -2,9 +2,11 @@ import { cn } from "cn";
 import { memo, useLayoutEffect, useState } from "react";
 
 import { PackPicture } from "#/components/pack-picture";
+import { ProductLink } from "#/components/product-link";
 import { LowestTag, WasPrice } from "#/components/product-list/price-parts";
 import { useVirtualRows } from "#/hooks/use-virtual-rows";
 import { AMOUNT_PRESETS, formatAmount, makeUp } from "#/lib/amount";
+import { amountValue } from "#/lib/list-search";
 import { formatEuro } from "#/lib/money";
 import { shopsNote, sizeLabel } from "#/lib/product-list";
 import type { ListRow } from "#/lib/product-list";
@@ -32,10 +34,10 @@ const ProductCard = memo(function ProductCard({ row, family, amount, isLowest }:
 
   return (
     <li>
-      <a
-        href={best.url}
-        target="_blank"
-        rel="noreferrer"
+      <ProductLink
+        product={product}
+        amount={amountValue(amount, family)}
+        origin="list"
         title={product.name}
         className="flex h-31 items-center gap-3 rounded-xl border px-3 outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
       >
@@ -86,7 +88,7 @@ const ProductCard = memo(function ProductCard({ row, family, amount, isLowest }:
             )}
           </div>
         </div>
-      </a>
+      </ProductLink>
     </li>
   );
 });

@@ -3,6 +3,7 @@ import { cn } from "cn";
 import { memo } from "react";
 
 import { PackPicture } from "#/components/pack-picture";
+import { ProductLink } from "#/components/product-link";
 import { LowestTag, WasPrice } from "#/components/product-list/price-parts";
 import { Button } from "#/components/ui/button";
 import {
@@ -16,6 +17,7 @@ import {
 import { useMediaQuery } from "#/hooks/use-media-query";
 import { useVirtualRows } from "#/hooks/use-virtual-rows";
 import { AMOUNT_PRESETS, formatAmount, makeUp, planFor } from "#/lib/amount";
+import { amountValue } from "#/lib/list-search";
 import { formatEuro } from "#/lib/money";
 import { flavourNote, shopsNote, sizeLabel } from "#/lib/product-list";
 import type { ListRow, Sort, SortKey } from "#/lib/product-list";
@@ -92,31 +94,37 @@ const ProductRow = memo(function ProductRow({
   );
 
   return (
-    <TableRow ref={measure} data-index={index} className="h-20 hover:bg-transparent md:h-16">
+    <TableRow ref={measure} data-index={index} className="relative h-20 hover:bg-accent md:h-16">
       <TableCell className="p-0 whitespace-normal">
         <div className="flex items-center gap-3">
           <PackPicture product={product} size={48} dimmed={out} />
           <div className="min-w-0 flex-1">
             <div className="flex items-baseline gap-1.5">
               {product.brand && (
-                <span className="shrink-0 type-meta text-muted-foreground max-xl:hidden">
+                <span className="shrink-0 type-meta text-muted-foreground max-2xl:hidden">
                   {product.brand}
                 </span>
               )}
-              <span
-                className={cn("truncate type-name", out && "text-muted-foreground")}
+              <ProductLink
+                product={product}
+                amount={amountValue(amount, family)}
+                origin="list"
+                className={cn(
+                  "truncate type-name outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset",
+                  out && "text-muted-foreground",
+                )}
                 title={product.name}
               >
                 {product.name}
-              </span>
+              </ProductLink>
             </div>
             <div className="flex items-center gap-1.5 type-meta text-muted-foreground">
               <span className="flex min-w-0">
-                {product.brand && <span className="truncate xl:hidden">{product.brand}</span>}
-                {product.brand && size && <span className="shrink-0 xl:hidden">{SEPARATOR}</span>}
+                {product.brand && <span className="truncate 2xl:hidden">{product.brand}</span>}
+                {product.brand && size && <span className="shrink-0 2xl:hidden">{SEPARATOR}</span>}
                 {size && <span className={cn("shrink-0", !out && "text-foreground")}>{size}</span>}
                 {flavour && (
-                  <span className="truncate max-xl:hidden">
+                  <span className="truncate max-2xl:hidden">
                     {(size ? SEPARATOR : "") + flavour}
                   </span>
                 )}
@@ -128,7 +136,7 @@ const ProductRow = memo(function ProductRow({
         </div>
       </TableCell>
 
-      <TableCell className="py-0 pr-0 pl-4 text-muted-foreground max-xl:hidden">
+      <TableCell className="py-0 pr-0 pl-4 text-muted-foreground max-2xl:hidden">
         <div className="truncate">{shop}</div>
         {note && (
           <div className={cn("type-meta text-muted-foreground", out && "font-semibold")}>
@@ -145,7 +153,7 @@ const ProductRow = memo(function ProductRow({
               {formatEuro(best.priceCents)}
             </span>
           </div>
-          <div className="flex justify-end type-meta xl:hidden">{shopLine}</div>
+          <div className="flex justify-end type-meta 2xl:hidden">{shopLine}</div>
         </TableCell>
       )}
 
@@ -155,7 +163,7 @@ const ProductRow = memo(function ProductRow({
         </TableCell>
       )}
 
-      <TableCell className="py-0 pr-0 pl-3 text-right xl:pl-6">
+      <TableCell className="py-0 pr-0 pl-3 text-right 2xl:pl-6">
         <div
           className={cn(
             "flex flex-col items-end justify-center md:h-12 md:rounded-lg md:bg-muted md:px-3",
@@ -193,7 +201,7 @@ const ProductRow = memo(function ProductRow({
           variant="outline"
           size="icon-lg"
           aria-label={`Open at ${shop}`}
-          className="text-muted-foreground hover:text-foreground"
+          className="relative bg-background text-muted-foreground hover:text-foreground"
           nativeButton={false}
           render={<a href={best.url} target="_blank" rel="noreferrer" />}
         >
@@ -262,7 +270,7 @@ export function ProductTable({
       <TableHeader className="max-md:hidden">
         <TableRow className="hover:bg-transparent">
           <SortHead label="Product" sortKey="name" sort={sort} onSort={onSort} className={head} />
-          <TableHead className={cn(head, "w-43 pl-4 max-xl:hidden")}>Shop</TableHead>
+          <TableHead className={cn(head, "w-43 pl-4 max-2xl:hidden")}>Shop</TableHead>
           {family ? (
             <>
               <SortHead
@@ -277,14 +285,14 @@ export function ProductTable({
                 sortKey="unit"
                 sort={sort}
                 onSort={onSort}
-                className={cn(head, "w-22 pl-4 text-right xl:w-27")}
+                className={cn(head, "w-22 pl-4 text-right 2xl:w-27")}
               />
               <SortHead
                 label={`For ${formatAmount(amount, family)}`}
                 sortKey="cost"
                 sort={sort}
                 onSort={onSort}
-                className={cn(head, "w-46 pr-3 text-right xl:w-50")}
+                className={cn(head, "w-46 pr-3 text-right 2xl:w-50")}
               />
             </>
           ) : (
