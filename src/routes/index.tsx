@@ -1,4 +1,9 @@
-import { createFileRoute, stripSearchParams, useRouterState } from "@tanstack/react-router";
+import {
+  createFileRoute,
+  Navigate,
+  stripSearchParams,
+  useRouterState,
+} from "@tanstack/react-router";
 import { cn } from "cn";
 import { useMemo, useState } from "react";
 
@@ -22,6 +27,7 @@ import {
 import { Skeleton } from "#/components/ui/skeleton";
 import { useIsClient } from "#/hooks/use-is-client";
 import { useMediaQuery } from "#/hooks/use-media-query";
+import { bundleByLink } from "#/lib/bundles";
 import type { Product } from "#/lib/catalogue";
 import { formatDate } from "#/lib/dates";
 import {
@@ -175,6 +181,17 @@ function ListPage(): React.ReactNode {
     linkShop?.name ?? categories.find((category) => category.id === cat)?.label ?? ALL_LABEL;
   const found = plural(rows.length, "product");
   const isUnknownLink = linked?.length === 0;
+  const linkedBundle = useMemo(
+    () => (isUnknownLink && q ? bundleByLink(catalogue.bundles, q) : null),
+    [catalogue.bundles, isUnknownLink, q],
+  );
+
+  if (linked?.length === 1) {
+    return <Navigate to="/p/$key" params={{ key: linked[0].key }} replace />;
+  }
+  if (linkedBundle) {
+    return <Navigate to="/b/$id" params={{ id: linkedBundle.id }} replace />;
+  }
   const summary = `${found} · ${plural(offers, "offer")} · checked ${formatDate(checkedAt)}`;
   const groups = (
     <FilterGroups facets={facets} filters={filters} family={family} onChange={setFilters} />
@@ -188,14 +205,7 @@ function ListPage(): React.ReactNode {
         <SearchField
           value={q ?? ""}
           takesFocus={takesFocus}
-          onChange={(text) => {
-            const sold = productsByLink(catalogue, text.trim());
-            if (sold?.length === 1) {
-              void navigate({ to: "/p/$key", params: { key: sold[0].key } });
-            } else {
-              update({ q: text.trim() || undefined });
-            }
-          }}
+          onChange={(text) => update({ q: text.trim() || undefined })}
         />
       }
       filters={

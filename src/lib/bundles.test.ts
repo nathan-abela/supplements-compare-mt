@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import {
+  bundleByLink,
   bundlesWith,
   bySaving,
   compareBundles,
@@ -188,6 +189,22 @@ describe("bySaving", () => {
       "unsure",
       "gone",
     ]);
+  });
+});
+
+describe("bundleByLink", () => {
+  const stack = {
+    ...bundle("stack", 4999, [abe]),
+    url: "https://www.jsuppsmalta.com/product-page/stack",
+  };
+
+  it("finds a bundle by its shop page, however the link is written", () => {
+    expect(bundleByLink([stack], "jsuppsmalta.com/product-page/stack/?ref=1#top")).toBe(stack);
+  });
+
+  it("finds nothing for another page of the shop or for plain words", () => {
+    expect(bundleByLink([stack], "https://www.jsuppsmalta.com/product-page/other")).toBeNull();
+    expect(bundleByLink([stack], "stack")).toBeNull();
   });
 });
 

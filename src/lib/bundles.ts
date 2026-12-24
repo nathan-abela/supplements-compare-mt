@@ -1,6 +1,7 @@
 import type { Catalogue, Product, ShopPrice } from "./catalogue.ts";
 import type { Bundle } from "./offer-schema.ts";
 import { sizeLabel } from "./product-list.ts";
+import { listingKey } from "./shops.ts";
 
 /** One line of a bundle's receipt. */
 export interface BundleLine {
@@ -187,4 +188,14 @@ export function contentsNote(lines: BundleLine[]): string {
 /** How many packs a bundle holds, counting each quantity. */
 export function packCount(lines: BundleLine[]): number {
   return lines.reduce((sum, line) => sum + line.quantity, 0);
+}
+
+/**
+ * The bundle sold on the shop page a pasted link points to. Null when the text
+ * is not a link to a known shop, or that page is no bundle of the catalogue.
+ */
+export function bundleByLink(bundles: Bundle[], text: string): Bundle | null {
+  const listing = listingKey(text);
+  if (!listing) return null;
+  return bundles.find((bundle) => listingKey(bundle.url) === listing) ?? null;
 }
