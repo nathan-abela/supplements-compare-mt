@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { isOnImageNetwork, thumbnailUrl } from "./images.ts";
+import { isOnImageNetwork, largestSide, thumbnailUrl } from "./images.ts";
 
 describe("thumbnailUrl", () => {
   it("asks a platform's image network for twice the shown size", () => {
@@ -34,5 +34,20 @@ describe("isOnImageNetwork", () => {
     expect(isOnImageNetwork("https://cdn.shopify.com/s/files/1/1/files/1151.jpg")).toBe(true);
     expect(isOnImageNetwork("https://maltaelitesupps.com/uploads/ala-300x300.webp")).toBe(false);
     expect(isOnImageNetwork(null)).toBe(false);
+  });
+});
+
+describe("largestSide", () => {
+  it("gives an image network's picture the side that is wanted", () => {
+    expect(largestSide("https://cdn.shopify.com/s/files/1/1/files/1151.jpg", 560)).toBe(560);
+  });
+
+  it("stops a shop's own copy at the pixels it has", () => {
+    const small = "https://maltaelitesupps.com/wp-content/uploads/2024/11/ala-300x300.webp";
+    expect(largestSide(small, 560)).toBe(300);
+  });
+
+  it("has no side for a picture that is not loaded", () => {
+    expect(largestSide("https://example.com/uploads/ala-300x300.webp", 560)).toBeNull();
   });
 });

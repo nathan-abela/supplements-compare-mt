@@ -8,7 +8,7 @@ const WIX_SIZE = /\/v1\/(fit|fill)\/w_\d+,h_\d+/;
 /** Shops that serve pictures from their own server, loaded only at the small size they made. */
 const SHOP_HOSTS = new Set(["maltaelitesupps.com"]);
 /** How WordPress names a resized copy, ex. "whey-300x300.webp". */
-const RESIZED_COPY = /-\d+x\d+\.\w+$/;
+const RESIZED_COPY = /-(\d+)x(\d+)\.\w+$/;
 
 /**
  * Who serves the pictures, as the privacy page names them. Keep it in step
@@ -47,4 +47,17 @@ export function thumbnailUrl(imageUrl: string | null, px: number): string | null
   }
   if (SHOP_HOSTS.has(url.hostname) && RESIZED_COPY.test(url.pathname)) return imageUrl;
   return null;
+}
+
+/**
+ * The largest side a picture can be shown at, in CSS pixels, up to `wanted`.
+ * An image network makes any size. A shop's own copy stops at the pixels it
+ * has, since that server is never asked for a larger file. Null when the
+ * picture is not loaded at all.
+ */
+export function largestSide(imageUrl: string | null, wanted: number): number | null {
+  if (!imageUrl || thumbnailUrl(imageUrl, wanted) === null) return null;
+  if (isOnImageNetwork(imageUrl)) return wanted;
+  const copy = RESIZED_COPY.exec(new URL(imageUrl).pathname);
+  return copy ? Math.min(wanted, Number(copy[1]), Number(copy[2])) : null;
 }
