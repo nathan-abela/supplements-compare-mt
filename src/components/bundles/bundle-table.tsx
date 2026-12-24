@@ -1,7 +1,7 @@
-import { IconArrowUpRight } from "@tabler/icons-react";
+import { IconExternalLink } from "@tabler/icons-react";
 import { cn } from "cn";
 
-import { BundleLink, BundleThumb, Saving } from "#/components/bundles/bundle-parts";
+import { BundleLink, BundleThumb, posterOf, Saving } from "#/components/bundles/bundle-parts";
 import {
   hasPreview,
   PicturePreview,
@@ -104,12 +104,7 @@ export function BundleTable({ bundles, sorting, compact }: BundleTableProps): Re
             const shop = shopById(bundle.shop).name;
             const note = contentsNote(lines);
             const thumb = <BundleThumb priced={priced} size={48} />;
-            const poster = {
-              imageUrl: bundle.imageUrl,
-              brand: null,
-              name: bundle.title,
-              form: null,
-            };
+            const poster = posterOf(bundle);
             return (
               <TableRow key={bundle.id} className="relative hover:bg-accent">
                 <TableCell className="py-2 pr-0 pl-0 whitespace-normal">
@@ -205,14 +200,14 @@ export function BundleTable({ bundles, sorting, compact }: BundleTableProps): Re
                 </TableCell>
                 <TableCell className="py-2 pr-0 pl-3 text-right max-md:hidden">
                   <Button
-                    variant="outline"
+                    variant="ghost"
                     size="icon-lg"
-                    aria-label={`Open at ${shop}`}
-                    className="relative bg-background text-muted-foreground hover:text-foreground"
+                    aria-label={`View at ${shop}`}
+                    className="relative text-muted-foreground hover:bg-border hover:text-foreground"
                     nativeButton={false}
                     render={<a href={bundle.url} target="_blank" rel="noreferrer" />}
                   >
-                    <IconArrowUpRight />
+                    <IconExternalLink stroke={1.5} />
                   </Button>
                 </TableCell>
               </TableRow>

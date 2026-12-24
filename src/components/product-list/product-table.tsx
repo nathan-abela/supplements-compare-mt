@@ -1,4 +1,4 @@
-import { IconArrowUpRight } from "@tabler/icons-react";
+import { IconExternalLink } from "@tabler/icons-react";
 import { cn } from "cn";
 import { memo } from "react";
 
@@ -94,6 +94,7 @@ const ProductRow = memo(function ProductRow({
           {canHover && hasPreview(product) ? (
             <PicturePreviewTrigger
               picture={product}
+              shownAt={48}
               render={
                 <ProductLink
                   product={product}
@@ -213,14 +214,14 @@ const ProductRow = memo(function ProductRow({
 
       <TableCell className="py-0 pr-0 pl-3 max-md:hidden">
         <Button
-          variant="outline"
+          variant="ghost"
           size="icon-lg"
-          aria-label={`Open at ${shop}`}
-          className="relative bg-background text-muted-foreground hover:text-foreground"
+          aria-label={`View at ${shop}`}
+          className="relative text-muted-foreground hover:bg-border hover:text-foreground"
           nativeButton={false}
           render={<a href={best.url} target="_blank" rel="noreferrer" />}
         >
-          <IconArrowUpRight />
+          <IconExternalLink stroke={1.5} />
         </Button>
       </TableCell>
 

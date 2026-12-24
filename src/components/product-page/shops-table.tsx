@@ -1,4 +1,4 @@
-import { IconArrowUpRight } from "@tabler/icons-react";
+import { IconExternalLink } from "@tabler/icons-react";
 import { cn } from "cn";
 
 import { Badge } from "#/components/ui/badge";
@@ -140,14 +140,14 @@ export function ShopsTable({ product, rows, amount, checkedAt }: ShopsTableProps
 
                 <TableCell className="w-12 py-2.5 pr-0 pl-3 max-md:w-14">
                   <Button
-                    variant="outline"
+                    variant="ghost"
                     size="icon-lg"
-                    aria-label={`Open at ${shop}`}
+                    aria-label={`View at ${shop}`}
                     className="text-muted-foreground hover:text-foreground max-md:size-11"
                     nativeButton={false}
                     render={<a href={price.url} target="_blank" rel="noreferrer" />}
                   >
-                    <IconArrowUpRight />
+                    <IconExternalLink stroke={1.5} />
                   </Button>
                 </TableCell>
               </TableRow>
