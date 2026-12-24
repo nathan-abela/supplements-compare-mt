@@ -120,7 +120,7 @@ const ProductRow = memo(function ProductRow({
                 amount={amountValue(amount, family)}
                 origin="list"
                 className={cn(
-                  "type-name outline-none max-md:line-clamp-2 md:truncate after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset",
+                  "type-name outline-none max-md:line-clamp-2 max-md:[overflow-wrap:anywhere] md:truncate after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset",
                   out && "text-muted-foreground",
                 )}
                 title={product.name}
@@ -129,8 +129,8 @@ const ProductRow = memo(function ProductRow({
               </ProductLink>
             </div>
             <div className="flex items-center gap-x-1.5 type-meta text-muted-foreground max-md:flex-wrap">
-              <span className="flex min-w-0">
-                {product.brand && <span className="truncate 2xl:hidden">{product.brand}</span>}
+              <span className="min-w-0 md:flex">
+                {product.brand && <span className="md:truncate 2xl:hidden">{product.brand}</span>}
                 {product.brand && size && <span className="shrink-0 2xl:hidden">{SEPARATOR}</span>}
                 {size && <span className={cn("shrink-0", !out && "text-foreground")}>{size}</span>}
                 {sizes && <span className="shrink-0">{SEPARATOR + sizes}</span>}
@@ -143,7 +143,7 @@ const ProductRow = memo(function ProductRow({
               <span className="shrink-0">{tag}</span>
             </div>
             <div className="flex flex-wrap gap-x-2 type-meta text-muted-foreground md:hidden">
-              <span className="truncate">{shop}</span>
+              <span>{shop}</span>
               {note && <span className={cn("shrink-0", out && "font-semibold")}>{note}</span>}
             </div>
           </div>
