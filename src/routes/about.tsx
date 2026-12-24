@@ -50,8 +50,8 @@ function AboutText({ checkedAt }: AboutTextProps): React.ReactNode {
           you need four, so the cost is four packs and you end up with 1.2kg.
         </p>
         <p>
-          The unit price is the pack price per 100g, or per capsule, bar or drink. Costs exclude
-          delivery.
+          The unit price is the pack price per 100g or 100ml, or per capsule, bar or drink. Costs
+          exclude delivery.
         </p>
       </TextSection>
 

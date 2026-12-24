@@ -2,7 +2,7 @@ import type { Form, PackSize, UnitFamily } from "./units.ts";
 
 /** The amounts offered in the Amount control for one unit family, and how its unit price reads. */
 export interface AmountPresets {
-  /** Target amounts in the family's base unit: grams for weight, items for the rest. */
+  /** Target amounts in the family's base unit: grams for weight, millilitres for volume, items for the rest. */
   presets: readonly number[];
   /** The preset selected until the visitor picks another. */
   default: number;
@@ -18,6 +18,7 @@ export const AMOUNT_PRESETS: Record<UnitFamily, AmountPresets> = {
   count: { presets: [60, 120, 240], default: 120, unitBasis: 1, unitLabel: "capsule" },
   bars: { presets: [1, 12, 24], default: 12, unitBasis: 1, unitLabel: "bar" },
   drinks: { presets: [1, 12, 24], default: 12, unitBasis: 1, unitLabel: "drink" },
+  volume: { presets: [100, 250, 500, 1000], default: 500, unitBasis: 100, unitLabel: "100ml" },
 };
 
 const COUNT_NOUNS: Partial<Record<Form, string>> = {
@@ -75,7 +76,7 @@ export function unitPriceCents(priceCents: number, size: PackSize): number {
 }
 
 /**
- * Writes an amount the way a shopper would, ex. "250g", "1.2kg" or "90 softgels".
+ * Writes an amount the way a shopper would, ex. "250g", "1.2kg", "500ml" or "90 softgels".
  * Counts are called capsules unless the form says otherwise.
  */
 export function formatAmount(amount: number, family: UnitFamily, form?: Form | null): string {
@@ -88,6 +89,8 @@ export function formatAmount(amount: number, family: UnitFamily, form?: Form | n
       return amount === 1 ? "1 bar" : `${amount} bars`;
     case "drinks":
       return amount === 1 ? "1 drink" : `${amount} drinks`;
+    case "volume":
+      return amount < 1000 ? `${amount}ml` : `${Number((amount / 1000).toFixed(2))}L`;
   }
 }
 

@@ -63,6 +63,7 @@ const RANGES: Record<UnitFamily, [min: number, max: number]> = {
   count: [10, 1000],
   bars: [1, 100],
   drinks: [1, 100],
+  volume: [5, 5000],
 };
 
 const NUMBER = String.raw`(\d+(?:\.\d+)?)`;
@@ -157,11 +158,24 @@ function isAmbiguous(values: number[]): boolean {
   return new Set(values).size > 1;
 }
 
+/** Forms that can be a liquid sold by the bottle. A powder that states a volume is saying what it makes. */
+function canBeLiquid(form: Form | null | undefined): boolean {
+  return !form || form === "liquid" || form === "other";
+}
+
 /**
  * Reads a pack size out of a product or variant title. Dosages (mg, IU) and
  * serving counts are ignored. Returns null when the text holds no usable size.
+ *
+ * @param allowVolume Also reads a volume as the size of a liquid, ex. "500ml",
+ *   when the text states no weight or count. Off by default, since a shaker and
+ *   a serving state a volume too.
  */
-export function parsePackSize(text: string, form?: Form | null): ParsedPackSize | null {
+export function parsePackSize(
+  text: string,
+  form?: Form | null,
+  allowVolume = false,
+): ParsedPackSize | null {
   let rest = normalise(text);
   const flags = new Set<PackSizeFlag>();
 
@@ -277,6 +291,27 @@ export function parsePackSize(text: string, form?: Form | null): ParsedPackSize 
   if (packWeights.length > 0) {
     if (isAmbiguous(packWeights) || realWeights.length === 0) flags.add("ambiguous");
     return finish({ family: "weight", amount: largest(packWeights) }, multiplier);
+  }
+
+  if (!allowVolume || !canBeLiquid(form)) return null;
+
+  if (mlMultipack) {
+    return finish(
+      {
+        family: "volume",
+        amount: mlMultipack.count * mlMultipack.each.value,
+        each: mlMultipack.each,
+      },
+      multiplier,
+    );
+  }
+
+  if (volumes.length > 0) {
+    if (isAmbiguous(volumes)) flags.add("ambiguous");
+    const millilitres = largest(volumes);
+    const each: Measure | undefined =
+      multiplier > 1 ? { value: millilitres, unit: "ml" } : undefined;
+    return finish({ family: "volume", amount: millilitres, each }, multiplier);
   }
 
   return null;

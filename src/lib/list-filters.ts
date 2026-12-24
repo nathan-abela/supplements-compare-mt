@@ -78,6 +78,11 @@ export const SIZE_BUCKETS: Record<UnitFamily, SizeBucket[]> = {
     { id: "single", label: "Single drink", min: null, max: 2 },
     { id: "box", label: "Pack", min: 2, max: null },
   ],
+  volume: [
+    { id: "under-100", label: "Under 100ml", min: null, max: 100 },
+    { id: "100-500", label: "100-499ml", min: 100, max: 500 },
+    { id: "over-500", label: "500ml or more", min: 500, max: null },
+  ],
 };
 
 /** The brand as it sits in the URL, ex. "applied-nutrition". Null for a product without a brand. */

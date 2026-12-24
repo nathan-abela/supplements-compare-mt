@@ -78,7 +78,11 @@ const POWDER_CATEGORIES: ReadonlySet<CategoryId> = new Set([
   "amino-acids",
   "endurance",
 ]);
-const FAMILY_FORMS: Partial<Record<UnitFamily, Form>> = { bars: "bar", drinks: "drink" };
+const FAMILY_FORMS: Partial<Record<UnitFamily, Form>> = {
+  bars: "bar",
+  drinks: "drink",
+  volume: "liquid",
+};
 /** No bar, can or sachet in these shops sells for less than this. */
 const MIN_ITEM_CENTS = 40;
 /**
@@ -132,9 +136,19 @@ function withStatedItemSize(
 }
 
 /**
+ * The volume a liquid states, ex. "Collagen Liquid 500 ml", for a listing no
+ * other reading gave a size. Accessories are left out: a shaker's volume is
+ * what it holds, not what is sold.
+ */
+function liquidSize(whole: string, rule: OfferClassification): ParsedPackSize | null {
+  return rule.category === "accessories" ? null : parsePackSize(whole, rule.form, true);
+}
+
+/**
  * Reads the size from the pack's own label first, then from the product title
  * without the free gift it may name. A product sold by the item whose labels
- * name no form is read once more as the bar or drink its title says it is.
+ * name no form is read once more as the bar or drink its title says it is, and
+ * last of all as a liquid sold by its volume.
  */
 export function readPackSize(
   label: string,
@@ -148,7 +162,8 @@ export function readPackSize(
     withStatedItemSize(label ? parsePackSize(label, rule.form) : null, whole, rule.form) ??
     parsePackSize(whole, rule.form) ??
     (form !== rule.form ? parsePackSize(whole, form) : null) ??
-    singleItem(label, form);
+    singleItem(label, form) ??
+    liquidSize(whole, rule);
   if (!rule.containers) return parsed;
   if (!parsed && rule.form === "drink") {
     return { size: { family: "drinks", amount: rule.containers }, flags: [] };
@@ -182,7 +197,8 @@ function hintedSize(
 /** How many separate items a pack holds, 1 for a single tub or bottle. */
 function itemCount(size: PackSize): number {
   if (size.family === "bars" || size.family === "drinks") return size.amount;
-  return size.family === "weight" && size.each ? size.amount / size.each.value : 1;
+  const isMeasured = size.family === "weight" || size.family === "volume";
+  return isMeasured && size.each ? size.amount / size.each.value : 1;
 }
 
 /** True when a multiplied size costs less per gram or per capsule than anything sold that way. */

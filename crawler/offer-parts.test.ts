@@ -35,11 +35,30 @@ describe("readPackSize on a product sold singly or by the box", () => {
     });
   });
 
-  it("reads no size for a gel, an accessory or a product without a pack label", () => {
-    expect(readPackSize("Individual", "Endurance Elite Energy Gel Orange 60ml", rule())).toBeNull();
+  it("reads a gel as a liquid, not as a drink, and an accessory as nothing", () => {
+    const gel = readPackSize("Individual", "Endurance Elite Energy Gel Orange 60ml", rule());
+    expect(gel?.size).toEqual({ family: "volume", amount: 60 });
     const shaker = rule({ category: "accessories" });
     expect(readPackSize("Individual", "Leap Nutrition Shaker Blue 500mL", shaker)).toBeNull();
-    expect(readPackSize("", "Nutrend Collagen Liquid 500 ml", rule())).toBeNull();
+  });
+});
+
+describe("readPackSize on a liquid", () => {
+  it("sizes a bottle by its volume when nothing else is stated", () => {
+    expect(readPackSize("", "7Nutrition MCT OIL 400 ML", rule())?.size).toEqual({
+      family: "volume",
+      amount: 400,
+    });
+  });
+
+  it("leaves a shaker unsized, since its volume is what it holds", () => {
+    const shaker = rule({ category: "accessories", form: "other" });
+    expect(readPackSize("", "Applied Nutrition ABE Shaker Black 700ml", shaker)).toBeNull();
+  });
+
+  it("still counts a can as a drink", () => {
+    const can = rule({ category: "drinks", form: "drink" });
+    expect(readPackSize("", "ABE Energy Drink 330ml", can)?.size.family).toBe("drinks");
   });
 });
 

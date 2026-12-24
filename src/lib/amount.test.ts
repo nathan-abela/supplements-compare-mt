@@ -83,6 +83,14 @@ describe("formatAmount", () => {
     expect(formatAmount(1, "drinks")).toBe("1 drink");
     expect(formatAmount(24, "drinks")).toBe("24 drinks");
   });
+
+  it.each([
+    [60, "60ml"],
+    [1000, "1L"],
+    [1200, "1.2L"],
+  ])("writes %d millilitres as %s", (amount, label) => {
+    expect(formatAmount(amount, "volume")).toBe(label);
+  });
 });
 
 describe("makeUp", () => {

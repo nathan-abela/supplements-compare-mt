@@ -172,3 +172,31 @@ describe("borrowSizes on a snack one shop weighs and another counts", () => {
     expect(borrowSizes(offers)).toEqual(offers);
   });
 });
+
+describe("borrowSizes on a shot one shop measures and another counts", () => {
+  const counted: Offer = offer("malta-elite-supps", 265, {
+    form: "drink",
+    packSize: { family: "drinks", amount: 1, each: { value: 60, unit: "ml" } },
+    productKey: "applied-nutrition-abe-shot-1-drink-60ml",
+  });
+  const measured = (millilitres: number): Offer =>
+    offer("protein-malta", 265, {
+      form: "liquid",
+      packSize: { family: "volume", amount: millilitres },
+      productKey: `applied-nutrition-abe-shot-${millilitres}ml`,
+    });
+
+  it("counts the volume as one drink of that size", () => {
+    const [, shot] = borrowSizes([counted, measured(60)]);
+    expect(shot).toMatchObject({
+      packSize: counted.packSize,
+      packSizeFlags: ["borrowed"],
+      productKey: counted.productKey,
+    });
+  });
+
+  it("leaves the volume alone when no single drink holds the same", () => {
+    const offers = [counted, measured(480)];
+    expect(borrowSizes(offers)).toEqual(offers);
+  });
+});

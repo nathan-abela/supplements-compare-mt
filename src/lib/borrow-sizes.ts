@@ -16,6 +16,15 @@ const FAMILY_OF_FORM: Partial<Record<Form, UnitFamily>> = {
   gummies: "count",
 };
 
+/**
+ * What a size with no item count can turn out to be: a weight is one bar, a
+ * volume one drink, when another shop sells the product as that single item.
+ */
+const SINGLE_ITEM_OF: Partial<Record<UnitFamily, { family: UnitFamily; unit: "g" | "ml" }>> = {
+  weight: { family: "bars", unit: "g" },
+  volume: { family: "drinks", unit: "ml" },
+};
+
 /** The product key without its pack size, which is all an unsized listing has. */
 function nameKey(offer: Offer): string | null {
   if (!offer.productKey || !offer.packSize) return offer.productKey;
@@ -72,6 +81,27 @@ function sourceFor(offer: Offer, listed: Offer[], isOnlyUnsized: boolean): Offer
   );
 }
 
+interface Named {
+  offer: Offer;
+  /** The offer's product key without its pack size. */
+  key: string;
+}
+
+function named(offers: Offer[]): Named[] {
+  return offers.flatMap((offer) => {
+    const key = nameKey(offer);
+    return key ? [{ offer, key }] : [];
+  });
+}
+
+/** The listings whose size can be trusted, by product name. */
+function sizedByName(listings: Named[]): Map<string, Named[]> {
+  return Map.groupBy(
+    listings.filter(({ offer }) => offer.packSize && offer.packSizeFlags.length === 0),
+    ({ key }) => key,
+  );
+}
+
 /**
  * Gives a listing that states no pack size the size of the same product listed
  * elsewhere, with the `borrowed` flag and that listing's product key. Snapshot
@@ -86,32 +116,27 @@ function sourceFor(offer: Offer, listed: Offer[], isOnlyUnsized: boolean): Offer
  *
  * A listing that counts bars or drinks borrows only the size of one item, ex.
  * "1 bar" becomes "1 bar of 55g", so it meets the shops that state both. A
- * listing that states only a weight becomes one item when the same product is
- * sold elsewhere as one item of that weight, ex. "55g" becomes "1 bar of 55g".
+ * listing that states only a weight or a volume becomes one item when the same
+ * product is sold elsewhere as one item of that size, ex. "55g" becomes "1 bar
+ * of 55g" and "60ml" becomes "1 drink of 60ml".
  */
 export function borrowSizes(offers: Offer[]): Offer[] {
-  const named = offers.flatMap((offer) => {
-    const key = nameKey(offer);
-    return key ? [{ offer, key }] : [];
-  });
-  const sizedByKey = Map.groupBy(
-    named.filter(({ offer }) => offer.packSize && offer.packSizeFlags.length === 0),
-    ({ key }) => key,
+  const stated = sizedByName(named(offers));
+  // Single items are settled first. Left as a weight or a volume, they would
+  // disagree with the item sizes an unsized listing of the product may borrow.
+  const settled = offers.map((offer) =>
+    offer.packSize ? (asSingleItem(offer, offer.packSize, stated) ?? offer) : offer,
   );
+  const listings = named(settled);
+  const sizedByKey = sizedByName(listings);
   const unsizedInShop = Map.groupBy(
-    named.filter(({ offer }) => !offer.packSize),
+    listings.filter(({ offer }) => !offer.packSize),
     ({ offer, key }) => `${offer.shop} ${key}`,
   );
 
-  return offers.map((offer) => {
+  return settled.map((offer) => {
     if (!offer.productKey) return offer;
-    if (offer.packSize) {
-      return (
-        withItemSize(offer, offer.packSize, sizedByKey) ??
-        asSingleItem(offer, offer.packSize, sizedByKey) ??
-        offer
-      );
-    }
+    if (offer.packSize) return withItemSize(offer, offer.packSize, sizedByKey) ?? offer;
     const sized = sizedByKey.get(offer.productKey)?.map((entry) => entry.offer);
     if (!sized) return offer;
     const isOnlyUnsized = unsizedInShop.get(`${offer.shop} ${offer.productKey}`)?.length === 1;
@@ -152,15 +177,16 @@ function asSingleItem(
   sizedByKey: Map<string, { offer: Offer }[]>,
 ): Offer | null {
   const key = nameKey(offer);
-  if (size.family !== "weight" || size.each || offer.packSizeFlags.length > 0 || !key) return null;
+  const item = SINGLE_ITEM_OF[size.family];
+  if (!item || size.each || offer.packSizeFlags.length > 0 || !key) return null;
   const packSize = sizedByKey
     .get(key)
     ?.map((entry) => entry.offer.packSize)
     .find(
       (other) =>
-        other?.family === "bars" &&
+        other?.family === item.family &&
         other.amount === 1 &&
-        other.each?.unit === "g" &&
+        other.each?.unit === item.unit &&
         other.each.value === size.amount,
     );
   if (!packSize) return null;

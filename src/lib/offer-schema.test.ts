@@ -38,7 +38,7 @@ describe("OfferSchema", () => {
     ["a compare-at price that is not above the price", { compareAtCents: 1799 }],
     ["a relative url", { url: "/products/creatine" }],
     ["a category that is not a slug", { category: "Pre Workout" }],
-    ["an unknown unit family", { packSize: { family: "volume", amount: 500 } }],
+    ["an unknown unit family", { packSize: { family: "length", amount: 500 } }],
   ])("rejects %s", (_name, patch) => {
     expect(OfferSchema.safeParse({ ...offer, ...patch }).success).toBe(false);
   });

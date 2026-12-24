@@ -212,6 +212,40 @@ describe("titles from the first crawl", () => {
   });
 });
 
+describe("parsePackSize with volumes allowed", () => {
+  it.each([
+    ["Nutrend Collagen Liquid 500 ml", 500],
+    ["Original Silicium G7 Dynamised 1L", 1000],
+    ["BetterYou Iron Daily Oral Spray 10mg – 25ml", 25],
+  ])("reads %s as a liquid of that volume", (title, millilitres) => {
+    expect(parsePackSize(title, null, true)).toEqual({
+      size: { family: "volume", amount: millilitres },
+      flags: [],
+      detectedForm: undefined,
+    });
+  });
+
+  it("reads nothing from a lone volume unless asked to", () => {
+    expect(parsePackSize("Nutrend Collagen Liquid 500 ml")).toBeNull();
+  });
+
+  it("multiplies a box of sachets and keeps the size of one", () => {
+    expect(parsePackSize("Energy Gel Orange 60ml Box of 20", null, true)).toMatchObject({
+      size: { family: "volume", amount: 1200, each: { value: 60, unit: "ml" } },
+      flags: ["multiplier"],
+    });
+  });
+
+  it("still prefers a weight or a count the text states", () => {
+    expect(parsePackSize("Creatine 500g makes 5L", null, true)?.size.family).toBe("weight");
+    expect(parsePackSize("Omega 3 90 softgels 500ml", null, true)?.size.family).toBe("count");
+  });
+
+  it("takes a powder's volume for what it makes, not what it holds", () => {
+    expect(parsePackSize("Isotonic Drink Mix makes 10L", "powder", true)).toBeNull();
+  });
+});
+
 describe("itemFormOf", () => {
   it("reads a bar or a drink from a title, and takes a volume for a drink", () => {
     expect(itemFormOf("Nutrend Voltage Energy Bars")).toBe("bar");

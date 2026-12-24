@@ -60,6 +60,8 @@ const FORMS_WITHOUT_FLAVOUR = new Set<Offer["form"]>(["capsules", "tablets", "so
 /** Capsules name ingredients, ex. "Cranberry", where powders and bars name flavours. */
 function canHaveFlavour(source: ProductSource): boolean {
   if (FORMS_WITHOUT_FLAVOUR.has(source.form)) return false;
+  // Drops and tinctures name plants, ex. "Black Walnut", as capsules do.
+  if (source.packSize?.family === "volume") return source.category !== "vitamins";
   if (source.packSize) return source.packSize.family !== "count";
   return source.form !== null || source.category !== "vitamins";
 }
