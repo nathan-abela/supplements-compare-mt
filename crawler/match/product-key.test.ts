@@ -191,6 +191,60 @@ describe("identifyProduct", () => {
     ).toBe("leap-nutrition-cre-ahead-1kg");
   });
 
+  it("brings together names that shops write differently", () => {
+    const pills = (brand: string): Partial<ProductSource> => ({
+      brand,
+      category: "vitamins",
+      form: "capsules",
+      packSize: capsules(90),
+    });
+    const loose: Partial<ProductSource> = { form: null, packSize: null };
+    const pairs: [string, string, Partial<ProductSource>][] = [
+      [
+        "AN Green Multi Vitamin Complex",
+        "Applied Nutrition Greens Multivitamin",
+        pills("Applied Nutrition"),
+      ],
+      ["QNT Skinny Lipitek 90 Caps", "QNT Easy Body Lipitek 90 Caps", pills("QNT")],
+      [
+        "QNT Metapure Mass Vanilla 1815g",
+        "QNT Metapure Whey Isolate Gainer – 1815g",
+        { brand: "QNT", packSize: grams(1815) },
+      ],
+      [
+        "Myprotein Impact Creatine Unflavoured Powder 500g",
+        "MyProtein Creatine Monohydrate 500g",
+        { brand: "MyProtein", packSize: grams(500) },
+      ],
+      ["Marine Collagen Gel Citrus", "Applied Nutrition Liquid Marine Collagen", loose],
+      [
+        "TBJP - Prepare Pro Pre-Workout",
+        "Trained by JP Nutrition – PrePare Pro",
+        { ...loose, brand: "Trained by JP" },
+      ],
+    ];
+    for (const [a, b, patch] of pairs) expect(keyOf(a, patch), a).toBe(keyOf(b, patch));
+  });
+
+  it("keeps a stim-free, vegan or differently dosed product apart from its lookalike", () => {
+    const unsized = { form: null, packSize: null };
+    const pairs: [string, string, Partial<ProductSource>][] = [
+      [
+        "TBJP Pumpage",
+        "TBJP Pumpage Stim Free Pre-Workout",
+        { ...unsized, brand: "Trained by JP" },
+      ],
+      [
+        "QNT Protein Wafer 35g",
+        "QNT Vegan Protein Wafer 35g",
+        { brand: "QNT", packSize: grams(35) },
+      ],
+      ["Nutrend MagnesLife", "Nutrend Magneslife Strong", { ...unsized, brand: "Nutrend" }],
+      ["AN Velocity Fuel Breathe Gel", "AN Velocity Fuel Energy Gel", unsized],
+    ];
+    for (const [a, b, patch] of pairs) expect(keyOf(a, patch), a).not.toBe(keyOf(b, patch));
+  });
+
   it("drops the list of sizes a product comes in, and keeps a strength in brackets", () => {
     const myProtein = { brand: "MyProtein", category: "creatine" as const };
     expect(
