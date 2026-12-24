@@ -23,6 +23,7 @@ import { ALL_CATEGORIES, amountValue, ProductSearchSchema, resolveAmount } from 
 import { sizeLabel } from "#/lib/product-list";
 import { cheaperSize, firstSeen, shopRows, sizeRows, sizesOf } from "#/lib/product-page";
 import { loadCatalogue } from "#/load-catalogue";
+import { loadFlavourPictures } from "#/load-flavour-pictures";
 import { loadHistory } from "#/load-history";
 
 const SITE = "Supplement Prices Malta";
@@ -31,14 +32,22 @@ export const Route = createFileRoute("/p/$key")({
   ssr: false,
   validateSearch: ProductSearchSchema,
   loader: async ({ params }) => {
-    const catalogue = await loadCatalogue();
+    const [catalogue, flavourPictures] = await Promise.all([
+      loadCatalogue(),
+      loadFlavourPictures(),
+    ]);
     const product = catalogue.products.find((candidate) => candidate.key === params.key) ?? null;
     const histories = await Promise.all(
       (product?.shops ?? []).map(
         async ({ shop, id }) => (await loadHistory(shop)).offers[id] ?? [],
       ),
     );
-    return { catalogue, product, firstSeenAt: firstSeen(histories) };
+    return {
+      catalogue,
+      product,
+      pictures: flavourPictures[params.key] ?? null,
+      firstSeenAt: firstSeen(histories),
+    };
   },
   head: ({ loaderData }) => {
     const product = loaderData?.product;
@@ -79,7 +88,7 @@ function ProductPending(): React.ReactNode {
 }
 
 function ProductPage(): React.ReactNode {
-  const { catalogue, product, firstSeenAt } = Route.useLoaderData();
+  const { catalogue, product, pictures, firstSeenAt } = Route.useLoaderData();
   const search = <ListSearchField />;
   const categories = useMemo(() => categoryEntries(catalogue), [catalogue]);
 
@@ -106,7 +115,12 @@ function ProductPage(): React.ReactNode {
       search={search}
       footer={<ShelfFooter catalogue={catalogue} />}
     >
-      <ProductView catalogue={catalogue} product={product} firstSeenAt={firstSeenAt} />
+      <ProductView
+        catalogue={catalogue}
+        product={product}
+        pictures={pictures}
+        firstSeenAt={firstSeenAt}
+      />
     </Shell>
   );
 }
@@ -136,11 +150,18 @@ function BackLink({ product }: { product: Product }): React.ReactNode {
 interface ProductViewProps {
   catalogue: Catalogue;
   product: Product;
+  /** A picture per flavour. Null when the product has none. */
+  pictures: Record<string, string> | null;
   /** The day the product was first seen at any shop, as an ISO date. */
   firstSeenAt: string | null;
 }
 
-function ProductView({ catalogue, product, firstSeenAt }: ProductViewProps): React.ReactNode {
+function ProductView({
+  catalogue,
+  product,
+  pictures,
+  firstSeenAt,
+}: ProductViewProps): React.ReactNode {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const { packSize } = product;
@@ -169,6 +190,7 @@ function ProductView({ catalogue, product, firstSeenAt }: ProductViewProps): Rea
         <ProductSummary
           key={product.key}
           product={product}
+          pictures={pictures}
           best={shops[0]}
           cheaper={cheaperSize(sizes, product.key)}
           presets={presets}

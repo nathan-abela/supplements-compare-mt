@@ -77,6 +77,8 @@ function FlavourPictures({
 
 interface ProductSummaryProps {
   product: Product;
+  /** A picture per flavour. Null when the product has none. */
+  pictures: Record<string, string> | null;
   /** The cheapest shop's row, which the verdict is about. */
   best: ShopRow;
   /** Another size of the product that reaches the amount for less, if there is one. */
@@ -90,6 +92,7 @@ interface ProductSummaryProps {
 /** What the product is and what it costs today: picture, name, amount control, verdict and the way out. */
 export function ProductSummary({
   product,
+  pictures,
   best,
   cheaper,
   presets,
@@ -101,7 +104,6 @@ export function ProductSummary({
   const shop = shopById(price.shop).name;
   const size = sizeLabel(product);
   const flavour = flavourNote(product);
-  const pictures = product.flavourPictures;
   const [picked, setPicked] = useState<string | null>(null);
   const [peeked, setPeeked] = useState<string | null>(null);
   const shown = peeked ?? picked;

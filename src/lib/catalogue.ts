@@ -38,11 +38,6 @@ export interface Product {
   packSize: PackSize | null;
   /** Every flavour any shop lists, in alphabetical order. */
   flavours: string[];
-  /**
-   * A picture per flavour, by its name in `flavours`. Left out unless at
-   * least two flavours have pictures that differ.
-   */
-  flavourPictures?: Record<string, string>;
   /** A shop's picture that may be loaded, see `thumbnailUrl`. */
   imageUrl: string | null;
   /** One entry per shop, the cheapest shop with stock first. */
@@ -50,6 +45,13 @@ export interface Product {
   /** How many listings were folded into this product. */
   offerCount: number;
 }
+
+/**
+ * A picture per flavour, by product key and then by the flavour's name in
+ * `flavours`. A product is left out unless at least two of its flavours have
+ * pictures that differ.
+ */
+export type FlavourPicturesByProduct = Partial<Record<string, Record<string, string>>>;
 
 export interface Catalogue {
   products: Product[];
@@ -190,8 +192,6 @@ function toProduct(key: string, offers: Offer[]): Product {
   const [first] = offers;
   const slug = nameSlug(first, key);
   const titles = offers.map((offer) => offer.title);
-  const flavours = flavoursOf(offers);
-  const flavourPictures = flavourPicturesOf(offers, flavours);
   return {
     key,
     brand: first.brand,
@@ -199,8 +199,7 @@ function toProduct(key: string, offers: Offer[]): Product {
     category: mostCommon(offers.map((offer) => offer.category)),
     form: mostCommon(offers.map((offer) => offer.form)),
     packSize: isDoubtful(first) ? null : first.packSize,
-    flavours,
-    ...(flavourPictures && { flavourPictures }),
+    flavours: flavoursOf(offers),
     imageUrl: pictureOf(offers),
     shops: toShopPrices(offers),
     offerCount: offers.length,
@@ -217,16 +216,31 @@ function pictureOf(offers: Offer[]): string | null {
   );
 }
 
+/** Every shop's listings by the key of the product they are folded into. */
+function listingsByProduct(snapshots: ShopSnapshot[]): Map<string, Offer[]> {
+  const offers = borrowSizes(snapshots.flatMap((snapshot) => snapshot.offers));
+  return Map.groupBy(offers, (offer) =>
+    offer.productKey && !isDoubtful(offer) ? offer.productKey : offer.id,
+  );
+}
+
+/** Kept out of `Catalogue` because only a product page shows these pictures. */
+export function buildFlavourPictures(snapshots: ShopSnapshot[]): FlavourPicturesByProduct {
+  const byProduct: FlavourPicturesByProduct = {};
+  for (const [key, offers] of listingsByProduct(snapshots)) {
+    const pictures = flavourPicturesOf(offers, flavoursOf(offers));
+    if (pictures) byProduct[key] = pictures;
+  }
+  return byProduct;
+}
+
 /**
  * Folds every shop's listings into products: one per product key, so the same
  * product in the same pack size is one entry however many shops and flavours
  * list it. A listing without a key, or with a pack size in doubt, stays on its own.
  */
 export function buildCatalogue(snapshots: ShopSnapshot[]): Catalogue {
-  const offers = borrowSizes(snapshots.flatMap((snapshot) => snapshot.offers));
-  const groups = Map.groupBy(offers, (offer) =>
-    offer.productKey && !isDoubtful(offer) ? offer.productKey : offer.id,
-  );
+  const groups = listingsByProduct(snapshots);
   const productKeys: Record<string, string> = {};
   const productKeysByListing: Catalogue["productKeysByListing"] = {};
   for (const [key, group] of groups) {

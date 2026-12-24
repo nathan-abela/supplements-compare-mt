@@ -30,7 +30,7 @@ Run `pnpm check`, `pnpm test run` and `pnpm build` before calling a change done.
 - `data/bundle-contents.json` - what each bundle holds, written by hand from the shop's own description. `pnpm normalise` copies it into the snapshots, and a bundle left out of it has no contents.
 - `data/raw` - the feeds as fetched, git-ignored. `pnpm normalise` reads them.
 - `data/review` - reports for a person to read, git-ignored. `pnpm review` writes them. `data/review/previous` holds each shop's snapshot from the crawl before the latest, which the changes report compares against.
-- `catalogue-plugin.ts` - builds the snapshots into one catalogue with the site, served as `virtual:catalogue`. `src/lib/catalogue-file.ts` leaves out what the browser can work out or never reads, and puts it back after loading. A new reader of `productKeys` must check `packCatalogue` first, since it keeps only the listings bundles hold.
+- `catalogue-plugin.ts` - builds the snapshots into one catalogue with the site, served as `virtual:catalogue`. It also serves `virtual:flavour-pictures`, the picture of each flavour, which `src/load-flavour-pictures.ts` loads for product pages only. `src/lib/catalogue-file.ts` leaves out what the browser can work out or never reads, and puts it back after loading. A new reader of `productKeys` must check `packCatalogue` first, since it keeps only the listings bundles hold.
 
 ## Crawling rules
 

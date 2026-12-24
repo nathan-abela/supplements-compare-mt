@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { buildCatalogue, displayName } from "./catalogue.ts";
+import { buildCatalogue, buildFlavourPictures, displayName } from "./catalogue.ts";
 import type { Offer, ShopSnapshot } from "./offer-schema.ts";
 import type { ShopId } from "./shops.ts";
 
@@ -72,7 +72,9 @@ describe("buildCatalogue on flavours", () => {
   const flavoured = (name: string, imageUrl: string | null, priceCents = 6325): Offer =>
     offer("protein-malta", priceCents, { flavours: [{ name, inStock: true }], imageUrl });
   const picturesOf = (...offers: Offer[]): Record<string, string> | undefined =>
-    buildCatalogue([snapshot("protein-malta", "2026-12-23", offers)]).products[0].flavourPictures;
+    buildFlavourPictures([snapshot("protein-malta", "2026-12-23", offers)])[
+      "applied-nutrition-critical-whey-2kg"
+    ];
 
   it("gives each flavour the picture of the listing that sells it alone", () => {
     const pictures = picturesOf(
