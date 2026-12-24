@@ -124,6 +124,7 @@ function ListPage(): React.ReactNode {
   const { cat, q, form, shop, brand, size, price, stock, sale } = search;
   const navigate = Route.useNavigate();
   const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const [isTypingLink, setIsTypingLink] = useState(false);
   const takesFocus = useRouterState({ select: (state) => state.location.state.focusSearch });
   const isPhone = useMediaQuery("(max-width: 47.99rem)");
 
@@ -186,7 +187,7 @@ function ListPage(): React.ReactNode {
     [catalogue.bundles, isUnknownLink, q],
   );
 
-  if (linked?.length === 1) {
+  if (linked?.length === 1 && !isTypingLink) {
     return <Navigate to="/p/$key" params={{ key: linked[0].key }} replace />;
   }
   if (linkedBundle) {
@@ -205,7 +206,11 @@ function ListPage(): React.ReactNode {
         <SearchField
           value={q ?? ""}
           takesFocus={takesFocus}
-          onChange={(text) => update({ q: text.trim() || undefined })}
+          onChange={(text, isPasted) => {
+            setIsTypingLink(!isPasted);
+            update({ q: text.trim() || undefined });
+          }}
+          onSubmit={() => setIsTypingLink(false)}
         />
       }
       filters={
