@@ -81,6 +81,18 @@ describe("borrowSizes", () => {
     ).toBeUndefined();
   });
 
+  it("picks the size sold at the listing's exact price when the sized listings disagree", () => {
+    const tub = sized("malta-elite-supps", 2999, {
+      packSize: { family: "count", amount: 120 },
+      productKey: "applied-nutrition-vitality-vitamin-d3-vitamin-k2-120-count",
+    });
+    const listed = [sized("malta-elite-supps", 1750), tub];
+    expect(borrowed([...listed, offer("protein-malta", 1750)])).toMatchObject({
+      packSize: CAPSULES_60,
+    });
+    expect(borrowed([...listed, offer("protein-malta", 1899)])).toBeUndefined();
+  });
+
   it("borrows nothing that does not fit the form, or from a flagged size", () => {
     const powder = offer("protein-malta", 1750, { form: "powder" });
     expect(borrowed([sized("malta-elite-supps", 1750), powder])).toBeUndefined();
@@ -91,5 +103,43 @@ describe("borrowSizes", () => {
   it("leaves offers that have a size as they are", () => {
     const offers = [sized("malta-elite-supps", 1750), sized("protein-malta", 1750)];
     expect(borrowSizes(offers)).toEqual(offers);
+  });
+});
+
+describe("borrowSizes on bars counted without a weight", () => {
+  const bar = (shop: ShopId, priceCents: number, amount: number, grams?: number): Offer =>
+    offer(shop, priceCents, {
+      form: "bar",
+      packSize: {
+        family: "bars",
+        amount,
+        ...(grams && { each: { value: grams, unit: "g" as const } }),
+      },
+      productKey: `nutrend-protein-bar-${amount === 1 ? "1-bar" : `${amount}-bars`}${grams ? `-${grams}g` : ""}`,
+    });
+
+  it("gives a single bar and a box the weight other listings state", () => {
+    const [, single, box] = borrowSizes([
+      bar("protein-malta", 185, 1, 55),
+      bar("malta-elite-supps", 185, 1),
+      bar("malta-elite-supps", 4440, 24),
+    ]);
+    expect(single).toMatchObject({
+      packSize: { family: "bars", amount: 1, each: { value: 55, unit: "g" } },
+      packSizeFlags: ["borrowed"],
+      productKey: "nutrend-protein-bar-1-bar-55g",
+    });
+    expect(box.productKey).toBe("nutrend-protein-bar-24-bars-55g");
+  });
+
+  it("borrows no weight when the listings state two, or none sells a bar near this price", () => {
+    const twoWeights = [
+      bar("protein-malta", 185, 1, 55),
+      bar("protein-malta", 185, 1, 65),
+      bar("malta-elite-supps", 185, 1),
+    ];
+    expect(borrowSizes(twoWeights)).toEqual(twoWeights);
+    const farInPrice = [bar("protein-malta", 285, 1, 85), bar("malta-elite-supps", 175, 1)];
+    expect(borrowSizes(farInPrice)).toEqual(farInPrice);
   });
 });

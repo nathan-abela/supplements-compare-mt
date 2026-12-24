@@ -1,6 +1,6 @@
 import type { Offer } from "./offer-schema.ts";
 import { packSizeSlug } from "./units.ts";
-import type { Form, UnitFamily } from "./units.ts";
+import type { Form, PackSize, UnitFamily } from "./units.ts";
 
 /** Shops price the same pack within this ratio of each other, ex. J Supps under the rest. */
 const MAX_PRICE_RATIO = 1.4;
@@ -28,14 +28,42 @@ function isCloseInPrice(a: Offer, b: Offer): boolean {
   return high.priceCents <= low.priceCents * MAX_PRICE_RATIO;
 }
 
+function pricePerItem(offer: Offer, size: PackSize): number {
+  return offer.priceCents / size.amount;
+}
+
+/**
+ * The weight or volume of one item, for a listing that counts bars or drinks
+ * without saying how big each is. It is taken from the listings of the same
+ * product that do say, when they all say the same and one of them sells an
+ * item at a price close to this listing's.
+ */
+function itemSizeFor(offer: Offer, size: PackSize, sized: Offer[]): PackSize["each"] {
+  const stated = sized.flatMap((candidate) => {
+    const from = candidate.packSize;
+    return from?.family === size.family && from.each ? [{ candidate, from, each: from.each }] : [];
+  });
+  const distinct = new Set(stated.map(({ each }) => `${each.value}${each.unit}`));
+  if (distinct.size !== 1) return undefined;
+  const mine = pricePerItem(offer, size);
+  return stated.find(({ candidate, from }) => {
+    const theirs = pricePerItem(candidate, from);
+    return Math.max(mine, theirs) <= Math.min(mine, theirs) * MAX_PRICE_RATIO;
+  })?.each;
+}
+
+function agreeOnSize(offers: Offer[]): boolean {
+  return new Set(offers.map((offer) => JSON.stringify(offer.packSize))).size === 1;
+}
+
 /** The sized listing to copy from, or undefined when the evidence is too thin. */
-function sourceFor(offer: Offer, sized: Offer[], isOnlyUnsized: boolean): Offer | undefined {
-  const sizes = new Set(sized.map((candidate) => JSON.stringify(candidate.packSize)));
-  if (sizes.size !== 1) return undefined;
+function sourceFor(offer: Offer, listed: Offer[], isOnlyUnsized: boolean): Offer | undefined {
+  const samePrice = (candidate: Offer): boolean => candidate.priceCents === offer.priceCents;
+  const sized = agreeOnSize(listed) ? listed : listed.filter(samePrice);
+  if (sized.length === 0 || !agreeOnSize(sized)) return undefined;
   const family = offer.form ? FAMILY_OF_FORM[offer.form] : undefined;
   if (family && family !== sized[0]?.packSize?.family) return undefined;
 
-  const samePrice = (candidate: Offer): boolean => candidate.priceCents === offer.priceCents;
   const inShop = sized.filter((candidate) => candidate.shop === offer.shop);
   if (inShop.length > 0) return inShop.find(samePrice);
   return (
@@ -50,10 +78,14 @@ function sourceFor(offer: Offer, sized: Offer[], isOnlyUnsized: boolean): Offer 
  * files only hold what a shop states, so this runs on offers after loading.
  *
  * A size is borrowed only when every sized listing of the product agrees on
- * it and it fits the listing's form. Next to a sized listing in its own shop,
+ * it, or every one at this listing's exact price does, and it fits the
+ * listing's form. Next to a sized listing in its own shop,
  * the price must be equal, since a different price there means a different
  * pack. Against other shops, the price must be equal or, for a shop's only
  * unsized listing of the product, close.
+ *
+ * A listing that counts bars or drinks borrows only the size of one item, ex.
+ * "1 bar" becomes "1 bar of 55g", so it meets the shops that state both.
  */
 export function borrowSizes(offers: Offer[]): Offer[] {
   const named = offers.flatMap((offer) => {
@@ -70,7 +102,8 @@ export function borrowSizes(offers: Offer[]): Offer[] {
   );
 
   return offers.map((offer) => {
-    if (offer.packSize || !offer.productKey) return offer;
+    if (!offer.productKey) return offer;
+    if (offer.packSize) return withItemSize(offer, offer.packSize, sizedByKey) ?? offer;
     const sized = sizedByKey.get(offer.productKey)?.map((entry) => entry.offer);
     if (!sized) return offer;
     const isOnlyUnsized = unsizedInShop.get(`${offer.shop} ${offer.productKey}`)?.length === 1;
@@ -83,4 +116,24 @@ export function borrowSizes(offers: Offer[]): Offer[] {
       productKey: source.productKey,
     };
   });
+}
+
+function withItemSize(
+  offer: Offer,
+  size: PackSize,
+  sizedByKey: Map<string, { offer: Offer }[]>,
+): Offer | null {
+  const isItems = size.family === "bars" || size.family === "drinks";
+  const key = nameKey(offer);
+  if (!isItems || size.each || offer.packSizeFlags.length > 0 || !key) return null;
+  const sized = sizedByKey.get(key)?.map((entry) => entry.offer) ?? [];
+  const each = itemSizeFor(offer, size, sized);
+  if (!each) return null;
+  const packSize: PackSize = { ...size, each };
+  return {
+    ...offer,
+    packSize,
+    packSizeFlags: ["borrowed"],
+    productKey: `${key}-${packSizeSlug(packSize)}`,
+  };
 }
