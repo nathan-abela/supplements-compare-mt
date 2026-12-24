@@ -85,7 +85,9 @@ function sourceFor(offer: Offer, listed: Offer[], isOnlyUnsized: boolean): Offer
  * unsized listing of the product, close.
  *
  * A listing that counts bars or drinks borrows only the size of one item, ex.
- * "1 bar" becomes "1 bar of 55g", so it meets the shops that state both.
+ * "1 bar" becomes "1 bar of 55g", so it meets the shops that state both. A
+ * listing that states only a weight becomes one item when the same product is
+ * sold elsewhere as one item of that weight, ex. "55g" becomes "1 bar of 55g".
  */
 export function borrowSizes(offers: Offer[]): Offer[] {
   const named = offers.flatMap((offer) => {
@@ -103,7 +105,13 @@ export function borrowSizes(offers: Offer[]): Offer[] {
 
   return offers.map((offer) => {
     if (!offer.productKey) return offer;
-    if (offer.packSize) return withItemSize(offer, offer.packSize, sizedByKey) ?? offer;
+    if (offer.packSize) {
+      return (
+        withItemSize(offer, offer.packSize, sizedByKey) ??
+        asSingleItem(offer, offer.packSize, sizedByKey) ??
+        offer
+      );
+    }
     const sized = sizedByKey.get(offer.productKey)?.map((entry) => entry.offer);
     if (!sized) return offer;
     const isOnlyUnsized = unsizedInShop.get(`${offer.shop} ${offer.productKey}`)?.length === 1;
@@ -130,6 +138,32 @@ function withItemSize(
   const each = itemSizeFor(offer, size, sized);
   if (!each) return null;
   const packSize: PackSize = { ...size, each };
+  return {
+    ...offer,
+    packSize,
+    packSizeFlags: ["borrowed"],
+    productKey: `${key}-${packSizeSlug(packSize)}`,
+  };
+}
+
+function asSingleItem(
+  offer: Offer,
+  size: PackSize,
+  sizedByKey: Map<string, { offer: Offer }[]>,
+): Offer | null {
+  const key = nameKey(offer);
+  if (size.family !== "weight" || size.each || offer.packSizeFlags.length > 0 || !key) return null;
+  const packSize = sizedByKey
+    .get(key)
+    ?.map((entry) => entry.offer.packSize)
+    .find(
+      (other) =>
+        other?.family === "bars" &&
+        other.amount === 1 &&
+        other.each?.unit === "g" &&
+        other.each.value === size.amount,
+    );
+  if (!packSize) return null;
   return {
     ...offer,
     packSize,

@@ -143,3 +143,32 @@ describe("borrowSizes on bars counted without a weight", () => {
     expect(borrowSizes(farInPrice)).toEqual(farInPrice);
   });
 });
+
+describe("borrowSizes on a snack one shop weighs and another counts", () => {
+  const counted = (grams: number): Offer =>
+    offer("malta-elite-supps", 315, {
+      form: "bar",
+      packSize: { family: "bars", amount: 1, each: { value: grams, unit: "g" } },
+      productKey: `beketo-low-carb-croissant-1-bar-${grams}g`,
+    });
+  const weighed = (priceCents: number): Offer =>
+    offer("protein-malta", priceCents, {
+      form: "other",
+      packSize: { family: "weight", amount: 55 },
+      productKey: "beketo-low-carb-croissant-55g",
+    });
+
+  it("counts the weighed listing as one item of that weight, at any price", () => {
+    const [, joined] = borrowSizes([counted(55), weighed(197)]);
+    expect(joined).toMatchObject({
+      packSize: { family: "bars", amount: 1, each: { value: 55, unit: "g" } },
+      packSizeFlags: ["borrowed"],
+      productKey: "beketo-low-carb-croissant-1-bar-55g",
+    });
+  });
+
+  it("leaves the weight alone when no single item weighs the same", () => {
+    const offers = [counted(50), weighed(315)];
+    expect(borrowSizes(offers)).toEqual(offers);
+  });
+});
