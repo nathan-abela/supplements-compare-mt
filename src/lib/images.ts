@@ -5,16 +5,25 @@ const SHOPIFY_HOST = "cdn.shopify.com";
 const WIX_HOST = "static.wixstatic.com";
 const WIX_SIZE = /\/v1\/(fit|fill)\/w_\d+,h_\d+/;
 
-/** Shops that serve pictures from their own server, loaded only at the small size they made. */
-const SHOP_HOSTS = new Set(["maltaelitesupps.com"]);
-/** How WordPress names a resized copy, ex. "whey-300x300.webp". */
+/**
+ * Shops that serve pictures from their own server, loaded only at the small
+ * size they made. By domain, whether or not the shop writes "www" before it.
+ */
+const SHOP_HOSTS = new Set(["maltaelitesupps.com", "supplementsmalta.com", "maltanutrition.com"]);
+/** How WordPress and OpenCart name a resized copy, ex. "whey-300x300.webp". */
 const RESIZED_COPY = /-(\d+)x(\d+)\.\w+$/;
 
 /**
  * Who serves the pictures, as the privacy page names them. Keep it in step
  * with the hosts above.
  */
-export const PICTURE_SOURCES: readonly string[] = ["Shopify", "Wix", "Malta Elite Supps"];
+export const PICTURE_SOURCES: readonly string[] = [
+  "Shopify",
+  "Wix",
+  "Malta Elite Supps",
+  "Supplements Malta",
+  "Malta Nutrition",
+];
 
 /**
  * Whether a picture comes from a platform's image network. Those are preferred,
@@ -45,7 +54,8 @@ export function thumbnailUrl(imageUrl: string | null, px: number): string | null
   if (url.hostname === WIX_HOST) {
     return imageUrl.replace(WIX_SIZE, `/v1/$1/w_${side},h_${side}`);
   }
-  if (SHOP_HOSTS.has(url.hostname) && RESIZED_COPY.test(url.pathname)) return imageUrl;
+  const domain = url.hostname.replace(/^www\./, "");
+  if (SHOP_HOSTS.has(domain) && RESIZED_COPY.test(url.pathname)) return imageUrl;
   return null;
 }
 

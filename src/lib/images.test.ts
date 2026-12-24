@@ -23,6 +23,15 @@ describe("thumbnailUrl", () => {
     ).toBeNull();
   });
 
+  it("knows the small copies of every shop that agreed", () => {
+    const copies = [
+      "https://supplementsmalta.com/wp-content/uploads/2022/01/whey-300x300.webp",
+      "https://www.maltanutrition.com/image/cache/catalog/products/whey-228x228.jpg",
+    ];
+    for (const copy of copies) expect(thumbnailUrl(copy, 48)).toBe(copy);
+    expect(largestSide(copies[1], 480)).toBe(228);
+  });
+
   it("loads nothing from a server it does not know", () => {
     expect(thumbnailUrl("https://example.com/uploads/ala-300x300.webp", 48)).toBeNull();
     expect(thumbnailUrl(null, 48)).toBeNull();
