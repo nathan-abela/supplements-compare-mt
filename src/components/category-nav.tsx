@@ -113,7 +113,9 @@ export function CategoryRow({ categories, current }: CategoryNavProps): React.Re
         >
           {label}
           {count !== undefined && (
-            <span className="type-unit opacity-70">{count.toLocaleString("en")}</span>
+            <span className={cn("type-unit", id !== current && "opacity-70")}>
+              {count.toLocaleString("en")}
+            </span>
           )}
         </CategoryLink>
       ))}

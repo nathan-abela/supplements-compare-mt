@@ -120,7 +120,7 @@ export function PackPicture({
     <span
       className={cn(
         "relative block shrink-0 overflow-hidden rounded-lg bg-tile ring-1 ring-border ring-inset",
-        dimmed && "*:opacity-55 *:grayscale",
+        dimmed && "[&>:is(img,svg)]:opacity-55 [&>:is(img,svg)]:grayscale",
         className,
       )}
       style={{ width: size, height: size }}

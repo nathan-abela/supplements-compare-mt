@@ -54,7 +54,7 @@ export function SortHead<Key extends string>({
       >
         {label}
         <Icon
-          className={cn("size-3.5 shrink-0", !active && "opacity-50 group-hover/sort:opacity-100")}
+          className={cn("size-3.5 shrink-0", !active && "opacity-75 group-hover/sort:opacity-100")}
         />
       </button>
     </TableHead>
