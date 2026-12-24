@@ -4,7 +4,6 @@ import {
   stripSearchParams,
   useRouterState,
 } from "@tanstack/react-router";
-import { cn } from "cn";
 import { useMemo, useState } from "react";
 
 import { ActiveFilters } from "#/components/product-list/active-filters";
@@ -82,7 +81,7 @@ function ListPending(): React.ReactNode {
       current={isClient ? cat : null}
       search={<SearchField value="" />}
     >
-      <div className="max-w-327" aria-hidden="true">
+      <div aria-hidden="true">
         <div className="flex h-17 items-center">
           <Skeleton className="h-7 w-32" />
         </div>
@@ -110,12 +109,6 @@ function brandNamesOf(products: Product[]): Map<string, string> {
   }
   return names;
 }
-
-/**
- * How wide the list's table grows. The grid has no limit, since its cards fill
- * any width.
- */
-const TABLE_WIDTH = "max-w-327 ultra:max-w-399 vast:max-w-672";
 
 function ListPage(): React.ReactNode {
   const catalogue = Route.useLoaderData();
@@ -231,37 +224,35 @@ function ListPage(): React.ReactNode {
         </div>
       }
     >
-      <div className={cn(view === "list" && TABLE_WIDTH)}>
-        <ListToolbar
-          title={title}
-          summary={summary}
+      <ListToolbar
+        title={title}
+        summary={summary}
+        family={family}
+        amount={amount}
+        sort={sort}
+        view={view}
+        onAmount={(next) => update({ amount: amountValue(next, family) })}
+        onSort={(next) => update({ sort: sortValue(next, family) })}
+        onView={(next) => update({ view: next })}
+      >
+        <FiltersButton count={active.length} onClick={() => setIsSheetOpen(true)} />
+      </ListToolbar>
+      <ActiveFilters active={active} onChange={setFilters} />
+      {rows.length > 0 && view === "list" && (
+        <ProductTable
+          rows={rows}
           family={family}
           amount={amount}
           sort={sort}
-          view={view}
-          onAmount={(next) => update({ amount: amountValue(next, family) })}
+          lowestKey={lowestKey}
           onSort={(next) => update({ sort: sortValue(next, family) })}
-          onView={(next) => update({ view: next })}
-        >
-          <FiltersButton count={active.length} onClick={() => setIsSheetOpen(true)} />
-        </ListToolbar>
-        <ActiveFilters active={active} onChange={setFilters} />
-        {rows.length > 0 && view === "list" && (
-          <ProductTable
-            rows={rows}
-            family={family}
-            amount={amount}
-            sort={sort}
-            lowestKey={lowestKey}
-            onSort={(next) => update({ sort: sortValue(next, family) })}
-          />
-        )}
-      </div>
+        />
+      )}
       {rows.length > 0 && view === "grid" && (
         <ProductGrid rows={rows} family={family} amount={amount} lowestKey={lowestKey} />
       )}
       {rows.length === 0 && (
-        <Empty className="max-w-327 py-16">
+        <Empty className="py-16">
           <EmptyHeader>
             <EmptyTitle>{isUnknownLink ? "Not in the last check" : "No offers match"}</EmptyTitle>
             {isUnknownLink && <EmptyDescription>{linkShop?.name}</EmptyDescription>}
@@ -282,9 +273,7 @@ function ListPage(): React.ReactNode {
           </EmptyContent>
         </Empty>
       )}
-      <div className={cn(view === "list" && TABLE_WIDTH)}>
-        <SiteFooter checkedAt={checkedAt} />
-      </div>
+      <SiteFooter checkedAt={checkedAt} />
       <FiltersPill count={active.length} onClick={() => setIsSheetOpen(true)} />
       <FilterSheet
         open={isSheetOpen}

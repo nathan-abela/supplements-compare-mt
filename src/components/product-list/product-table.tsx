@@ -68,7 +68,6 @@ const ProductRow = memo(function ProductRow({
   const size = sizeLabel(product);
   const flavour = flavourNote(product);
   const note = shopsNote(row);
-  const others = product.shops.slice(1, 3);
   const costAt = (price: ShopPrice): number =>
     plan && product.packSize
       ? planFor(product.packSize.amount, price.priceCents, amount).costCents
@@ -227,23 +226,10 @@ const ProductRow = memo(function ProductRow({
         </Button>
       </TableCell>
 
-      <TableCell className="hidden py-0 pr-0 pl-8 type-meta text-muted-foreground ultra:table-cell vast:hidden">
-        {others.length === 0 && "-"}
-        {others.map((other) => (
-          <div key={other.shop} className="flex justify-between gap-3">
-            <span className="truncate">
-              {shopById(other.shop).name}
-              {!other.inStock && " · Out of stock"}
-            </span>
-            <span>{formatEuro(costAt(other))}</span>
-          </div>
-        ))}
-      </TableCell>
-
       {SHOPS.map(({ id }) => {
         const price = product.shops.find((entry) => entry.shop === id);
         return (
-          <TableCell key={id} className="hidden py-0 pr-0 pl-4 text-right vast:table-cell">
+          <TableCell key={id} className="hidden py-0 pr-0 pl-4 text-right ultra:table-cell">
             {price ? (
               <a
                 href={price.url}
@@ -343,13 +329,10 @@ export function ProductTable({
               />
             )}
             <TableHead className={cn(head, "w-12")} />
-            <TableHead className={cn(head, "hidden w-80 pl-8 ultra:table-cell vast:hidden")}>
-              Other shops
-            </TableHead>
             {SHOPS.map(({ id, name }) => (
               <TableHead
                 key={id}
-                className={cn(head, "hidden w-40 pl-4 text-right vast:table-cell")}
+                className={cn(head, "hidden w-34 pl-4 text-right ultra:table-cell")}
               >
                 {name}
               </TableHead>

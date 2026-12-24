@@ -23,7 +23,7 @@ function ShelfPack({ pick }: { pick: ShelfPick }): React.ReactNode {
   const { product, category, family, amount, costCents } = pick;
   const target = formatAmount(amount, family, product.form);
   return (
-    <li className="max-w-52 min-w-28 flex-1 md:min-w-44 vast:max-w-64">
+    <li className="max-w-52 min-w-28 flex-1 md:min-w-44">
       <Link
         to="/p/$key"
         params={{ key: product.key }}
@@ -58,7 +58,7 @@ export function ShelfFooter({ catalogue }: { catalogue: Catalogue }): React.Reac
   return (
     <footer className="border-t bg-muted">
       <div className="px-4 pt-8 md:px-8">
-        <div className="flex max-w-327 flex-wrap justify-between gap-x-16 gap-y-8 ultra:max-w-560">
+        <div className="flex flex-wrap gap-x-24 gap-y-8">
           <div className="max-w-80">
             <p className="flex items-center gap-3 type-heading">
               <Logo className="size-7" />
@@ -118,7 +118,7 @@ export function ShelfFooter({ catalogue }: { catalogue: Catalogue }): React.Reac
             </ul>
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute top-0 right-0 bottom-20 w-12 bg-linear-to-r from-muted/0 to-muted"
+              className="pointer-events-none absolute top-0 right-0 bottom-20 w-12 bg-linear-to-r from-background/0 to-background"
             />
             <div
               aria-hidden="true"

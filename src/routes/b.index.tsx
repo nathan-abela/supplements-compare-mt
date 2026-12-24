@@ -30,7 +30,7 @@ export const Route = createFileRoute("/b/")({
 function BundlesPending(): React.ReactNode {
   return (
     <Shell categories={categoryEntries()} current={BUNDLES} search={<SearchField value="" />}>
-      <div className="max-w-327 ultra:max-w-399 vast:max-w-480" aria-hidden="true">
+      <div aria-hidden="true">
         <div className="flex h-17 items-center justify-between">
           <Skeleton className="h-6 w-24" />
           <Skeleton className="h-9 w-34 max-md:h-11" />
@@ -65,7 +65,7 @@ function BundlesPage(): React.ReactNode {
 
   return (
     <Shell categories={categories} current={BUNDLES} search={<ListSearchField />}>
-      <div className="max-w-327 ultra:max-w-399 vast:max-w-480">
+      <div>
         <div className="flex h-17 items-center justify-between gap-4">
           <h1 className="type-heading">Bundles</h1>
           <BundleSortSelect sort={sort} onSort={onSort} />

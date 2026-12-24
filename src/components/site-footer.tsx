@@ -35,11 +35,11 @@ interface SiteFooterProps {
   checkedAt: string;
 }
 
-/** The strip that ends a list. It fills its container, so it goes inside the page's own width limit. */
+/** The strip that ends a list. */
 export function SiteFooter({ checkedAt }: SiteFooterProps): React.ReactNode {
   return (
     <footer className="mt-12 border-t">
-      <div className="flex min-h-14 flex-wrap items-center justify-between gap-x-6 max-md:flex-col max-md:items-start max-md:pt-4 max-md:pb-2">
+      <div className="flex min-h-14 flex-wrap items-center gap-x-10 max-md:flex-col max-md:items-start max-md:pt-4 max-md:pb-2">
         <p>Prices checked {formatDate(checkedAt)}</p>
         <nav
           aria-label="About this site"

@@ -42,7 +42,6 @@ const BACK =
 const LAYOUT = "mt-4 grid items-start gap-x-10 gap-y-8 pinned:grid-cols-[minmax(0,1fr)_22.5rem]";
 /** With related bundles to show, a very wide screen gives them a column of their own. */
 const WIDE = {
-  page: "ultra:max-w-560",
   layout: "ultra:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_22.5rem]",
   column: "ultra:contents",
 };
@@ -127,7 +126,7 @@ function BundleView({ priced, related, checkedAt }: BundleViewProps): React.Reac
   const isWide = related.length > 0;
 
   return (
-    <div className={cn("max-w-327 pt-2", isWide && WIDE.page)}>
+    <div className={cn("pt-2", !isWide && "max-w-327")}>
       <Link to="/b" className={BACK}>
         <IconChevronLeft className="size-4" />
         Bundles

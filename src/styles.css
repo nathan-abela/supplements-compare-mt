@@ -31,8 +31,11 @@
   --radius-4xl: 9999px;
 
   --breakpoint-pinned: 68.75rem;
-  --breakpoint-ultra: 131.25rem;
-  --breakpoint-vast: 162.5rem;
+  --breakpoint-ultra: 150rem;
+
+  /* The page's whole width: the sidebar, the gutters and a main column of 1308px, or 2072px once the screen fits it. */
+  --container-frame: 102.25rem;
+  --container-frame-ultra: 150rem;
 }
 
 @theme inline {
@@ -239,6 +242,8 @@
   }
   html {
     @apply font-sans;
+    /* Keeps the centred frame in place between a page that scrolls and one that does not. */
+    scrollbar-gutter: stable;
   }
   html,
   body {

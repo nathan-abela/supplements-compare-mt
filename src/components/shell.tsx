@@ -36,7 +36,11 @@ interface ShellProps {
   children?: React.ReactNode;
 }
 
-/** The frame every screen sits in: top bar, category sidebar or pills, and the main column. */
+/**
+ * The frame every screen sits in: top bar, category sidebar or pills, and the main column.
+ * It stops growing at the `frame` widths and then sits in the middle of the screen, so
+ * every page has the same left and right edge.
+ */
 export function Shell({
   categories,
   current,
@@ -48,7 +52,7 @@ export function Shell({
   return (
     <SidebarProvider style={SIDEBAR_WIDTH} className="min-h-dvh flex-col">
       <TopBar>{search}</TopBar>
-      <div className="flex flex-1">
+      <div className="mx-auto flex w-full max-w-frame flex-1 ultra:max-w-frame-ultra">
         <CategorySidebar categories={categories} current={current}>
           {filters}
         </CategorySidebar>

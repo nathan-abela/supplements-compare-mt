@@ -26,9 +26,8 @@ import { shopById } from "#/lib/shops";
 const HEAD = "h-9 px-0 type-meta font-normal text-muted-foreground";
 /** How many items the contents column lists before it counts the rest. */
 const LISTED_ITEMS = 4;
-/** An item, its single price and, on the widest screens, the shop that asks less. */
-const CONTENTS_LINE =
-  "grid grid-cols-[minmax(0,1fr)_4.5rem] gap-x-3 vast:grid-cols-[minmax(0,1fr)_4.5rem_13rem]";
+/** An item, its single price and the shop that asks less. */
+const CONTENTS_LINE = "grid grid-cols-[minmax(0,1fr)_4.5rem_13rem] gap-x-3";
 
 interface BundleTableProps {
   /** In the order to show them. */
@@ -54,7 +53,7 @@ export function BundleTable({ bundles, sorting, compact }: BundleTableProps): Re
               <TableHead className={HEAD}>Bundle</TableHead>
             )}
             {!compact && (
-              <TableHead className={cn(HEAD, "hidden w-120 pl-8 ultra:table-cell vast:w-176")}>
+              <TableHead className={cn(HEAD, "hidden w-176 pl-8 ultra:table-cell")}>
                 Contents
               </TableHead>
             )}
@@ -157,7 +156,7 @@ export function BundleTable({ bundles, sorting, compact }: BundleTableProps): Re
                         <span className="text-right">
                           {line.singleCents === null ? "-" : formatEuro(line.singleCents)}
                         </span>
-                        <span className="truncate max-vast:hidden">
+                        <span className="truncate">
                           {line.cheaper &&
                             `${formatEuro(line.cheaper.priceCents)} at ${shopById(line.cheaper.shop).name}`}
                         </span>

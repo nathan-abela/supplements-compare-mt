@@ -13,7 +13,10 @@ interface TextPageProps {
   children: React.ReactNode;
 }
 
-/** A page of running text inside the shell, ex. the about and privacy pages. */
+/**
+ * A page of running text inside the shell, ex. the about and privacy pages.
+ * Its sections stand side by side once the main column has room for two or three.
+ */
 export function TextPage({ title, catalogue, children }: TextPageProps): React.ReactNode {
   const categories = useMemo(() => categoryEntries(catalogue), [catalogue]);
   return (
@@ -23,12 +26,12 @@ export function TextPage({ title, catalogue, children }: TextPageProps): React.R
       search={catalogue ? <ListSearchField /> : <SearchField value="" />}
       footer={catalogue && <ShelfFooter catalogue={catalogue} />}
     >
-      <div className="max-w-[68ch] pt-6">
-        <article className="flex flex-col gap-8">
-          <h1 className="type-title">{title}</h1>
+      <article className="flex flex-col gap-8 pt-6">
+        <h1 className="type-title">{title}</h1>
+        <div className="grid gap-x-14 gap-y-8 min-[1400px]:grid-cols-2 ultra:grid-cols-3">
           {children}
-        </article>
-      </div>
+        </div>
+      </article>
     </Shell>
   );
 }
@@ -40,7 +43,7 @@ interface TextSectionProps {
 
 export function TextSection({ title, children }: TextSectionProps): React.ReactNode {
   return (
-    <section className="flex flex-col gap-2">
+    <section className="flex max-w-[68ch] flex-col gap-2">
       <h2 className="type-name font-bold">{title}</h2>
       {children}
     </section>
