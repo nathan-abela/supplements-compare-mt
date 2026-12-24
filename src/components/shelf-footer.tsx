@@ -104,7 +104,7 @@ export function ShelfFooter({ catalogue }: { catalogue: Catalogue }): React.Reac
       {picks.length > 0 && (
         <section aria-labelledby="footer-shelf" className="pt-6">
           <h2 id="footer-shelf" className={`${HEADING} px-4 pb-3 md:px-8`}>
-            Lowest in each category
+            Cheapest in each category
           </h2>
           <div className="relative">
             <div
