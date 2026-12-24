@@ -26,7 +26,14 @@ export function WasPrice({ price, compact }: WasPriceProps): React.ReactNode {
   );
 }
 
-/** The green tag of the one product that reaches the amount for the least money. */
+/**
+ * The green tag of the one product that reaches the amount for the least money.
+ * A phone shows "Lowest" alone, since the amount is the one picked above the list.
+ */
 export function LowestTag({ amountLabel }: { amountLabel: string }): React.ReactNode {
-  return <Badge variant="good">Lowest for {amountLabel}</Badge>;
+  return (
+    <Badge variant="good">
+      Lowest<span className="max-md:sr-only"> for {amountLabel}</span>
+    </Badge>
+  );
 }

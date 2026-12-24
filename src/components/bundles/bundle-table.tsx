@@ -91,10 +91,17 @@ export function BundleTable({ bundles, sorting, compact }: BundleTableProps): Re
                     >
                       {bundle.title}
                     </BundleLink>
-                    <div className="truncate type-meta text-muted-foreground">
-                      {shop}
-                      {!bundle.inStock && <span className="font-semibold"> · Out of stock</span>}
-                      {note && ` · ${note}`}
+                    <div className="type-meta text-muted-foreground md:truncate">
+                      <span className="max-md:block max-md:truncate">
+                        {shop}
+                        {!bundle.inStock && <span className="font-semibold"> · Out of stock</span>}
+                      </span>
+                      {note && (
+                        <span className="max-md:line-clamp-2">
+                          <span className="max-md:hidden"> · </span>
+                          {note}
+                        </span>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -107,7 +114,7 @@ export function BundleTable({ bundles, sorting, compact }: BundleTableProps): Re
               <TableCell className="py-2 pr-0 pl-4 text-right max-md:hidden">
                 <Saving priced={priced} />
               </TableCell>
-              <TableCell className="py-2 pr-0 pl-4 text-right max-md:w-28">
+              <TableCell className="py-2 pr-0 pl-4 text-right max-md:w-23 max-md:pl-3">
                 <div className={cn("type-lead", !bundle.inStock && "text-muted-foreground")}>
                   {formatEuro(bundle.priceCents)}
                 </div>

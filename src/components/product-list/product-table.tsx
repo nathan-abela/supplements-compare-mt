@@ -33,6 +33,12 @@ import type { UnitFamily } from "#/lib/units";
 /** A middle dot with spaces that survive at the edge of a flex item. */
 const SEPARATOR = "\u00a0·\u00a0";
 const ROW_HEIGHT = { desktop: 64, phone: 80 };
+/**
+ * Below the desktop width the table's parts become blocks and each row a flex
+ * line, so a row's price takes only the room it needs and the name gets the rest.
+ */
+const PHONE_BLOCK = "max-md:block";
+const PHONE_ROW = "max-md:flex max-md:min-h-20 max-md:items-center max-md:gap-3 max-md:py-2";
 
 interface ProductRowProps {
   row: ListRow;
@@ -71,8 +77,12 @@ const ProductRow = memo(function ProductRow({
   );
 
   return (
-    <TableRow ref={measure} data-index={index} className="relative h-20 hover:bg-accent md:h-16">
-      <TableCell className="p-0 whitespace-normal">
+    <TableRow
+      ref={measure}
+      data-index={index}
+      className={cn("relative hover:bg-accent md:h-16", PHONE_ROW)}
+    >
+      <TableCell className={cn("p-0 whitespace-normal max-md:min-w-0 max-md:flex-1", PHONE_BLOCK)}>
         <div className="flex items-center gap-3">
           {canHover && hasPreview(product) ? (
             <PicturePreviewTrigger product={product} amount={amountValue(amount, family)}>
@@ -93,7 +103,7 @@ const ProductRow = memo(function ProductRow({
                 amount={amountValue(amount, family)}
                 origin="list"
                 className={cn(
-                  "truncate type-name outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset",
+                  "type-name outline-none max-md:line-clamp-2 md:truncate after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset",
                   out && "text-muted-foreground",
                 )}
                 title={product.name}
@@ -146,7 +156,12 @@ const ProductRow = memo(function ProductRow({
         </TableCell>
       )}
 
-      <TableCell className="py-0 pr-0 pl-3 text-right 2xl:pl-6">
+      <TableCell
+        className={cn(
+          "py-0 pr-0 pl-3 text-right max-md:shrink-0 max-md:pl-0 2xl:pl-6",
+          PHONE_BLOCK,
+        )}
+      >
         <div
           className={cn(
             "flex flex-col items-end justify-center md:h-12 md:rounded-lg md:bg-muted md:px-3",
@@ -246,13 +261,7 @@ export function ProductTable({
   return (
     <>
       {canHover && <PicturePreview />}
-      <Table className="table-fixed">
-        {!isDesktop && (
-          <colgroup>
-            <col />
-            <col className="w-34" />
-          </colgroup>
-        )}
+      <Table className={cn("table-fixed", PHONE_BLOCK)}>
         <TableHeader className="max-md:hidden">
           <TableRow className="hover:bg-transparent">
             <SortHead label="Product" sortKey="name" sort={sort} onSort={onSort} className={head} />
@@ -300,10 +309,10 @@ export function ProductTable({
             </TableHead>
           </TableRow>
         </TableHeader>
-        <TableBody ref={ref}>
+        <TableBody ref={ref} className={PHONE_BLOCK}>
           {before > 0 && (
-            <tr aria-hidden="true">
-              <td style={{ height: before }} />
+            <tr aria-hidden="true" className={PHONE_BLOCK}>
+              <td style={{ height: before }} className={PHONE_BLOCK} />
             </tr>
           )}
           {items.map(({ index }) => {
@@ -322,8 +331,8 @@ export function ProductTable({
             );
           })}
           {after > 0 && (
-            <tr aria-hidden="true">
-              <td style={{ height: after }} />
+            <tr aria-hidden="true" className={PHONE_BLOCK}>
+              <td style={{ height: after }} className={PHONE_BLOCK} />
             </tr>
           )}
         </TableBody>
