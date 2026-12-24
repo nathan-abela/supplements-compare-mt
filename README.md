@@ -11,6 +11,7 @@
 </p>
 <p align="center">
   <a href="https://github.com/nathan-abela/supplements-compare-mt/actions/workflows/deploy.yml"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/github/ci/nathan-abela/supplements-compare-mt.svg?size=xs&mode=dark" /><img src="https://shieldcn.dev/github/ci/nathan-abela/supplements-compare-mt.svg?size=xs&mode=light" alt="Deploy" /></picture></a>
+  <a href="https://github.com/nathan-abela/supplements-compare-mt/blob/main/LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/github/license/nathan-abela/supplements-compare-mt.svg?size=xs&mode=dark" /><img src="https://shieldcn.dev/github/license/nathan-abela/supplements-compare-mt.svg?size=xs&mode=light" alt="License" /></picture></a>
   <a href="https://github.com/nathan-abela/supplements-compare-mt/stargazers"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/github/stars/nathan-abela/supplements-compare-mt.svg?size=xs&mode=dark" /><img src="https://shieldcn.dev/github/stars/nathan-abela/supplements-compare-mt.svg?size=xs&mode=light" alt="Stars" /></picture></a>
   <a href="https://github.com/nathan-abela/supplements-compare-mt"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/views/repo/nathan-abela/supplements-compare-mt.svg?size=xs&mode=dark" /><img src="https://shieldcn.dev/views/repo/nathan-abela/supplements-compare-mt.svg?size=xs&mode=light" alt="Views" /></picture></a>
 </p>
@@ -92,3 +93,7 @@ The saved feeds live in `data/raw`, which is not committed. A fresh clone has to
 See `AGENTS.md` for the full layout and conventions.
 
 Prices come from each shop's own site. This project is not affiliated with any of them.
+
+## Licence
+
+[AGPL-3.0](LICENSE). The shops' names, prices and pictures stay theirs.
