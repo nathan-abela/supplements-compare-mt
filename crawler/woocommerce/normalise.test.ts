@@ -230,3 +230,62 @@ describe("normaliseWoo", () => {
     expect(snapshot.bundles).toEqual([]);
   });
 });
+
+describe("normaliseWoo on a shop that states its brands in words", () => {
+  const shop = "https://supplementsmalta.com";
+  const filed = (...paths: string[]): Record<string, string>[] =>
+    paths.map((path) => ({ name: path, link: `${shop}/product-category/${path}/` }));
+  const tub = (patch: Record<string, unknown> = {}): Record<string, unknown> =>
+    item({
+      name: "100% WHEY PROTEIN PROFESSIONAL (1,815 KG) (Copy)",
+      slug: "whey-professional",
+      permalink: `${shop}/product/whey-professional/`,
+      description: "<p>Scitec Nutrition whey with added amino acids.</p>",
+      categories: filed("amino-acid-formulas", "creatine-formulas", "whey-protein-concentrate"),
+      ...patch,
+    });
+  const offerOf = (...items: Record<string, unknown>[]) =>
+    normalise("supplements-malta", ...items).snapshot.offers[0];
+
+  it("reads the brand from the description and the category from the title's product", () => {
+    expect(offerOf(tub())).toMatchObject({
+      title: "100% WHEY PROTEIN PROFESSIONAL (1,815 KG)",
+      brand: "Scitec Nutrition",
+      category: "protein",
+      packSize: { family: "weight", amount: 1815 },
+    });
+  });
+
+  it("trusts a brand in the title over one the description names", () => {
+    const named = tub({ name: "BiotechUSA Iso Whey Zero 2270g" });
+    expect(offerOf(named)?.brand).toBe("BioTechUSA");
+  });
+
+  it("files a product by its title before the shop's broad labels", () => {
+    const aminos = tub({
+      name: "BCAA-XPRESS (700 GR.)",
+      categories: filed("preworkouts", "protein-formulas", "amino-powders/bcaa"),
+    });
+    expect(offerOf(aminos)?.category).toBe("amino-acids");
+  });
+
+  it("leaves a size option unread when it holds a placeholder", () => {
+    const capsules = tub({
+      type: "variable",
+      name: "ZMB (60 CAPS)",
+      categories: filed("recovery-support"),
+      attributes: [{ name: "size", has_variations: true }],
+    });
+    expect(offerOf(capsules, variation("size: 0,92 kg", "2500"))).toMatchObject({
+      id: "supplements-malta:whey-professional",
+      packSize: { family: "count", amount: 60 },
+    });
+  });
+
+  it("tells a bundle by its title", () => {
+    const pair = tub({ name: "Radical Whey 2kg + BCAA Express 280g" });
+    const { snapshot } = normalise("supplements-malta", pair);
+    expect(snapshot.offers).toEqual([]);
+    expect(snapshot.bundles).toHaveLength(1);
+  });
+});

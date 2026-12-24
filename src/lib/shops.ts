@@ -20,6 +20,18 @@ export const SHOPS = [
     domain: "supplementedmalta.com",
     platform: "shopify",
   },
+  {
+    id: "supplements-malta",
+    name: "Supplements Malta",
+    domain: "supplementsmalta.com",
+    platform: "woocommerce",
+  },
+  {
+    id: "malta-nutrition",
+    name: "Malta Nutrition",
+    domain: "maltanutrition.com",
+    platform: "opencart",
+  },
 ] as const;
 
 export type Shop = (typeof SHOPS)[number];

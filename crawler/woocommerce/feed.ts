@@ -20,6 +20,7 @@ export const WooItemSchema = z.object({
   permalink: z.url(),
   /** As HTML, read only for a pack size the name leaves out. */
   description: z.string().nullish(),
+  short_description: z.string().nullish(),
   prices: z.object({
     price: z.string(),
     regular_price: z.string(),

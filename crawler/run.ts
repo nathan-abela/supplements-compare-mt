@@ -10,6 +10,8 @@ import { DATA_DIR, IS_DATA_COPY } from "./data-dir.ts";
 import { recordSnapshot } from "./history.ts";
 import { buildMatchingReview } from "./match/review.ts";
 import type { NormaliseResult } from "./offer-parts.ts";
+import { fetchOpenCartFeed } from "./opencart/feed.ts";
+import { normaliseOpenCart } from "./opencart/normalise.ts";
 import { loadLatestRaw, openCheckpoint, saveRaw } from "./raw-store.ts";
 import type { Checkpoint } from "./raw-store.ts";
 import { fetchShopifyFeed } from "./shopify/feed.ts";
@@ -37,6 +39,7 @@ const ADAPTERS: Record<Shop["platform"], Adapter> = {
   shopify: { fetch: fetchShopifyFeed, normalise: normaliseShopify },
   woocommerce: { fetch: fetchWooFeed, normalise: normaliseWoo },
   wix: { fetch: fetchWixFeed, normalise: normaliseWix },
+  opencart: { fetch: fetchOpenCartFeed, normalise: normaliseOpenCart },
 };
 
 /** The shops named on the command line, or all of them. */

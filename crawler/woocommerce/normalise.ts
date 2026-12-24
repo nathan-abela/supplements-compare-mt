@@ -1,8 +1,9 @@
+import { parsePackSize } from "../../src/lib/pack-size.ts";
 import type { Shop } from "../../src/lib/shops.ts";
 import { assemble, tidyBrand } from "../offer-parts.ts";
 import type { NormaliseResult, Sellable } from "../offer-parts.ts";
 import { monodoseSize, specSizes } from "../size-hint.ts";
-import { classifyWoo } from "./rules.ts";
+import { brandInText, classifyWoo } from "./rules.ts";
 import type { WooLabels } from "./rules.ts";
 import { WooItemSchema } from "./feed.ts";
 import type { WooItem } from "./feed.ts";
@@ -21,8 +22,12 @@ function decodeEntities(text: string): string {
     .replace(/&([a-z]+);/g, (match, name: string) => NAMED_ENTITIES[name] ?? match);
 }
 
+/** "(Copy)" is what WooCommerce adds to a duplicated product the shop never renamed. */
 function tidyTitle(name: string): string {
-  return decodeEntities(name).replace(/\s+/g, " ").trim();
+  return decodeEntities(name)
+    .replace(/\s*\(copy\)\s*$/i, "")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 /** The nested path of a category taken from its link, ex. "protein/whey-protein-powders". */
@@ -80,6 +85,33 @@ function toSellable(item: WooItem, label = "", flavour = ""): Sellable {
   };
 }
 
+/**
+ * Pack options that hold one value for the whole product and state another
+ * size than the title does. The title is trusted and these are left unread,
+ * since a shop may leave a placeholder there, ex. "0,92 kg" on a tub the title
+ * calls "60 caps".
+ */
+function placeholderOptions(
+  options: Map<string, string>[],
+  packNames: Set<string>,
+  title: string,
+): Set<string> {
+  const stated = parsePackSize(title)?.size;
+  if (!stated) return new Set();
+  return new Set(
+    [...packNames].filter((name) => {
+      const values = new Set(options.map((option) => option.get(name)));
+      const [value] = values;
+      const size = value ? parsePackSize(value)?.size : undefined;
+      return (
+        values.size === 1 &&
+        size !== undefined &&
+        (size.family !== stated.family || size.amount !== stated.amount)
+      );
+    }),
+  );
+}
+
 function toSellables(product: WooItem, variations: WooItem[]): Sellable[] {
   if (variations.length === 0) return [toSellable(product)];
   const names = product.attributes
@@ -87,8 +119,9 @@ function toSellables(product: WooItem, variations: WooItem[]): Sellable[] {
     .map((attribute) => decodeEntities(attribute.name));
   const options = variations.map((item) => variationValues(decodeEntities(item.variation), names));
   const packNames = packOptions(options);
+  const unread = placeholderOptions(options, packNames, tidyTitle(product.name));
   return variations.map((item, index) => {
-    const values = [...(options[index] ?? [])];
+    const values = [...(options[index] ?? [])].filter(([name]) => !unread.has(name));
     const pick = (isPack: boolean): string =>
       values
         .filter(([name]) => packNames.has(name) === isPack)
@@ -106,11 +139,16 @@ function labelsOf(product: WooItem): WooLabels {
   };
 }
 
-/** The brand comes from Woo's own brand field, or from a category filed under "brands". */
+/**
+ * The brand comes from Woo's own brand field, from a category filed under
+ * "brands", or from the words of a shop that has neither.
+ */
 function brandOf(product: WooItem, shop: Shop): string | null {
   const category = product.categories.find((entry) => BRAND_PATH.test(categoryPath(entry.link)));
   const name = product.brands?.[0]?.name ?? category?.name;
-  return name ? tidyBrand(decodeEntities(name), shop.name) : null;
+  if (name) return tidyBrand(decodeEntities(name), shop.name);
+  const description = `${product.short_description ?? ""} ${product.description ?? ""}`;
+  return brandInText(shop.id, tidyTitle(product.name), description);
 }
 
 /** Turns one WooCommerce shop's raw product list into offers and bundles. */
