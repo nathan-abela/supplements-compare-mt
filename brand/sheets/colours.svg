@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 588 292" width="588" height="292">
+<rect x="0" y="0" width="588" height="292" fill="#ffffff"/>
+<rect x="12" y="12" width="132" height="96" rx="6" fill="#5b9bff" stroke="#e5e7eb"/>
+<text x="12" y="124" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#0f1115" text-anchor="start">Tile, top</text>
+<text x="12" y="139" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#5b616e" text-anchor="start">#5b9bff</text>
+<rect x="156" y="12" width="132" height="96" rx="6" fill="#1667ff" stroke="#e5e7eb"/>
+<text x="156" y="124" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#0f1115" text-anchor="start">Tile, middle</text>
+<text x="156" y="139" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#5b616e" text-anchor="start">#1667ff</text>
+<rect x="300" y="12" width="132" height="96" rx="6" fill="#0440c4" stroke="#e5e7eb"/>
+<text x="300" y="124" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#0f1115" text-anchor="start">Tile, bottom</text>
+<text x="300" y="139" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#5b616e" text-anchor="start">#0440c4</text>
+<rect x="444" y="12" width="132" height="96" rx="6" fill="#ffffff" stroke="#e5e7eb"/>
+<text x="444" y="124" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#0f1115" text-anchor="start">Tub, top</text>
+<text x="444" y="139" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#5b616e" text-anchor="start">#ffffff</text>
+<rect x="12" y="152" width="132" height="96" rx="6" fill="#cddcff" stroke="#e5e7eb"/>
+<text x="12" y="264" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#0f1115" text-anchor="start">Tub, bottom</text>
+<text x="12" y="279" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#5b616e" text-anchor="start">#cddcff</text>
+<rect x="156" y="152" width="132" height="96" rx="6" fill="#0a2a78" stroke="#e5e7eb"/>
+<text x="156" y="264" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#0f1115" text-anchor="start">Eyes</text>
+<text x="156" y="279" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#5b616e" text-anchor="start">#0a2a78</text>
+<rect x="300" y="152" width="132" height="96" rx="6" fill="#0f1115" stroke="#e5e7eb"/>
+<text x="300" y="264" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#0f1115" text-anchor="start">Wordmark on light</text>
+<text x="300" y="279" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#5b616e" text-anchor="start">#0f1115</text>
+<rect x="444" y="152" width="132" height="96" rx="6" fill="#f2f3f5" stroke="#e5e7eb"/>
+<text x="444" y="264" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#0f1115" text-anchor="start">Wordmark on dark</text>
+<text x="444" y="279" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#5b616e" text-anchor="start">#f2f3f5</text>
+</svg>

@@ -30,7 +30,18 @@ export const Route = createRootRoute({
     links: [
       {
         rel: "icon",
-        href: "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22/%3E",
+        type: "image/png",
+        sizes: "48x48",
+        href: `${import.meta.env.BASE_URL}favicon.png`,
+      },
+      {
+        rel: "icon",
+        type: "image/svg+xml",
+        href: `${import.meta.env.BASE_URL}favicon.svg`,
+      },
+      {
+        rel: "apple-touch-icon",
+        href: `${import.meta.env.BASE_URL}apple-touch-icon.png`,
       },
       {
         rel: "stylesheet",
