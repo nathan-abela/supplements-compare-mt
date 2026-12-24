@@ -45,7 +45,10 @@ function FlavourPictures({
   onPeek,
 }: FlavourPicturesProps): React.ReactNode {
   return (
-    <ul aria-label="Flavours" className="flex flex-wrap gap-1 max-md:justify-center">
+    <ul
+      aria-label="Flavours"
+      className="flex flex-wrap gap-1 max-md:max-w-full max-md:flex-nowrap max-md:overflow-x-auto max-md:p-0.5"
+    >
       {product.flavours
         .filter((flavour) => pictures[flavour])
         .map((flavour) => (
@@ -58,7 +61,7 @@ function FlavourPictures({
               onClick={() => onPick(picked === flavour ? null : flavour)}
               onPointerEnter={(event) => event.pointerType === "mouse" && onPeek(flavour)}
               onPointerLeave={() => onPeek(null)}
-              className="block cursor-pointer rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring aria-pressed:ring-2 aria-pressed:ring-foreground"
+              className="block shrink-0 cursor-pointer rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring aria-pressed:ring-2 aria-pressed:ring-foreground"
             >
               <PackPicture
                 product={{ ...product, imageUrl: pictures[flavour] }}
@@ -105,7 +108,7 @@ export function ProductSummary({
   const picture = shown && pictures?.[shown] ? { ...product, imageUrl: pictures[shown] } : product;
 
   return (
-    <section className="flex gap-7 max-md:flex-col max-md:gap-5">
+    <section className="flex min-w-0 gap-7 max-md:flex-col max-md:gap-5">
       <div className="flex w-50 shrink-0 flex-col gap-2 max-md:w-full max-md:items-center">
         <PictureZoom picture={picture} shownAt={PICTURE_SIZE} className="rounded-xl">
           <PackPicture
