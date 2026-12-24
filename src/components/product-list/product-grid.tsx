@@ -141,9 +141,10 @@ export function ProductGrid({
   useLayoutEffect(() => {
     const list = ref.current;
     if (!list) return;
-    const observer = new ResizeObserver(([entry]) => {
-      setColumns(Math.max(1, Math.floor((entry.contentRect.width + GAP) / (CARD_MIN_WIDTH + GAP))));
-    });
+    const fit = (width: number): void =>
+      setColumns(Math.max(1, Math.floor((width + GAP) / (CARD_MIN_WIDTH + GAP))));
+    fit(list.clientWidth);
+    const observer = new ResizeObserver(([entry]) => fit(entry.contentRect.width));
     observer.observe(list);
     return () => observer.disconnect();
   }, [ref]);
