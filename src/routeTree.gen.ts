@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as R404RouteImport } from './routes/404'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as BIndexRouteImport } from './routes/b.index'
 import { Route as BIdRouteImport } from './routes/b.$id'
 import { Route as PKeyRouteImport } from './routes/p.$key'
@@ -29,6 +30,11 @@ const R404Route = R404RouteImport.update({
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BIndexRoute = BIndexRouteImport.update({
@@ -51,6 +57,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/404': typeof R404Route
   '/about': typeof AboutRoute
+  '/privacy': typeof PrivacyRoute
   '/b/$id': typeof BIdRoute
   '/p/$key': typeof PKeyRoute
   '/b/': typeof BIndexRoute
@@ -59,6 +66,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/404': typeof R404Route
   '/about': typeof AboutRoute
+  '/privacy': typeof PrivacyRoute
   '/b/$id': typeof BIdRoute
   '/p/$key': typeof PKeyRoute
   '/b': typeof BIndexRoute
@@ -68,22 +76,32 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/404': typeof R404Route
   '/about': typeof AboutRoute
+  '/privacy': typeof PrivacyRoute
   '/b/$id': typeof BIdRoute
   '/p/$key': typeof PKeyRoute
   '/b/': typeof BIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/404' | '/about' | '/b/$id' | '/p/$key' | '/b/'
+  fullPaths: '/' | '/404' | '/about' | '/privacy' | '/b/$id' | '/p/$key' | '/b/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/404' | '/about' | '/b/$id' | '/p/$key' | '/b'
-  id: '__root__' | '/' | '/404' | '/about' | '/b/$id' | '/p/$key' | '/b/'
+  to: '/' | '/404' | '/about' | '/privacy' | '/b/$id' | '/p/$key' | '/b'
+  id:
+    | '__root__'
+    | '/'
+    | '/404'
+    | '/about'
+    | '/privacy'
+    | '/b/$id'
+    | '/p/$key'
+    | '/b/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   R404Route: typeof R404Route
   AboutRoute: typeof AboutRoute
+  PrivacyRoute: typeof PrivacyRoute
   BIdRoute: typeof BIdRoute
   PKeyRoute: typeof PKeyRoute
   BIndexRoute: typeof BIndexRoute
@@ -110,6 +128,13 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/b/': {
@@ -140,6 +165,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   R404Route: R404Route,
   AboutRoute: AboutRoute,
+  PrivacyRoute: PrivacyRoute,
   BIdRoute: BIdRoute,
   PKeyRoute: PKeyRoute,
   BIndexRoute: BIndexRoute,

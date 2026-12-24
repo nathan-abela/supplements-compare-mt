@@ -24,6 +24,9 @@ export function SiteFooter({ checkedAt }: SiteFooterProps): React.ReactNode {
           <Link to="/about" className={LINK}>
             How prices are compared
           </Link>
+          <Link to="/privacy" className={LINK}>
+            Privacy
+          </Link>
           <a href={REPOSITORY} target="_blank" rel="noreferrer" className={LINK}>
             Source on GitHub
           </a>

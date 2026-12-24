@@ -11,6 +11,12 @@ const SHOP_HOSTS = new Set(["maltaelitesupps.com"]);
 const RESIZED_COPY = /-\d+x\d+\.\w+$/;
 
 /**
+ * Who serves the pictures, as the privacy page names them. Keep it in step
+ * with the hosts above.
+ */
+export const PICTURE_SOURCES: readonly string[] = ["Shopify", "Wix", "Malta Elite Supps"];
+
+/**
  * Whether a picture comes from a platform's image network. Those are preferred,
  * since loading one puts no work on a shop's own server.
  */
