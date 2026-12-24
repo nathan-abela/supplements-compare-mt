@@ -13,6 +13,7 @@ import { SiteFooter } from "#/components/site-footer";
 import { Button } from "#/components/ui/button";
 import { Empty, EmptyContent, EmptyHeader, EmptyTitle } from "#/components/ui/empty";
 import { Skeleton } from "#/components/ui/skeleton";
+import { useIsClient } from "#/hooks/use-is-client";
 import { useMediaQuery } from "#/hooks/use-media-query";
 import type { Product } from "#/lib/catalogue";
 import { formatDate } from "#/lib/dates";
@@ -59,10 +60,12 @@ const PENDING_ROWS = Array.from({ length: 12 }, (_, index) => index);
 
 /** Sized to the loaded list: a 68px toolbar, a 36px header line, then 64px rows (80px on a phone). */
 function ListPending(): React.ReactNode {
+  const { cat } = Route.useSearch();
+  const isClient = useIsClient();
   return (
     <Shell
       categories={categoryEntries()}
-      current={DEFAULT_CATEGORY}
+      current={isClient ? cat : null}
       search={<SearchField value="" />}
     >
       <div className="max-w-327" aria-hidden="true">
