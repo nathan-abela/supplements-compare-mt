@@ -140,27 +140,6 @@ const CLASSIFIERS: Record<WooShopId, (labels: WooLabels) => Classification> = {
   "supplements-malta": classifySupplementsMalta,
 };
 
-/** Brands a shop names only in its titles and descriptions, the first match winning. */
-const BRANDS_IN_TEXT: Partial<Record<ShopId, [pattern: RegExp, brand: string][]>> = {
-  "supplements-malta": [
-    [/biotech\s?usa/i, "BioTechUSA"],
-    [/scitec/i, "Scitec Nutrition"],
-  ],
-};
-
-/**
- * The brand a shop states in words where it has no brand field. The title is
- * read before the description, which may name a second brand in passing.
- */
-export function brandInText(shop: ShopId, title: string, description: string): string | null {
-  const brands = BRANDS_IN_TEXT[shop] ?? [];
-  for (const text of [title, description]) {
-    const named = brands.find(([pattern]) => pattern.test(text));
-    if (named) return named[1];
-  }
-  return null;
-}
-
 function isWooShop(shop: ShopId): shop is WooShopId {
   return shop in CLASSIFIERS;
 }

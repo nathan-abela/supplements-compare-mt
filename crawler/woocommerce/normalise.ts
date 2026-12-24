@@ -1,9 +1,10 @@
 import { parsePackSize } from "../../src/lib/pack-size.ts";
 import type { Shop } from "../../src/lib/shops.ts";
+import { brandInText } from "../brand-in-text.ts";
 import { assemble, tidyBrand } from "../offer-parts.ts";
 import type { NormaliseResult, Sellable } from "../offer-parts.ts";
 import { monodoseSize, specSizes } from "../size-hint.ts";
-import { brandInText, classifyWoo } from "./rules.ts";
+import { classifyWoo } from "./rules.ts";
 import type { WooLabels } from "./rules.ts";
 import { WooItemSchema } from "./feed.ts";
 import type { WooItem } from "./feed.ts";
@@ -141,14 +142,16 @@ function labelsOf(product: WooItem): WooLabels {
 
 /**
  * The brand comes from Woo's own brand field, from a category filed under
- * "brands", or from the words of a shop that has neither.
+ * "brands", or from the words of a shop that has neither. Its category names,
+ * ex. "Scitec Essentials", are read last, since they hold other brands too.
  */
 function brandOf(product: WooItem, shop: Shop): string | null {
   const category = product.categories.find((entry) => BRAND_PATH.test(categoryPath(entry.link)));
   const name = product.brands?.[0]?.name ?? category?.name;
   if (name) return tidyBrand(decodeEntities(name), shop.name);
   const description = `${product.short_description ?? ""} ${product.description ?? ""}`;
-  return brandInText(shop.id, tidyTitle(product.name), description);
+  const categories = product.categories.map((entry) => decodeEntities(entry.name)).join(" ");
+  return brandInText(shop.id, [tidyTitle(product.name), description, categories]);
 }
 
 /** Turns one WooCommerce shop's raw product list into offers and bundles. */

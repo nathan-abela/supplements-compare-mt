@@ -227,6 +227,16 @@ describe("normaliseShopify", () => {
     ]);
   });
 
+  it("reads the brand from the description when the vendor is the shop itself", () => {
+    const flakes = product({
+      title: "Magnesium Chloride flakes 1kg",
+      vendor: "Prime Health Shop",
+      tags: ["cat_vitamins_supplements"],
+      body_html: "<p>DeliFood Magnesium Chloride crystals</p>",
+    });
+    expect(normalise("prime-health", flakes).snapshot.offers[0]?.brand).toBe("DeliFood");
+  });
+
   it("leaves out the brand when the vendor is the shop itself", () => {
     const { snapshot } = normalise("supplemented-malta", product({ vendor: "Supplemented Malta" }));
     expect(snapshot.offers[0]?.brand).toBeNull();

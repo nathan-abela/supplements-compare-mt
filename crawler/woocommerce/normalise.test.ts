@@ -261,6 +261,16 @@ describe("normaliseWoo on a shop that states its brands in words", () => {
     expect(offerOf(named)?.brand).toBe("BioTechUSA");
   });
 
+  it("reads a brand from the category names last", () => {
+    const filedAs = [
+      { name: "Scitec Essentials", link: `${shop}/product-category/scitec-essentials/` },
+    ];
+    const plain = tub({ name: "Ashwagandha (60 caps)", description: "", categories: filedAs });
+    const other = tub({ description: "<p>By BioTechUSA.</p>", categories: filedAs });
+    expect(offerOf(plain)?.brand).toBe("Scitec Nutrition");
+    expect(offerOf(other)?.brand).toBe("BioTechUSA");
+  });
+
   it("files a product by its title before the shop's broad labels", () => {
     const aminos = tub({
       name: "BCAA-XPRESS (700 GR.)",

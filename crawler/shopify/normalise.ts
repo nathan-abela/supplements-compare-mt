@@ -1,4 +1,5 @@
 import type { Shop } from "../../src/lib/shops.ts";
+import { brandInText } from "../brand-in-text.ts";
 import { assemble, tidyBrand } from "../offer-parts.ts";
 import type { NormaliseResult, Sellable } from "../offer-parts.ts";
 import { specSizes } from "../size-hint.ts";
@@ -64,7 +65,9 @@ export function normaliseShopify(
         key: product.handle,
         url: `https://${shop.domain}/products/${product.handle}`,
         title: product.title,
-        brand: tidyBrand(product.vendor, shop.name),
+        brand:
+          tidyBrand(product.vendor, shop.name) ??
+          brandInText(shop.id, [product.title, product.body_html ?? ""]),
         imageUrl: product.images[0]?.src ?? null,
         sizeHint: specSizes(product.body_html, product.title),
       },
