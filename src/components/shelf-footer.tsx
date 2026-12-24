@@ -33,7 +33,7 @@ function ShelfPack({ pick }: { pick: ShelfPick }): React.ReactNode {
         <PackPicture
           product={product}
           size={PACK_SIZE}
-          className="aspect-square h-auto! w-full! rounded-b-none ring-0 group-focus-visible:ring-2 group-focus-visible:ring-ring"
+          className="aspect-square h-auto! w-full! rounded-b-none group-focus-visible:ring-2 group-focus-visible:ring-ring"
         />
         <span className="flex h-20 w-full flex-col items-center justify-center">
           <span className="mb-1 rounded-sm bg-on-shelf px-2 type-name font-bold text-shelf tabular-nums">
@@ -56,7 +56,7 @@ export function ShelfFooter({ catalogue }: { catalogue: Catalogue }): React.Reac
   const picks = useMemo(() => shelfPicks(catalogue.products), [catalogue.products]);
   const homes = useMemo(() => shopHomes(catalogue.products), [catalogue.products]);
   return (
-    <footer className="border-t bg-muted">
+    <footer className="border-t">
       <div className="px-4 pt-8 md:px-8">
         <div className="flex flex-wrap gap-x-24 gap-y-8">
           <div className="max-w-80">
