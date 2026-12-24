@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { parsePackSize } from "./pack-size.ts";
+import { itemFormOf, parsePackSize } from "./pack-size.ts";
 import type { Form, PackSizeFlag, UnitFamily } from "./units.ts";
 
 type Expected = [family: UnitFamily, amount: number] | null;
@@ -203,5 +203,18 @@ describe("titles from the first crawl", () => {
       amount: 468,
       each: { value: 39, unit: "g" },
     });
+  });
+});
+
+describe("itemFormOf", () => {
+  it("reads a bar or a drink from a title, and takes a volume for a drink", () => {
+    expect(itemFormOf("Nutrend Voltage Energy Bars")).toBe("bar");
+    expect(itemFormOf("Nutrend N1 Pre-workout Shot")).toBe("drink");
+    expect(itemFormOf("Nano Supps Collagen Vibe – 330ml")).toBe("drink");
+  });
+
+  it("leaves a gel and a product with neither word alone", () => {
+    expect(itemFormOf("Applied Nutrition Endurance Elite Energy Gel Orange 60ml")).toBeNull();
+    expect(itemFormOf("Nutrend MagnesLife")).toBeNull();
   });
 });

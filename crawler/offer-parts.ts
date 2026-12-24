@@ -1,6 +1,6 @@
 import type { CategoryId } from "../src/lib/categories.ts";
 import type { Bundle, Flavour, Offer, ShopSnapshot } from "../src/lib/offer-schema.ts";
-import { parsePackSize } from "../src/lib/pack-size.ts";
+import { itemFormOf, parsePackSize } from "../src/lib/pack-size.ts";
 import type { ParsedPackSize } from "../src/lib/pack-size.ts";
 import type { Shop } from "../src/lib/shops.ts";
 import type { Form, PackSize, PackSizeFlag, UnitFamily } from "../src/lib/units.ts";
@@ -81,6 +81,8 @@ const FAMILY_FORMS: Partial<Record<UnitFamily, Form>> = { bars: "bar", drinks: "
 const MIN_ITEM_CENTS = 40;
 /** Pack labels that mean one item, as against a box. */
 const SINGLE_ITEM = /^(?:individual|single(?: (?:tub|unit|bar|can))?|1 unit)$/i;
+/** Pack labels that mean a box of single items. */
+const BOX_OF_ITEMS = /^(?:box|pack|case|tray) of \d+$/i;
 
 /**
  * Cleans a vendor name into a brand. Names in capitals are title-cased, and the
@@ -94,16 +96,32 @@ export function tidyBrand(vendor: string, shopName: string): string | null {
   return name.toLowerCase().replace(/(^|[\s-])[a-z]/g, (letter) => letter.toUpperCase());
 }
 
-/** Reads the size from the pack's own label first, then from the product title. */
+/**
+ * The form of a product sold singly or by the box when the shop's labels name
+ * none, read from its title. Accessories are left out: a shaker's volume does
+ * not make it a drink.
+ */
+function itemForm(label: string, title: string, rule: OfferClassification): Form | null {
+  if (rule.form || rule.category === "accessories") return rule.form;
+  return SINGLE_ITEM.test(label) || BOX_OF_ITEMS.test(label) ? itemFormOf(title) : null;
+}
+
+/**
+ * Reads the size from the pack's own label first, then from the product title.
+ * A product sold by the item whose labels name no form is read once more as
+ * the bar or drink its title says it is.
+ */
 export function readPackSize(
   label: string,
   title: string,
   rule: OfferClassification,
 ): ParsedPackSize | null {
+  const form = itemForm(label, title, rule);
   const parsed =
     (label ? parsePackSize(label, rule.form) : null) ??
     parsePackSize(label ? `${title} ${label}` : title, rule.form) ??
-    singleItem(label, rule);
+    (form !== rule.form ? parsePackSize(`${title} ${label}`, form) : null) ??
+    singleItem(label, form);
   if (!rule.containers) return parsed;
   if (!parsed && rule.form === "drink") {
     return { size: { family: "drinks", amount: rule.containers }, flags: [] };
@@ -112,10 +130,10 @@ export function readPackSize(
   return { ...parsed, size: { ...parsed.size, amount: rule.containers }, flags: [] };
 }
 
-function singleItem(label: string, rule: OfferClassification): ParsedPackSize | null {
+function singleItem(label: string, form: Form | null): ParsedPackSize | null {
   if (!SINGLE_ITEM.test(label)) return null;
-  if (rule.form === "bar") return { size: { family: "bars", amount: 1 }, flags: [] };
-  if (rule.form === "drink") return { size: { family: "drinks", amount: 1 }, flags: [] };
+  if (form === "bar") return { size: { family: "bars", amount: 1 }, flags: [] };
+  if (form === "drink") return { size: { family: "drinks", amount: 1 }, flags: [] };
   return null;
 }
 

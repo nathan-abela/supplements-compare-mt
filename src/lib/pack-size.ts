@@ -107,8 +107,22 @@ const BARE_MULTIPLIER = new RegExp(
 
 const BAR_WORD = /\bbars?\b/;
 const DRINK_WORD = /\b(?:cans?|bottles?|rtd|drinks?|shots?|waters?|kombucha|tea)\b/;
+const GEL_WORD = /\bgels?\b/;
 /** A weight followed by a nutrient word is a serving fact up to this size, ex. "35g protein". */
 const NUTRIENT_MAX_GRAMS = 100;
+
+/**
+ * What a title says a product sold by the item is. A volume counts as a drink
+ * word, ex. "Collagen Vibe 330ml", except on a gel. Only for a product known
+ * to be sold by the item, since a tub of powder can state a volume too.
+ */
+export function itemFormOf(text: string): Extract<Form, "bar" | "drink"> | null {
+  const normalised = normalise(text);
+  if (BAR_WORD.test(normalised)) return "bar";
+  if (GEL_WORD.test(normalised)) return null;
+  VOLUME.lastIndex = 0;
+  return DRINK_WORD.test(normalised) || VOLUME.test(normalised) ? "drink" : null;
+}
 
 /** Lower-cases the text and evens out the ways shops write numbers and multipliers. */
 function normalise(text: string): string {
