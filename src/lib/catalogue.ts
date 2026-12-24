@@ -50,7 +50,10 @@ export interface Catalogue {
   products: Product[];
   /** Every shop's bundles, as the snapshots hold them. */
   bundles: Bundle[];
-  /** The key of the product each listing was folded into, by offer id. */
+  /**
+   * The key of the product each listing was folded into, by offer id. The site
+   * gets only the listings that bundles hold, see `packCatalogue`.
+   */
   productKeys: Record<string, string>;
   /**
    * The keys of the products each listing's page sells, by `listingKey`. A page

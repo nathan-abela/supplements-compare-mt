@@ -5,6 +5,8 @@ import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 
 import viteReact from "@vitejs/plugin-react";
 
+import { catalogue } from "./catalogue-plugin.ts";
+
 const config = defineConfig({
   base: "/supplements-compare-mt/",
   lint: {
@@ -20,6 +22,7 @@ const config = defineConfig({
       spa: { enabled: true, maskPath: "/404", prerender: { outputPath: "/404.html" } },
     }),
     viteReact(),
+    catalogue(),
   ],
 });
 
