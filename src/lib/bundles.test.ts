@@ -52,7 +52,23 @@ const ABE = "applied-nutrition-abe-preworkout-375g";
 const abe = { offerId: "j-supps:abe-cherry", label: "ABE", quantity: 2 };
 const shaker = { offerId: null, label: "Shaker", quantity: 1 };
 
+const elsewhere = (shop: Offer["shop"], priceCents: number, inStock: boolean) => ({
+  shop,
+  checkedAt: "2026-12-23",
+  offers: [
+    {
+      ...offer("abe", priceCents, { title: "ABE Preworkout 375g", productKey: ABE, inStock }),
+      id: `${shop}:abe`,
+      shop,
+    },
+  ],
+  bundles: [],
+});
+
 const catalogue = buildCatalogue([
+  elsewhere("boost", 2500, true),
+  elsewhere("prime-health", 2000, false),
+  elsewhere("protein-malta", 3200, true),
   {
     shop: "j-supps",
     checkedAt: "2026-12-23",
@@ -89,6 +105,14 @@ describe("priceBundles", () => {
       impliedCents: 2500,
       lineCents: 5990,
     });
+  });
+
+  it("names the cheapest shop that has an item in stock for less", () => {
+    const stack = find("stack");
+    expect(stack?.lines[0].cheaper).toMatchObject({ shop: "boost", priceCents: 2500 });
+    expect(stack?.lines[1].cheaper).toBeNull();
+    expect(stack?.singlesCents).toBe(4995);
+    expect(stack?.anywhereCents).toBe(4500);
   });
 
   it("leaves an item the shop does not sell out of the singles total", () => {

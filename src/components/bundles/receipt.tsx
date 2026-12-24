@@ -14,11 +14,12 @@ import {
 import type { BundleLine, PricedBundle } from "#/lib/bundles";
 import { formatEuro } from "#/lib/money";
 import { sizeLabel } from "#/lib/product-list";
+import { shopById } from "#/lib/shops";
 
 const HEAD = "h-9 px-0 type-meta font-normal text-muted-foreground";
 const FIGURE = "py-2.5 pr-0 pl-4 text-right";
 const LINK =
-  "rounded-sm font-semibold outline-none hover:text-link focus-visible:ring-2 focus-visible:ring-ring";
+  "rounded-sm font-semibold underline decoration-control-strong underline-offset-4 outline-none hover:text-link hover:decoration-link focus-visible:ring-2 focus-visible:ring-ring";
 
 function euro(cents: number | null): string {
   return cents === null ? "-" : formatEuro(cents);
@@ -30,7 +31,22 @@ interface ItemProps {
   counted?: boolean;
 }
 
-/** The item's picture, name and brand. An item the shop does not sell on its own gets a drawn box and no link. */
+/** Another shop that has the item in stock for less than the bundle's shop asks for one. */
+function Cheaper({ line: { cheaper } }: { line: BundleLine }): React.ReactNode {
+  if (!cheaper) return null;
+  return (
+    <div className="truncate type-meta text-muted-foreground">
+      <span className="font-semibold text-foreground">{formatEuro(cheaper.priceCents)}</span> at{" "}
+      {shopById(cheaper.shop).name}
+    </div>
+  );
+}
+
+/**
+ * The item's picture, name and brand, and the shop that sells it for less if
+ * one does. The name links to the product's page. An item the shop does not
+ * sell on its own gets a drawn box and no link.
+ */
 function Item({ line, counted }: ItemProps): React.ReactNode {
   const { product, label } = line;
   const count = counted && line.quantity > 1 && `${line.quantity} × `;
@@ -57,6 +73,7 @@ function Item({ line, counted }: ItemProps): React.ReactNode {
             ? [product.brand, counted && sizeLabel(product)].filter(Boolean).join(" · ")
             : "Not sold on its own"}
         </div>
+        <Cheaper line={line} />
       </div>
     </div>
   );
@@ -69,9 +86,10 @@ interface TotalsProps {
 }
 
 function Totals({ priced, row }: TotalsProps): React.ReactNode {
-  const { bundle, singlesCents, savingCents, savingPercent } = priced;
+  const { bundle, singlesCents, savingCents, savingPercent, anywhereCents } = priced;
   if (singlesCents === null || savingCents === null || savingPercent === null) return null;
   const saves = savingCents > 0;
+  const isCheaperElsewhere = anywhereCents !== null && anywhereCents < singlesCents;
   return (
     <>
       {row("Singles total", formatEuro(singlesCents))}
@@ -82,6 +100,8 @@ function Totals({ priced, row }: TotalsProps): React.ReactNode {
         saves ? "font-bold text-good" : "text-muted-foreground",
         `${saves ? "-" : "+"}${Math.abs(savingPercent)}%`,
       )}
+      {isCheaperElsewhere &&
+        row("Singles at their cheapest shops", formatEuro(anywhereCents), "text-muted-foreground")}
     </>
   );
 }

@@ -23,6 +23,8 @@ export function SavingPanel({ priced, checkedAt }: SavingPanelProps): React.Reac
   const isCompared = singlesCents !== null && savingCents !== null && savingPercent !== null;
   const saves = isCompared && savingCents > 0;
   const unpriced = lines.filter((line) => line.singleCents === null);
+  const { anywhereCents } = priced;
+  const gapCents = anywhereCents === null ? 0 : anywhereCents - bundle.priceCents;
 
   return (
     <aside aria-label="Saving" className="flex flex-col gap-4 rounded-xl bg-muted p-6 max-md:p-4">
@@ -66,6 +68,13 @@ export function SavingPanel({ priced, checkedAt }: SavingPanelProps): React.Reac
         <p className="type-meta text-pretty text-muted-foreground">
           Against buying the singles at {shop} on {formatDate(checkedAt)}.
           {unpriced.length > 0 && ` Not counted: ${contentsNote(unpriced)}.`}
+          {anywhereCents !== null &&
+            anywhereCents < singlesCents &&
+            ` With each item from its cheapest shop the singles come to ${formatEuro(anywhereCents)}, ${
+              gapCents === 0
+                ? "the same as the bundle"
+                : `${formatEuro(Math.abs(gapCents))} ${gapCents > 0 ? "more" : "less"} than the bundle`
+            }.`}
         </p>
       )}
       {!isCompared && unpriced.length > 0 && (

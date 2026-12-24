@@ -1,4 +1,4 @@
-import type { Catalogue, Product } from "./catalogue.ts";
+import type { Catalogue, Product, ShopPrice } from "./catalogue.ts";
 import type { Bundle } from "./offer-schema.ts";
 import { sizeLabel } from "./product-list.ts";
 
@@ -15,6 +15,8 @@ export interface BundleLine {
   impliedCents: number | null;
   /** Quantity times the single price, in cents. */
   lineCents: number | null;
+  /** Another shop's listing that is in stock and asks less than the single price. Null when none does. */
+  cheaper: ShopPrice | null;
 }
 
 /** A bundle set against buying its items one by one at the same shop. */
@@ -28,6 +30,11 @@ export interface PricedBundle {
   savingCents: number | null;
   /** The saving as a share of the singles total, in whole percent. */
   savingPercent: number | null;
+  /**
+   * The singles total with each item bought at its cheapest shop, in cents.
+   * Equal to `singlesCents` when no other shop asks less for any item.
+   */
+  anywhereCents: number | null;
 }
 
 /** The product's name with its pack size. A single bar or drink is left as the name alone. */
@@ -44,12 +51,24 @@ function priceBundle(
   const found = bundle.items.map((item) => {
     const product = (item.offerId && products.get(productKeys[item.offerId])) || null;
     const single = product?.shops.find((price) => price.shop === bundle.shop)?.priceCents ?? null;
-    return { item, product: single === null ? null : product, single };
+    const cheaper =
+      (single !== null &&
+        product?.shops
+          .filter(
+            (price) => price.shop !== bundle.shop && price.inStock && price.priceCents < single,
+          )
+          .toSorted((a, b) => a.priceCents - b.priceCents)[0]) ||
+      null;
+    return { item, product: single === null ? null : product, single, cheaper };
   });
   const singles = found.reduce((sum, { item, single }) => sum + item.quantity * (single ?? 0), 0);
   const saving = singles - bundle.priceCents;
   const isCompared = saving > 0 || found.every(({ single }) => single !== null);
-  const lines = found.map(({ item, product, single }) => ({
+  const anywhere = found.reduce(
+    (sum, { item, single, cheaper }) => sum + item.quantity * (cheaper?.priceCents ?? single ?? 0),
+    0,
+  );
+  const lines = found.map(({ item, product, single, cheaper }) => ({
     quantity: item.quantity,
     label: product ? nameOf(product) : item.label,
     product,
@@ -57,9 +76,17 @@ function priceBundle(
     impliedCents:
       single === null || !isCompared ? null : Math.round((single * bundle.priceCents) / singles),
     lineCents: single === null ? null : item.quantity * single,
+    cheaper,
   }));
   if (!isCompared || singles === 0) {
-    return { bundle, lines, singlesCents: null, savingCents: null, savingPercent: null };
+    return {
+      bundle,
+      lines,
+      singlesCents: null,
+      savingCents: null,
+      savingPercent: null,
+      anywhereCents: null,
+    };
   }
   return {
     bundle,
@@ -67,6 +94,7 @@ function priceBundle(
     singlesCents: singles,
     savingCents: saving,
     savingPercent: Math.round((saving / singles) * 100),
+    anywhereCents: anywhere,
   };
 }
 
