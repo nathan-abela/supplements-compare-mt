@@ -1,6 +1,7 @@
 import { cn } from "cn";
 import { useState } from "react";
 
+import { Skeleton } from "#/components/ui/skeleton";
 import type { Product } from "#/lib/catalogue";
 import { thumbnailUrl } from "#/lib/images";
 import type { Form } from "#/lib/units";
@@ -103,8 +104,9 @@ interface PackPictureProps {
 }
 
 /**
- * A product's picture on a white tile. The drawn pack shows until the shop's
- * picture has loaded, and stays when there is none or it fails.
+ * A product's picture on a white tile. A skeleton holds the tile while the
+ * shop's picture loads. The drawn pack is for a product with no picture, or
+ * one whose picture fails.
  */
 export function PackPicture({
   product,
@@ -123,7 +125,8 @@ export function PackPicture({
       )}
       style={{ width: size, height: size }}
     >
-      {status !== "loaded" && <PackArt product={product} />}
+      {src && status === "loading" && <Skeleton className="absolute inset-0 rounded-none" />}
+      {(!src || status === "failed") && <PackArt product={product} />}
       {src && status !== "failed" && (
         <img
           ref={(image) => {
