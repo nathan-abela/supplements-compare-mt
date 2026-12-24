@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { buildCatalogue, buildFlavourPictures, displayName } from "./catalogue.ts";
+import { buildCatalogue, buildFlavourPictures, displayName, spellingsOf } from "./catalogue.ts";
 import type { Offer, ShopSnapshot } from "./offer-schema.ts";
 import type { ShopId } from "./shops.ts";
 
@@ -50,6 +50,51 @@ describe("displayName", () => {
     expect(displayName("whey-protein", titles)).toBe("Whey Protein");
   });
 
+  it("keeps the mark the titles write inside a figure", () => {
+    expect(displayName("bcaa-2-1-1", ["Vplab BCAA 2:1:1 300g"])).toBe("BCAA 2:1:1");
+    expect(displayName("1-2l-tumbler", ["AN 1.2L Tumbler"])).toBe("1.2L Tumbler");
+    expect(displayName("5-htp", ["NOW 5-HTP 50mg", "5 HTP 50mg", "Now Foods 5-HTP"])).toBe("5-HTP");
+    expect(displayName("omega3-6-9", ["Vplab Omega 3-6-9"])).toBe("Omega3-6-9");
+  });
+
+  it("joins no words that are not a figure", () => {
+    expect(displayName("pre-workout-2", ["ABE Pre-Workout 2"])).toBe("Pre Workout 2");
+    expect(displayName("vitamin-d3-k2", ["Vitamin D3, K2", "Vitamin D3 K2"])).toBe("Vitamin D3 K2");
+  });
+
+  it("keeps the sign most titles write between two words, and a word's accents", () => {
+    expect(
+      displayName("cheese-crisps-rosemary-garlic", ["Mates Cheese Crisps – Rosemary & Garlic"]),
+    ).toBe("Cheese Crisps Rosemary & Garlic");
+    expect(displayName("magnesium-b6", ["Magnesium + B6", "MAGNESIUM + B6", "Magnesium B6"])).toBe(
+      "Magnesium + B6",
+    );
+    expect(displayName("spicy-jalapeno", ["Mates Cheese Crisps – Spicy Jalapeño"])).toBe(
+      "Spicy Jalapeño",
+    );
+    expect(
+      displayName("whey-protein", ["Whey & Protein", "Whey Protein", "Whey Protein 1kg"]),
+    ).toBe("Whey Protein");
+  });
+
+  it("keeps the sign the titles write after a number", () => {
+    expect(displayName("100-whey", ["Scitec 100% Whey Protein", "100% WHEY"])).toBe("100% Whey");
+    expect(displayName("40-trt-supplement", ["AN 40+ TRT Supplement"])).toBe("40+ TRT Supplement");
+    expect(displayName("bcaa-6400", ["Scitec BCAA 6400"])).toBe("BCAA 6400");
+  });
+
+  it("writes an abbreviation in capitals when every title of the product is in capitals", () => {
+    const elsewhere = spellingsOf([
+      "Olimp BCAA Xplode",
+      "PhD BCAA",
+      "Whey Protein",
+      "WHEY isolate",
+    ]);
+    expect(displayName("bcaa-whey-xpress", ["BCAA WHEY XPRESS"], elsewhere)).toBe(
+      "BCAA Whey Xpress",
+    );
+  });
+
   it("keeps a short word in capitals and tames a long one", () => {
     expect(displayName("bcaa-magnesium", ["7Nutrition BCAA MAGNESIUM 120 caps"])).toBe(
       "BCAA Magnesium",
@@ -71,6 +116,15 @@ describe("buildCatalogue on flavours", () => {
       ]),
     ]);
     expect(products[0].flavours).toEqual(["Banana Milkshake", "Cookies & Cream", "Lemon Lime"]);
+  });
+
+  it('reads "\'N" between two words as "and"', () => {
+    const named = (...names: string[]): Offer =>
+      offer("protein-malta", 6325, { flavours: names.map((name) => ({ name, inStock: true })) });
+    const { products } = buildCatalogue([
+      snapshot("protein-malta", "2026-12-23", [named("Cookies 'N Cream"), named("Cookies Cream")]),
+    ]);
+    expect(products[0].flavours).toEqual(["Cookies 'N Cream"]);
   });
 
   const CDN = "https://cdn.shopify.com/s/files/1";

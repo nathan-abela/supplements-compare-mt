@@ -106,39 +106,135 @@ function capitalise(word: string): string {
   return word.charAt(0).toUpperCase() + word.slice(1);
 }
 
-/**
- * Writes a name slug the way the shops write its words, ex. "abe-pre-workout"
- * becomes "ABE Pre Workout". A word no shop writes gets a capital letter, and
- * so does a long word that is only ever written in capitals. Titles in
- * capitals throughout say nothing about spelling and are skipped. Spellings
- * that are as common are settled by `casingRank`.
- */
-export function displayName(nameSlug: string, titles: string[]): string {
-  const spellings = new Map<string, Map<string, number>>();
-  for (const title of titles) {
-    if (title === title.toUpperCase()) continue;
-    for (const written of title.match(/[\p{L}\p{N}]+/gu) ?? []) {
-      const counts = spellings.get(written.toLowerCase()) ?? new Map<string, number>();
-      counts.set(written, (counts.get(written) ?? 0) + 1);
-      spellings.set(written.toLowerCase(), counts);
-    }
-  }
-  return nameSlug
-    .split("-")
-    .map((word) => {
-      const counts = spellings.get(word);
-      const written =
-        counts &&
-        [...counts].sort(
-          ([one, a], [other, b]) => b - a || casingRank(one) - casingRank(other),
-        )[0][0];
-      const isShouted = written === written?.toUpperCase() && word.length > LONGEST_ABBREVIATION;
-      return written && !isShouted ? written : capitalise(word);
-    })
-    .join(" ");
+/** How often each word is written each way, by the word in lower case. */
+export type Spellings = Map<string, Map<string, number>>;
+
+function tally(counts: Spellings, key: string, written: string): void {
+  const ways = counts.get(key) ?? new Map<string, number>();
+  ways.set(written, (ways.get(written) ?? 0) + 1);
+  counts.set(key, ways);
 }
 
-/** The words of a product key between its brand and its pack size. */
+/**
+ * How the titles spell each word. Titles in capitals are skipped, since they
+ * say nothing about which words are abbreviations.
+ */
+export function spellingsOf(titles: string[]): Spellings {
+  const spellings: Spellings = new Map();
+  for (const title of titles) {
+    if (title === title.toUpperCase()) continue;
+    for (const written of title.match(WORD) ?? []) tally(spellings, folded(written), written);
+  }
+  return spellings;
+}
+
+const WORD = /[\p{L}\p{N}]+/gu;
+
+/** A word as a product key writes it: lower case and without accents, ex. "jalapeno". */
+function folded(word: string): string {
+  return word.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+}
+
+/** One mark that holds a figure together, as in "1.2L", "2:1:1", "3-6-9", "25,000" and "5-HTP". */
+const JOINER = /^[.,:/-]$/;
+/** A sign that stands between two words of a name, as in "Rosemary & Garlic" and "Magnesium + B6". */
+const CONNECTOR = /^\s+([&+])\s+$/;
+
+/** Whether the two words can be one figure: digits on both sides of the gap, or a count before letters. */
+function canJoin(left: string, right: string, joiner: string): boolean {
+  if (/\d$/.test(left) && /^\d/.test(right)) return true;
+  return joiner === "-" && /^\d+$/.test(left);
+}
+
+/**
+ * What the titles write between each pair of neighbouring words: a joiner, a
+ * connector with a space on each side, or a space for anything else.
+ */
+function gapsOf(titles: string[]): Spellings {
+  const gaps: Spellings = new Map();
+  for (const title of titles) {
+    const words = [...title.matchAll(WORD)];
+    for (const [index, word] of words.entries()) {
+      const next = words[index + 1];
+      if (!next) break;
+      const between = title.slice(word.index + word[0].length, next.index);
+      const connector = CONNECTOR.exec(between)?.[1];
+      const gap = connector ? ` ${connector} ` : JOINER.test(between) ? between : " ";
+      tally(gaps, `${folded(word[0])} ${folded(next[0])}`, gap);
+    }
+  }
+  return gaps;
+}
+
+/** A sign written straight after a number, as in "100% Whey" and "40+ TRT". */
+const NUMBER_WITH_SIGN = /(?<![\p{L}\p{N}.,])(\d+)([%+])(?=\s|$)/gu;
+
+/** The sign each number carries in the titles, or none, by the number. */
+function signsOf(titles: string[]): Spellings {
+  const signs: Spellings = new Map();
+  for (const title of titles) {
+    const signed = new Map(
+      [...title.matchAll(NUMBER_WITH_SIGN)].map(([, number, sign]) => [number, sign]),
+    );
+    for (const number of title.match(/\d+/g) ?? []) tally(signs, number, signed.get(number) ?? "");
+  }
+  return signs;
+}
+
+function commonest(ways: Map<string, number> | undefined): string | undefined {
+  if (!ways) return undefined;
+  return [...ways].sort(
+    ([one, a], [other, b]) => b - a || casingRank(one) - casingRank(other),
+  )[0][0];
+}
+
+/** The spelling in capitals when that is how the word is mostly written, ex. "BCAA". */
+function abbreviation(ways: Map<string, number> | undefined): string | undefined {
+  const written = commonest(ways);
+  return written && /\p{L}/u.test(written) && written === written.toUpperCase()
+    ? written
+    : undefined;
+}
+
+/**
+ * Writes a name slug the way the shops write its words, ex. "abe-pre-workout"
+ * becomes "ABE Pre Workout". A word no title here writes in mixed case gets a
+ * capital letter, unless the other products write it in capitals. A long word
+ * that is only ever written in capitals gets one too. Spellings that are as
+ * common are settled by `casingRank`. A figure keeps the mark the titles
+ * write inside it and the sign they write after it, ex. "bcaa-2-1-1" becomes
+ * "BCAA 2:1:1" and "100-whey" becomes "100% Whey". Two words keep the "&" or
+ * "+" most titles write between them, and a word keeps its accents.
+ *
+ * @param elsewhere how the whole catalogue spells each word, which tells an
+ *   abbreviation from a word when a product's own titles are all in capitals
+ */
+export function displayName(
+  nameSlug: string,
+  titles: string[],
+  elsewhere: Spellings = new Map(),
+): string {
+  const spellings = spellingsOf(titles);
+  const gaps = gapsOf(titles);
+  const signs = signsOf(titles);
+  const words = nameSlug.split("-");
+  return words
+    .map((word, index) => {
+      const written = commonest(spellings.get(word)) ?? abbreviation(elsewhere.get(word));
+      const isShouted = written === written?.toUpperCase() && word.length > LONGEST_ABBREVIATION;
+      const plain = written && !isShouted ? written : capitalise(word);
+      const spelt = plain + (commonest(signs.get(word)) ?? "");
+      const next = words[index + 1];
+      if (next === undefined) return spelt;
+      const lastFigure = /\d+$/.exec(word)?.[0] ?? word;
+      const gap =
+        commonest(gaps.get(`${word} ${next}`) ?? gaps.get(`${lastFigure} ${next}`)) ?? " ";
+      const isKept = gap.length > 1 || (gap !== " " && canJoin(word, next, gap));
+      return spelt + (isKept ? gap : " ");
+    })
+    .join("");
+}
+
 function nameSlug(offer: Offer, key: string): string | null {
   if (!offer.brand) return null;
   const size = offer.packSize ? `-${packSizeSlug(offer.packSize)}` : "";
@@ -163,7 +259,7 @@ function toShopPrices(offers: Offer[]): ShopPrice[] {
 function flavourKey(name: string): string {
   return name
     .toLowerCase()
-    .replace(/&|\band\b/g, "")
+    .replace(/&|\b(?:and|n)\b/g, "")
     .replace(/[^\p{L}\p{N}]+/gu, "");
 }
 
@@ -180,7 +276,9 @@ function flavoursOf(offers: Offer[]): string[] {
       const uses = Map.groupBy(written, (name) => name);
       const rank = (name: string): number =>
         (name.includes("&") ? written.length : 0) + (uses.get(name)?.length ?? 0);
-      return [...uses.keys()].sort((a, b) => rank(b) - rank(a) || a.localeCompare(b))[0];
+      return [...uses.keys()].sort(
+        (a, b) => rank(b) - rank(a) || b.length - a.length || a.localeCompare(b),
+      )[0];
     })
     .sort((a, b) => a.localeCompare(b));
 }
@@ -210,14 +308,19 @@ function nameFamily(offer: Offer, key: string): string | null {
  * @param familyTitles the titles of every pack size of the product, so a tub
  *   and its bigger tub are spelt alike
  */
-function toProduct(key: string, offers: Offer[], familyTitles: string[]): Product {
+function toProduct(
+  key: string,
+  offers: Offer[],
+  familyTitles: string[],
+  elsewhere: Spellings,
+): Product {
   const [first] = offers;
   const slug = nameSlug(first, key);
   const titles = familyTitles.length > 0 ? familyTitles : offers.map((offer) => offer.title);
   return {
     key,
     brand: first.brand,
-    name: slug ? displayName(slug, titles) : first.title.trim(),
+    name: slug ? displayName(slug, titles, elsewhere) : first.title.trim(),
     category: mostCommon(offers.map((offer) => offer.category)),
     form: mostCommon(offers.map((offer) => offer.form)),
     packSize: isDoubtful(first) ? null : first.packSize,
@@ -282,9 +385,10 @@ export function buildCatalogue(snapshots: ShopSnapshot[]): Catalogue {
     titles.push(...group.map((offer) => offer.title));
     titlesByFamily.set(family, titles);
   }
+  const elsewhere = spellingsOf([...groups.values()].flat().map((offer) => offer.title));
   return {
     products: [...groups].map(([key, group]) =>
-      toProduct(key, group, titlesByFamily.get(nameFamily(group[0], key) ?? "") ?? []),
+      toProduct(key, group, titlesByFamily.get(nameFamily(group[0], key) ?? "") ?? [], elsewhere),
     ),
     bundles: snapshots.flatMap((snapshot) => snapshot.bundles),
     productKeys,
