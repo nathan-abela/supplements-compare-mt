@@ -3,6 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 import type { Product } from "./catalogue.ts";
 import {
   flavourNote,
+  foldSizes,
   lowestCostKey,
   matchesSearch,
   productsByLink,
@@ -10,6 +11,7 @@ import {
   salePercent,
   shopsNote,
   sizeLabel,
+  sizesNote,
   sortRows,
   toRows,
 } from "./product-list.ts";
@@ -131,6 +133,58 @@ describe("productsByLink", () => {
     expect(productsByLink(catalogue, "applied whey")).toBeNull();
     expect(productsByLink(catalogue, "boost")).toBeNull();
     expect(productsByLink(catalogue, "https://example.com/products/tub")).toBeNull();
+  });
+});
+
+describe("foldSizes", () => {
+  const bar = (key: string, priceCents: number, amount: number, patch: Partial<Product> = {}) =>
+    product(key, priceCents, {
+      brand: "QNT",
+      name: "Protein Wafer",
+      form: "bar",
+      packSize: { family: "bars", amount, each: { value: 35, unit: "g" } },
+      ...patch,
+    });
+  const single = bar("wafer-1", 175, 1);
+  const box = bar("wafer-12", 1900, 12);
+  const fold = (products: Product[], amount: number): string[] =>
+    foldSizes(toRows(products, "bars", amount)).map((row) => row.product.key);
+
+  it("shows a bar and its box as one row, in the size that costs less for the amount", () => {
+    expect(fold([single, box], 12)).toEqual(["wafer-12"]);
+    expect(fold([single, box], 1)).toEqual(["wafer-1"]);
+  });
+
+  it("shows the smaller pack when both cost the same", () => {
+    expect(fold([bar("wafer-12", 2100, 12), single], 12)).toEqual(["wafer-1"]);
+  });
+
+  it("shows a size in stock over a cheaper one that is sold out", () => {
+    const soldOut = bar("wafer-12", 1900, 12, {
+      shops: [{ ...box.shops[0], inStock: false }],
+    });
+    expect(fold([single, soldOut], 12)).toEqual(["wafer-1"]);
+  });
+
+  it("keeps another size of the bar, another bar and other products in rows of their own", () => {
+    const bigger = bar("wafer-1-60g", 250, 1, {
+      packSize: { family: "bars", amount: 1, each: { value: 60, unit: "g" } },
+    });
+    const other = bar("cookie-1", 265, 1, { name: "Protein Cookie" });
+    expect(fold([single, box, bigger, other, TUB_500, TUB_300], 12)).toEqual([
+      "wafer-12",
+      "wafer-1-60g",
+      "cookie-1",
+      "tub-500",
+      "tub-300",
+    ]);
+  });
+
+  it("says how many sizes a row stands for", () => {
+    const [folded] = foldSizes(toRows([single, box, bar("wafer-24", 3800, 24)], "bars", 12));
+    const [alone] = foldSizes(toRows([single], "bars", 12));
+    expect(sizesNote(folded)).toBe("+2 sizes");
+    expect(sizesNote(alone)).toBeNull();
   });
 });
 

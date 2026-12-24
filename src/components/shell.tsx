@@ -4,21 +4,23 @@ import { PicturePreview } from "#/components/picture-preview";
 import { TopBar } from "#/components/top-bar";
 import { SidebarProvider } from "#/components/ui/sidebar";
 import { CATEGORIES } from "#/lib/categories";
-import type { Catalogue } from "#/lib/catalogue";
+import type { Catalogue, Product } from "#/lib/catalogue";
 import { ALL_CATEGORIES } from "#/lib/list-search";
+import { rowKey } from "#/lib/product-list";
 
 export const ALL_LABEL = "All";
 const SIDEBAR_WIDTH = { "--sidebar-width": "16.5rem" } as React.CSSProperties;
 
 /**
- * The nav's entries: every category with how many products it holds, then the
+ * The nav's entries: every category with how many rows its list has, then the
  * bundles. Counts are left out while the catalogue loads.
  */
 export function categoryEntries(catalogue?: Catalogue): CategoryEntry[] {
+  const rows = (products: Product[]): number => new Set(products.map(rowKey)).size;
   const count = (id: string): number | undefined =>
-    catalogue?.products.filter((product) => product.category === id).length;
+    catalogue && rows(catalogue.products.filter((product) => product.category === id));
   return [
-    { id: ALL_CATEGORIES, label: ALL_LABEL, count: catalogue?.products.length },
+    { id: ALL_CATEGORIES, label: ALL_LABEL, count: catalogue && rows(catalogue.products) },
     ...CATEGORIES.map(({ id, label }) => ({ id, label, count: count(id) })),
     { id: BUNDLES, label: "Bundles", count: catalogue?.bundles.length },
   ];

@@ -221,6 +221,28 @@ describe("filterFacets", () => {
     ]);
     expect(histogram.bars.reduce((sum, bar) => sum + bar, 0)).toBe(2);
   });
+
+  it("counts a bar and its box as the one row they share", () => {
+    const wafer = (key: string, amount: number): Product =>
+      product(key, [price("protein-malta", 175 * amount)], {
+        brand: "QNT",
+        name: "Protein Wafer",
+        form: "bar",
+        packSize: { family: "bars", amount },
+      });
+    const { brands, forms, shops, sizes } = filterFacets(
+      [wafer("wafer-1", 1), wafer("wafer-12", 12)],
+      NO_FILTERS,
+      "bars",
+    );
+    expect(brands).toEqual([{ id: "qnt", label: "QNT", count: 1 }]);
+    expect(forms).toEqual([{ id: "bar", label: "Bars", count: 1 }]);
+    expect(shops.find(({ id }) => id === "protein-malta")?.count).toBe(1);
+    expect(sizes.map(({ id, count }) => [id, count])).toEqual([
+      ["single", 1],
+      ["box", 1],
+    ]);
+  });
 });
 
 describe("activeFilters", () => {

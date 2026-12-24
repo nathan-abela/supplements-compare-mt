@@ -9,7 +9,7 @@ import { useVirtualRows } from "#/hooks/use-virtual-rows";
 import { AMOUNT_PRESETS, formatAmount, makeUp } from "#/lib/amount";
 import { amountValue } from "#/lib/list-search";
 import { formatEuro } from "#/lib/money";
-import { shopsNote, sizeLabel } from "#/lib/product-list";
+import { shopsNote, sizeLabel, sizesNote } from "#/lib/product-list";
 import type { ListRow } from "#/lib/product-list";
 import { shopById } from "#/lib/shops";
 import type { UnitFamily } from "#/lib/units";
@@ -38,6 +38,7 @@ const ProductCard = memo(function ProductCard({
   const shop = shopById(best.shop).name;
   const out = !best.inStock;
   const size = sizeLabel(product);
+  const sizes = sizesNote(row);
   const others = out ? null : shopsNote(row);
   const lead = plan ? formatEuro(plan.costCents) : family ? "-" : formatEuro(best.priceCents);
   const picture = <PackPicture product={product} size={84} dimmed={out} />;
@@ -70,6 +71,7 @@ const ProductCard = memo(function ProductCard({
             {product.brand}
             {product.brand && size && " · "}
             {size && <span className={cn(!out && "text-foreground")}>{size}</span>}
+            {sizes && ` · ${sizes}`}
           </div>
           <div className="flex items-baseline justify-between gap-2">
             <span className="truncate">

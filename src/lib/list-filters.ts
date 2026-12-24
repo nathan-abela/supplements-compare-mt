@@ -1,7 +1,7 @@
 import { AMOUNT_PRESETS, unitPriceCents } from "./amount.ts";
 import type { Product } from "./catalogue.ts";
 import { formatEuro } from "./money.ts";
-import { rankedFamily } from "./product-list.ts";
+import { rankedFamily, rowKey } from "./product-list.ts";
 import { SHOPS, shopById } from "./shops.ts";
 import type { ShopId } from "./shops.ts";
 import { slugify } from "./slug.ts";
@@ -256,15 +256,27 @@ export function edgesToRange(
   };
 }
 
-function countBy<Id extends string>(ids: (Id | null)[]): Map<Id, number> {
-  const counts = new Map<Id, number>();
-  for (const id of ids) if (id !== null) counts.set(id, (counts.get(id) ?? 0) + 1);
-  return counts;
+/** How many rows a list makes of the products. A bar and its box share one, see `rowKey`. */
+function rowCount(products: Product[]): number {
+  return new Set(products.map(rowKey)).size;
+}
+
+/** The rows per id, ex. per brand. Products without an id are left out. */
+function countRowsBy<Id extends string>(
+  products: Product[],
+  idOf: (product: Product) => Id | null,
+): Map<Id, number> {
+  const grouped = new Map<Id, Product[]>();
+  for (const product of products) {
+    const id = idOf(product);
+    if (id !== null) grouped.set(id, [...(grouped.get(id) ?? []), product]);
+  }
+  return new Map([...grouped].map(([id, group]) => [id, rowCount(group)]));
 }
 
 /**
  * The choices of every filter group. A group's counts ignore its own filter,
- * so they say what ticking one more choice would list. Form is counted without
+ * so they say how many rows ticking one more choice would list. Form is counted without
  * pack size and unit price, which mean something else in another family, and
  * always lists the forms in force so they can be turned off.
  */
@@ -276,11 +288,12 @@ export function filterFacets(
   const without = (patch: Partial<ListFilters>): Product[] =>
     filterProducts(products, { ...filters, ...patch }, family);
 
-  const formCounts = countBy(
-    without({ forms: [], sizes: [], price: null }).map(({ form }) => form),
+  const formCounts = countRowsBy(
+    without({ forms: [], sizes: [], price: null }),
+    ({ form }) => form,
   );
   const brandPool = without({ brands: [] });
-  const brandCounts = countBy(brandPool.map(brandSlug));
+  const brandCounts = countRowsBy(brandPool, brandSlug);
   const brandNames = new Map(brandPool.map((product) => [brandSlug(product), product.brand]));
   const sized = without({ sizes: [] });
   const unitPrices = without({ price: null })
@@ -294,7 +307,7 @@ export function filterFacets(
     shops: SHOPS.map(({ id, name }) => ({
       id,
       label: name,
-      count: without({ shops: [id] }).length,
+      count: rowCount(without({ shops: [id] })),
     })),
     brands: [...brandCounts]
       .map(([id, count]) => ({ id, label: brandNames.get(id) ?? id, count }))
@@ -302,9 +315,11 @@ export function filterFacets(
     sizes: (family ? SIZE_BUCKETS[family] : []).map((bucket) => ({
       id: bucket.id,
       label: bucket.label,
-      count: sized.filter(
-        ({ packSize }) => packSize?.family === family && inBucket(packSize.amount, bucket),
-      ).length,
+      count: rowCount(
+        sized.filter(
+          ({ packSize }) => packSize?.family === family && inBucket(packSize.amount, bucket),
+        ),
+      ),
     })),
     histogram: priceHistogram(unitPrices),
   };

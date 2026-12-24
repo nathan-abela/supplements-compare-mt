@@ -21,6 +21,8 @@ export interface ListRow {
   plan: Plan | null;
   /** For the family's unit basis, ex. per 100g. Null without a plan. */
   unitCents: number | null;
+  /** How many more pack sizes of the same bar or drink the row stands for, see `foldSizes`. */
+  otherSizes: number;
 }
 
 /**
@@ -49,8 +51,49 @@ export function toRows(products: Product[], family: UnitFamily | null, amount: n
       best,
       plan: size ? planFor(size.amount, best.priceCents, amount) : null,
       unitCents: size ? unitPriceCents(best.priceCents, size) : null,
+      otherSizes: 0,
     };
   });
+}
+
+/**
+ * What a list shows as one row. A bar or a drink sold singly and by the box is
+ * the same item, so its row is keyed on the brand, the name and the size of
+ * one item. Two sizes of one bar, ex. 40g and 85g, stay two rows. Any other
+ * product is a row of its own.
+ */
+export function rowKey({ key, brand, name, packSize }: Product): string {
+  if (!brand || !packSize) return key;
+  if (packSize.family !== "bars" && packSize.family !== "drinks") return key;
+  const item = packSize.each ? `${packSize.each.value}${packSize.each.unit}` : "";
+  return `${packSize.family} ${brand} ${name.toLowerCase()} ${item}`;
+}
+
+/** The size to show first: one in stock, then the cheaper way to the amount, then the smaller pack. */
+function bySizeToShow(a: ListRow, b: ListRow): number {
+  return (
+    Number(b.best.inStock) - Number(a.best.inStock) ||
+    (a.plan && b.plan ? compareByCost(a.plan, b.plan) : 0) ||
+    (a.product.packSize?.amount ?? 0) - (b.product.packSize?.amount ?? 0)
+  );
+}
+
+/**
+ * Folds the pack sizes of one bar or drink into a single row, ex. a bar and
+ * its box of 12, so a list does not show the same item twice. The row is the
+ * size in stock that reaches the amount for the least money. On equal cost it
+ * is the smaller pack, which more shops tend to sell.
+ */
+export function foldSizes(rows: ListRow[]): ListRow[] {
+  const sizes = new Map<string, ListRow[]>();
+  for (const row of rows) {
+    const key = rowKey(row.product);
+    sizes.set(key, [...(sizes.get(key) ?? []), row]);
+  }
+  return [...sizes.values()].map((group) => ({
+    ...group.toSorted(bySizeToShow)[0],
+    otherSizes: group.length - 1,
+  }));
 }
 
 function byName(a: ListRow, b: ListRow): number {
@@ -127,6 +170,12 @@ export function sizeLabel({ packSize, form }: Product): string | null {
 export function flavourNote({ flavours }: Product): string | null {
   if (flavours.length === 0) return null;
   return flavours.length === 1 ? flavours[0] : `${flavours.length} flavours`;
+}
+
+/** The pack sizes folded into the row, ex. "+1 size" for a bar that also comes by the box. Null without any. */
+export function sizesNote({ otherSizes }: ListRow): string | null {
+  if (otherSizes === 0) return null;
+  return otherSizes === 1 ? "+1 size" : `+${otherSizes} sizes`;
 }
 
 /** What goes under the shop's name: "Out of stock", or how many other shops list the product. */

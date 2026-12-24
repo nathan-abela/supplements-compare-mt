@@ -50,7 +50,14 @@ import {
   sortValue,
 } from "#/lib/list-search";
 import type { ListSearch } from "#/lib/list-search";
-import { lowestCostKey, matchesSearch, productsByLink, sortRows, toRows } from "#/lib/product-list";
+import {
+  foldSizes,
+  lowestCostKey,
+  matchesSearch,
+  productsByLink,
+  sortRows,
+  toRows,
+} from "#/lib/product-list";
 import { shopByUrl } from "#/lib/shops";
 import { loadCatalogue } from "#/load-catalogue";
 
@@ -151,7 +158,7 @@ function ListPage(): React.ReactNode {
   );
   const { rows, lowestKey, offers } = useMemo(() => {
     const found = filterProducts(searched, filters, family);
-    const priced = toRows(found, family, amount);
+    const priced = foldSizes(toRows(found, family, amount));
     return {
       rows: sortRows(priced, sort),
       lowestKey: lowestCostKey(priced),

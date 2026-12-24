@@ -27,7 +27,7 @@ import { AMOUNT_PRESETS, formatAmount, makeUp, planFor } from "#/lib/amount";
 import type { ShopPrice } from "#/lib/catalogue";
 import { amountValue } from "#/lib/list-search";
 import { formatEuro } from "#/lib/money";
-import { flavourNote, shopsNote, sizeLabel } from "#/lib/product-list";
+import { flavourNote, shopsNote, sizeLabel, sizesNote } from "#/lib/product-list";
 import type { ListRow, Sort } from "#/lib/product-list";
 import { shopById, SHOPS } from "#/lib/shops";
 import type { UnitFamily } from "#/lib/units";
@@ -66,6 +66,7 @@ const ProductRow = memo(function ProductRow({
   const shop = shopById(best.shop).name;
   const out = !best.inStock;
   const size = sizeLabel(product);
+  const sizes = sizesNote(row);
   const flavour = flavourNote(product);
   const note = shopsNote(row);
   const costAt = (price: ShopPrice): number =>
@@ -132,6 +133,7 @@ const ProductRow = memo(function ProductRow({
                 {product.brand && <span className="truncate 2xl:hidden">{product.brand}</span>}
                 {product.brand && size && <span className="shrink-0 2xl:hidden">{SEPARATOR}</span>}
                 {size && <span className={cn("shrink-0", !out && "text-foreground")}>{size}</span>}
+                {sizes && <span className="shrink-0">{SEPARATOR + sizes}</span>}
                 {flavour && (
                   <span className="truncate max-2xl:hidden">
                     {(size ? SEPARATOR : "") + flavour}
