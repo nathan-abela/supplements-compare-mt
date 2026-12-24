@@ -2,7 +2,7 @@ import { borrowSizes } from "./borrow-sizes.ts";
 import type { CategoryId } from "./categories.ts";
 import { isOnImageNetwork, thumbnailUrl } from "./images.ts";
 import type { Bundle, Offer, ShopSnapshot } from "./offer-schema.ts";
-import { listingKey, SHOP_IDS } from "./shops.ts";
+import { listingKey, SHOP_IDS, SHOPS_ALWAYS_REDUCED } from "./shops.ts";
 import type { ShopId } from "./shops.ts";
 import { slugify } from "./slug.ts";
 import { packSizeSlug } from "./units.ts";
@@ -18,7 +18,7 @@ export interface ShopPrice {
   shop: ShopId;
   url: string;
   priceCents: number;
-  /** The shop's own "was" price. Null when not reduced. */
+  /** The shop's own "was" price. Null when not reduced, and for a shop in `SHOPS_ALWAYS_REDUCED`. */
   compareAtCents: number | null;
   inStock: boolean;
   /** How many of the shop's listings were folded into this one, ex. one per flavour. */
@@ -151,8 +151,9 @@ function toShopPrices(offers: Offer[]): ShopPrice[] {
   const perShop = Map.groupBy(offers, (offer) => offer.shop);
   return [...perShop.values()]
     .map((listings) => {
-      const [{ id, shop, url, priceCents, compareAtCents, inStock }] =
-        listings.toSorted(byStockThenPrice);
+      const [cheapest] = listings.toSorted(byStockThenPrice);
+      const { id, shop, url, priceCents, inStock } = cheapest;
+      const compareAtCents = SHOPS_ALWAYS_REDUCED.has(shop) ? null : cheapest.compareAtCents;
       return { id, shop, url, priceCents, compareAtCents, inStock, offerCount: listings.length };
     })
     .sort(byStockThenPrice);

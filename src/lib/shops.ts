@@ -39,6 +39,13 @@ export type ShopId = Shop["id"];
 
 export const SHOP_IDS = SHOPS.map((shop) => shop.id) as [ShopId, ...ShopId[]];
 
+/**
+ * Shops that show an old price on nearly everything they sell, so it says
+ * nothing about a reduction. The site shows their prices without it, and the
+ * snapshots keep what the shop states.
+ */
+export const SHOPS_ALWAYS_REDUCED: ReadonlySet<ShopId> = new Set<ShopId>(["malta-nutrition"]);
+
 /** Throws for an id that is not in SHOPS, which only untyped input can cause. */
 export function shopById(id: ShopId): Shop {
   const shop = SHOPS.find((candidate) => candidate.id === id);

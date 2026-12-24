@@ -166,6 +166,18 @@ describe("buildCatalogue", () => {
     expect(whey?.shops[0].compareAtCents).toBe(6325);
   });
 
+  it("drops the old price of a shop that shows one on everything", () => {
+    const { products } = buildCatalogue([
+      snapshot("malta-nutrition", "2026-12-24", [
+        offer("malta-nutrition", 4999, { compareAtCents: 6999 }),
+      ]),
+      snapshot("prime-health", "2026-12-24", [
+        offer("prime-health", 5499, { compareAtCents: 5999 }),
+      ]),
+    ]);
+    expect(products[0].shops.map((price) => price.compareAtCents)).toEqual([null, 5999]);
+  });
+
   it("takes a picture from an image network before one a shop serves itself", () => {
     expect(whey?.imageUrl).toBe("https://cdn.shopify.com/s/files/1/whey.jpg?v=1");
     expect(products.find((entry) => entry.key === "malta-elite-supps:abe-shot")?.imageUrl).toBe(
