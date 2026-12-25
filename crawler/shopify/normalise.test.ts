@@ -83,11 +83,12 @@ describe("normaliseShopify", () => {
       compareAtCents: 3299,
       inStock: true,
       flavours: [
-        { name: "Cola", inStock: false },
+        { name: "Cola", inStock: false, priceCents: 1999 },
         { name: "Mango", inStock: true },
-        { name: "Peach", inStock: true },
+        { name: "Peach", inStock: true, priceCents: 2699 },
       ],
     });
+    expect(snapshot.offers[0].flavours[1]).not.toHaveProperty("priceCents");
   });
 
   it("takes the flavour and the brand spelling from the title of a one-flavour listing", () => {

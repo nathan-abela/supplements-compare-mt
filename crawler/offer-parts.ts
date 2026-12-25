@@ -301,7 +301,11 @@ export function buildOffers(
     });
     const chosen: Flavour[] = group
       .filter((sellable) => sellable.flavour)
-      .map((sellable) => ({ name: sellable.flavour, inStock: sellable.inStock }));
+      .map(({ flavour, inStock, priceCents }) => ({
+        name: flavour,
+        inStock,
+        ...(priceCents > 0 && priceCents !== price.priceCents && { priceCents }),
+      }));
     const titled: Flavour[] = product?.flavour
       ? [{ name: product.flavour, inStock: price.inStock }]
       : [];

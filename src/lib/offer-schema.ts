@@ -21,6 +21,8 @@ export const PackSizeSchema = z.object({
 export const FlavourSchema = z.object({
   name: z.string().min(1),
   inStock: z.boolean(),
+  /** What this flavour costs. Left out when that is the offer's own price. */
+  priceCents: cents.optional(),
 });
 
 /**
