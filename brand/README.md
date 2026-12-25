@@ -14,7 +14,9 @@ The mark is a supplement tub on an app-icon tile. The wordmark is "Supplement Pr
 | `logo/wordmark-on-light.svg`, `logo/wordmark-on-dark.svg` | The wordmark alone                                       |
 | `png/icon-16.png` to `png/icon-512.png`                   | The mark at 16, 32, 48, 180, 192 and 512px               |
 | `png/apple-touch-icon.png`                                | The mark with a full square tile, for phone home screens |
-| `generate.py`                                             | Writes every file here but this one                      |
+| `generate.py`                                             | Writes the files above                                   |
+| `og-image.ts`                                             | Writes `public/og.png`, the share image                  |
+| `packs.ts`                                                | The supplement packs in the share image                  |
 
 On the site the mark is drawn by `src/components/logo.tsx`, which takes its blue from the `primary` token.
 
@@ -28,6 +30,18 @@ python brand/generate.py
 ```
 
 It also writes `favicon.svg`, `favicon.png` and `apple-touch-icon.png` in `public`.
+
+## Share image
+
+![A list of protein ranked by the cost of 1kg](../public/og.png)
+
+`public/og.png` is shown when a link to the site is shared, and at the top of the repo's README. It shows the cheapest way to 1kg of protein above three well-known products of other types, with each pack drawn in the shape and colours of the real one and no brand names or logos. The rows are typed into `og-image.ts` and the packs are drawn in `packs.ts`, so a crawl does not change them. After an edit, run:
+
+```sh
+node brand/og-image.ts
+```
+
+It needs Google Chrome.
 
 ## Sizes and versions
 
