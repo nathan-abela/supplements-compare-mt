@@ -22,7 +22,7 @@ Compares gym supplement prices across Maltese online shops.
 
 - Compares the cost of a chosen amount (ex. 1kg) across shops and pack sizes
 - Sets each bundle against buying its items one by one at the same shop
-- Links every result to the shop's own page
+- Links every result to its page at the shop
 - Keeps price history in JSON files in this repo
 
 ## Getting started
@@ -40,7 +40,7 @@ pnpm dev
 | `pnpm test run`      | Runs the tests once                                                  |
 | `pnpm clean`         | Deletes `node_modules`, build and test output.                       |
 | `pnpm normalise`     | Rebuilds snapshots and history from saved feeds. Contacts no shop    |
-| `pnpm crawl [shops]` | Fetches the shops' feeds, then normalises                            |
+| `pnpm crawl [shops]` | Fetches the feed of each shop, then normalises                       |
 | `pnpm review`        | Writes `data/review/matching.md`, a report on how listings match     |
 
 ## Updating prices
@@ -52,16 +52,21 @@ pnpm crawl
 pnpm crawl j-supps boost
 ```
 
-| Shop ID              | Shop               |
-| -------------------- | ------------------ |
-| `protein-malta`      | Protein Malta      |
-| `malta-elite-supps`  | Malta Elite Supps  |
-| `j-supps`            | J Supps Malta      |
-| `prime-health`       | Prime Health       |
-| `boost`              | Boost              |
-| `supplemented-malta` | Supplemented Malta |
+| Shop ID                 | Shop                  |
+| ----------------------- | --------------------- |
+| `protein-malta`         | Protein Malta         |
+| `malta-elite-supps`     | Malta Elite Supps     |
+| `j-supps`               | J Supps Malta         |
+| `prime-health`          | Prime Health          |
+| `boost`                 | Boost                 |
+| `supplemented-malta`    | Supplemented Malta    |
+| `supplements-malta`     | Supplements Malta     |
+| `malta-nutrition`       | Malta Nutrition       |
+| `titan-fuel`            | Titan Fuel            |
+| `top-supplements-malta` | Top Supplements Malta |
+| `xxl-nutrition`         | XXL Nutrition Malta   |
 
-To rebuild from the saved feeds without contacting a shop (this also takes shop ids):
+To rebuild from the saved feeds without loading any shop (this also takes shop ids):
 
 ```sh
 pnpm normalise
@@ -92,8 +97,8 @@ The saved feeds live in `data/raw`, which is not committed. A fresh clone has to
 
 See `AGENTS.md` for the full layout and conventions.
 
-Prices come from each shop's own site. This project is not affiliated with any of them.
+Prices come from the site of each shop. This project is not affiliated with any of them.
 
 ## Licence
 
-[AGPL-3.0](LICENSE). The shops' names, prices and pictures stay theirs.
+[AGPL-3.0](LICENSE). Shop names, prices and pictures belong to the shops.
