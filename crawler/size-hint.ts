@@ -3,6 +3,11 @@ const ITEMS = String.raw`\d+\s*(?:veg(?:e|an|gie|etarian)?\s*)?(?:capsules?|caps
 /** A size and nothing else. Doses, servings and "18g Protein" do not match. */
 const BARE_SIZE = new RegExp(`^(?:${WEIGHT_OR_VOLUME}|${ITEMS})$`, "i");
 const SIZE = new RegExp(`(?:${WEIGHT_OR_VOLUME}|${ITEMS})(?![\\w-])`, "i");
+/** A size labelled as the pack's own, ex. "Packaging: 90 capsules". A serving size is not one. */
+const LABELLED_SIZE = new RegExp(
+  `(?<!serving )\\b(?:packaging|size|content)\\s*:\\s*((?:${WEIGHT_OR_VOLUME}|${ITEMS}))(?![\\w-])`,
+  "i",
+);
 /** What shops put between the facts of a spec line, ex. "300g | 30 Servings". */
 const SPEC_SEPARATOR = /\s*[|•·]\s*/;
 const LINE_BREAK = /<(?:br|\/p|\/li|\/h\d|\/div|\/tr|\/td)[^>]*>/gi;
@@ -54,17 +59,18 @@ export function monodoseSize(description: string | null | undefined): string | n
  * The pack sizes a description states as plain facts, joined into one text for
  * the pack-size parser, ex. "90 TABLETS 97G" from "90 TABLETS | 97G | 90 SERVINGS".
  * Only spec lines and headings near the top are read, since the rest of a
- * description is full of doses, serving sizes and mixing instructions.
+ * description is full of doses, serving sizes and mixing instructions. When
+ * those state nothing, a size the description labels as the pack's is taken.
  */
 export function specSizes(description: string | null | undefined, title: string): string | null {
   if (!description) return null;
   const titleWords = new Set(toWords(title));
-  const sizes = toLines(description)
-    .slice(0, SPEC_LINES)
-    .flatMap((line, index) => {
-      const facts = line.split(SPEC_SEPARATOR).filter(Boolean);
-      if (facts.length > 1) return facts.filter((fact) => BARE_SIZE.test(fact.trim()));
-      return index < HEADING_LINES ? (headingSize(line, titleWords) ?? []) : [];
-    });
-  return sizes.length > 0 ? sizes.join(" ") : null;
+  const lines = toLines(description);
+  const sizes = lines.slice(0, SPEC_LINES).flatMap((line, index) => {
+    const facts = line.split(SPEC_SEPARATOR).filter(Boolean);
+    if (facts.length > 1) return facts.filter((fact) => BARE_SIZE.test(fact.trim()));
+    return index < HEADING_LINES ? (headingSize(line, titleWords) ?? []) : [];
+  });
+  if (sizes.length > 0) return sizes.join(" ");
+  return LABELLED_SIZE.exec(lines.join("\n"))?.[1] ?? null;
 }

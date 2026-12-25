@@ -28,6 +28,12 @@ describe("specSizes", () => {
     ).toBeNull();
   });
 
+  it("takes a size labelled as the pack's, and no serving size", () => {
+    const labelled = "<p>Supports bones.</p><p>Packaging: 90 capsules Net Weight: 62 g</p>";
+    expect(specSizes(labelled, "Amix Vitamin D 4000 I.U.")).toBe("90 capsules");
+    expect(specSizes("<p>SERVING SIZE: 2 capsules</p>", "ASL ZMA")).toBeNull();
+  });
+
   it("reads a heading that repeats the title with a size", () => {
     expect(
       specSizes(
