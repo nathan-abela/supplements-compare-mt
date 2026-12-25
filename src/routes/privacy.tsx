@@ -8,6 +8,7 @@ import { loadCatalogue } from "#/load-catalogue";
 const TITLE = "Privacy";
 /** The day this text last changed, as an ISO date. */
 const UPDATED = "2026-12-24";
+const NOTE = `Updated ${formatDate(UPDATED)}`;
 const GITHUB_PRIVACY =
   "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement";
 const ISSUES = "https://github.com/nathan-abela/supplements-compare-mt/issues";
@@ -27,7 +28,7 @@ export const Route = createFileRoute("/privacy")({
 /** Nothing in the text waits for the catalogue, so all of it is in the prerendered page. */
 function PrivacyPending(): React.ReactNode {
   return (
-    <TextPage title={TITLE}>
+    <TextPage title={TITLE} note={NOTE}>
       <PrivacyText />
     </TextPage>
   );
@@ -35,7 +36,7 @@ function PrivacyPending(): React.ReactNode {
 
 function PrivacyPage(): React.ReactNode {
   return (
-    <TextPage title={TITLE} catalogue={Route.useLoaderData()}>
+    <TextPage title={TITLE} note={NOTE} catalogue={Route.useLoaderData()}>
       <PrivacyText />
     </TextPage>
   );
@@ -91,7 +92,6 @@ function PrivacyText(): React.ReactNode {
           </a>
           . Issues are public.
         </p>
-        <p className="type-meta text-muted-foreground">Updated {formatDate(UPDATED)}</p>
       </TextSection>
     </>
   );

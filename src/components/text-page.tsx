@@ -8,6 +8,8 @@ import type { Catalogue } from "#/lib/catalogue";
 
 interface TextPageProps {
   title: string;
+  /** A line about the whole page, shown under its title, ex. when the text last changed. */
+  note?: React.ReactNode;
   /** Left out while it loads. The page then has no counts in its nav and no footer, and its text is what gets prerendered. */
   catalogue?: Catalogue;
   children: React.ReactNode;
@@ -15,9 +17,9 @@ interface TextPageProps {
 
 /**
  * A page of running text inside the shell, ex. the about and privacy pages.
- * Its sections stand side by side once the main column has room for two or three.
+ * Its sections follow each other down the page, a hairline between them.
  */
-export function TextPage({ title, catalogue, children }: TextPageProps): React.ReactNode {
+export function TextPage({ title, note, catalogue, children }: TextPageProps): React.ReactNode {
   const categories = useMemo(() => categoryEntries(catalogue), [catalogue]);
   return (
     <Shell
@@ -26,11 +28,12 @@ export function TextPage({ title, catalogue, children }: TextPageProps): React.R
       search={catalogue ? <ListSearchField /> : <SearchField value="" />}
       footer={catalogue && <ShelfFooter catalogue={catalogue} />}
     >
-      <article className="flex flex-col gap-8 pt-6">
-        <h1 className="type-title">{title}</h1>
-        <div className="grid gap-x-14 gap-y-8 min-[1400px]:grid-cols-2 ultra:grid-cols-3">
-          {children}
-        </div>
+      <article className="max-w-210 pt-6">
+        <header className="pb-6">
+          <h1 className="type-title">{title}</h1>
+          {note && <p className="mt-0.5 text-muted-foreground">{note}</p>}
+        </header>
+        {children}
       </article>
     </Shell>
   );
@@ -41,11 +44,16 @@ interface TextSectionProps {
   children: React.ReactNode;
 }
 
+/**
+ * One section of a text page. From 1280px its title stands in a column of its
+ * own, level with the first line of the text. The text keeps to 544px, about
+ * 75 characters a line.
+ */
 export function TextSection({ title, children }: TextSectionProps): React.ReactNode {
   return (
-    <section className="flex max-w-[68ch] flex-col gap-2">
-      <h2 className="type-name font-bold">{title}</h2>
-      {children}
+    <section className="grid gap-x-14 gap-y-2 border-t py-6 last:pb-0 xl:grid-cols-[15rem_minmax(0,34rem)] xl:items-baseline">
+      <h2 className="type-prose font-bold">{title}</h2>
+      <div className="flex max-w-136 flex-col gap-4 type-prose text-pretty">{children}</div>
     </section>
   );
 }

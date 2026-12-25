@@ -3,7 +3,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { TextPage, TextSection } from "#/components/text-page";
 import { Skeleton } from "#/components/ui/skeleton";
 import { formatDate } from "#/lib/dates";
-import { SHOPS } from "#/lib/shops";
 import { loadCatalogue } from "#/load-catalogue";
 
 const TITLE = "How prices are compared";
@@ -55,7 +54,7 @@ function AboutText({ checkedAt }: AboutTextProps): React.ReactNode {
         </p>
       </TextSection>
 
-      <TextSection title="The same product at different shops">
+      <TextSection title="Matching across shops">
         <p>
           Listings are matched on the brand, product name and pack size read from each shop's
           listing. Flavours count as one product, and each pack size is its own product. A listing
@@ -85,28 +84,14 @@ function AboutText({ checkedAt }: AboutTextProps): React.ReactNode {
 
       <TextSection title="When prices are checked">
         <p>A check is run by hand a few times a year, so a shop's price may have changed since.</p>
-        <div className="flex items-center gap-1.5">
-          Last check:
-          {checkedAt ? <span>{formatDate(checkedAt)}</span> : <Skeleton className="h-4 w-20" />}
+        <div>
+          Last check:{" "}
+          {checkedAt ? (
+            formatDate(checkedAt)
+          ) : (
+            <Skeleton className="inline-block h-5 w-22.5 align-middle" />
+          )}
         </div>
-      </TextSection>
-
-      <TextSection title="Shops">
-        <ul className="max-md:-my-2">
-          {SHOPS.map(({ id, name, domain }) => (
-            <li key={id}>
-              <a
-                href={`https://${domain}`}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex h-8 items-center rounded-sm font-medium text-link outline-none focus-visible:ring-2 focus-visible:ring-ring max-md:h-11"
-              >
-                {name}
-              </a>
-            </li>
-          ))}
-        </ul>
-        <p>This site is not affiliated with any of them.</p>
       </TextSection>
     </>
   );
