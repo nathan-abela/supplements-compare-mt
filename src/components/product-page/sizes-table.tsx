@@ -100,7 +100,7 @@ export function SizesTable({ rows, currentKey, family, amount }: SizesTableProps
                       {formatEuro(costCents)}
                     </div>
                     {plan && product.packSize && (
-                      <div className="type-meta text-muted-foreground max-md:whitespace-normal">
+                      <div className="type-meta whitespace-normal text-muted-foreground">
                         {makeUp(plan, product.packSize, product.form)}
                       </div>
                     )}

@@ -48,7 +48,7 @@ function OtherFlavours({ price }: { price: ShopPrice }): React.ReactNode {
     ({ priceCents, inStock }) => `${priceCents} ${inStock}`,
   );
   return [...byPrice].map(([key, flavours]) => (
-    <div key={key} className="type-meta text-muted-foreground">
+    <div key={key} className="type-meta text-muted-foreground touch:leading-7">
       <span className={cn(flavours[0].inStock && "text-foreground")}>
         {formatEuro(flavours[0].priceCents)}
       </span>{" "}
@@ -62,7 +62,7 @@ function OtherFlavours({ price }: { price: ShopPrice }): React.ReactNode {
                 href={url}
                 target="_blank"
                 rel="noreferrer"
-                className="rounded-sm underline decoration-control-strong underline-offset-4 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                className="relative rounded-sm underline decoration-control-strong underline-offset-4 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring touch:after:absolute touch:after:-inset-x-0.5 touch:after:-inset-y-1.5"
               >
                 {name}
               </a>
@@ -111,7 +111,7 @@ export function ShopsTable({ product, rows, amount, checkedAt }: ShopsTableProps
                 For {formatAmount(amount, packSize.family)}
               </TableHead>
             )}
-            <TableHead className={cn(HEAD, "w-12")} />
+            <TableHead className={cn(HEAD, "w-12 touch:w-14")} />
           </TableRow>
         </TableHeader>
         <TableBody className="max-md:border-t">
@@ -170,7 +170,7 @@ export function ShopsTable({ product, rows, amount, checkedAt }: ShopsTableProps
                     {formatEuro(row.costCents)}
                   </div>
                   {plan && packSize && (
-                    <div className="type-meta text-muted-foreground">
+                    <div className="type-meta whitespace-normal text-muted-foreground">
                       {makeUp(plan, packSize, form)}
                     </div>
                   )}
@@ -179,12 +179,12 @@ export function ShopsTable({ product, rows, amount, checkedAt }: ShopsTableProps
                   )}
                 </TableCell>
 
-                <TableCell className="w-12 py-2.5 pr-0 pl-3 max-md:w-14">
+                <TableCell className="w-12 py-2.5 pr-0 pl-3 touch:w-14">
                   <Button
                     variant="ghost"
                     size="icon-lg"
                     aria-label={`View at ${shop}`}
-                    className="text-muted-foreground hover:text-foreground max-md:size-11"
+                    className="text-muted-foreground hover:text-foreground touch:size-11"
                     nativeButton={false}
                     render={<a href={price.url} target="_blank" rel="noreferrer" />}
                   >

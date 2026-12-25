@@ -99,9 +99,14 @@ export function formatPackSize(size: PackSize, form?: Form | null): string {
   return formatAmount(size.amount, size.family, form);
 }
 
-/** "2 × 500g" when it lands exactly, "4 × 300g = 1.2kg" when several packs overshoot. */
+/**
+ * "2 × 500g" when it lands exactly, "4 × 300g = 1.2kg" when several packs
+ * overshoot. A count names its item once, ex. "2 × 90 = 180 softgels".
+ */
 export function makeUp(plan: Plan, size: PackSize, form?: Form | null): string {
-  const packs = `${plan.packs} × ${formatPackSize(size, form)}`;
-  if (plan.over === 0 || plan.packs === 1) return packs;
-  return `${packs} = ${formatAmount(plan.got, size.family, form)}`;
+  const pack = formatPackSize(size, form);
+  if (plan.over === 0 || plan.packs === 1) return `${plan.packs} × ${pack}`;
+  const isMeasured = size.family === "weight" || size.family === "volume";
+  const got = formatAmount(plan.got, size.family, form);
+  return `${plan.packs} × ${isMeasured ? pack : size.amount} = ${got}`;
 }

@@ -110,7 +110,7 @@ describe("makeUp", () => {
     const box: PackSize = { family: "bars", amount: 12 };
     expect(makeUp(planFor(12, 2988, 24), box)).toBe("2 × 12 bars");
     const tub: PackSize = { family: "count", amount: 90 };
-    expect(makeUp(planFor(90, 1299, 120), tub, "softgels")).toBe("2 × 90 softgels = 180 softgels");
+    expect(makeUp(planFor(90, 1299, 120), tub, "softgels")).toBe("2 × 90 = 180 softgels");
   });
 });
 
