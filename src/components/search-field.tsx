@@ -1,7 +1,12 @@
-import { IconSearch } from "@tabler/icons-react";
+import { IconSearch, IconX } from "@tabler/icons-react";
 import { useEffect, useRef, useState } from "react";
 
-import { InputGroup, InputGroupAddon, InputGroupInput } from "#/components/ui/input-group";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "#/components/ui/input-group";
 
 interface SearchFieldProps {
   /** The search text in the URL. */
@@ -41,7 +46,7 @@ export function SearchField({
   }, [takesFocus]);
 
   return (
-    <InputGroup className="h-11 max-w-130 border-transparent bg-muted md:h-10">
+    <InputGroup className="h-10 max-w-130 border-transparent bg-muted touch:h-11">
       <InputGroupAddon>
         <IconSearch />
       </InputGroupAddon>
@@ -50,14 +55,21 @@ export function SearchField({
         type="search"
         aria-label="Search products"
         placeholder="Search products"
-        className="type-input md:text-base"
+        className="type-input md:text-base [&::-webkit-search-cancel-button]:hidden"
+        enterKeyHint="search"
+        autoCapitalize="none"
+        autoCorrect="off"
+        spellCheck={false}
         value={text}
         readOnly={!onChange}
         onPaste={() => {
           isPasting.current = true;
         }}
         onKeyDown={(event) => {
-          if (event.key === "Enter") onSubmit?.();
+          if (event.key !== "Enter") return;
+          onSubmit?.();
+          // Puts the on-screen keyboard away, which covers the results.
+          if (matchMedia("(pointer: coarse)").matches) event.currentTarget.blur();
         }}
         onChange={(event) => {
           setText(event.target.value);
@@ -65,6 +77,22 @@ export function SearchField({
           isPasting.current = false;
         }}
       />
+      {text && onChange && (
+        <InputGroupAddon align="inline-end">
+          <InputGroupButton
+            size="icon-sm"
+            aria-label="Clear search"
+            className="touch:size-11"
+            onClick={() => {
+              setText("");
+              onChange("", false);
+              input.current?.focus();
+            }}
+          >
+            <IconX />
+          </InputGroupButton>
+        </InputGroupAddon>
+      )}
     </InputGroup>
   );
 }
