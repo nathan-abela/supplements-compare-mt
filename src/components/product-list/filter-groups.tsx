@@ -1,8 +1,15 @@
+import { IconSearch, IconX } from "@tabler/icons-react";
 import { cn } from "cn";
 import { useState } from "react";
 
 import { PriceRangeFilter } from "#/components/product-list/price-range";
 import { Checkbox } from "#/components/ui/checkbox";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "#/components/ui/input-group";
 import { Switch } from "#/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "#/components/ui/toggle-group";
 import { AMOUNT_PRESETS } from "#/lib/amount";
@@ -76,6 +83,70 @@ function Checks<Id extends string>({ options, value, onChange }: ChecksProps<Id>
   ));
 }
 
+/**
+ * The brands to tick: the most common ones, then every brand from A to Z once
+ * all are shown or a name is typed.
+ */
+function Brands({ options, value, onChange }: ChecksProps<string>): React.ReactNode {
+  const [showsAll, setShowsAll] = useState(false);
+  const [text, setText] = useState("");
+  const wanted = text.trim().toLowerCase();
+  const isLong = options.length > BRANDS_SHOWN;
+  const byName = options.toSorted((a, b) => a.label.localeCompare(b.label));
+  const common = options.filter(({ id }, index) => index < BRANDS_SHOWN || value.includes(id));
+  const listed = wanted
+    ? byName.filter(({ label }) => label.toLowerCase().includes(wanted))
+    : showsAll
+      ? byName
+      : common;
+
+  return (
+    <>
+      {(isLong || text) && (
+        <InputGroup className="mb-1 h-9 max-pinned:h-11 touch:h-11">
+          <InputGroupAddon>
+            <IconSearch />
+          </InputGroupAddon>
+          <InputGroupInput
+            type="search"
+            aria-label="Search brands"
+            placeholder="Search brands"
+            className="max-pinned:type-input touch:type-input [&::-webkit-search-cancel-button]:hidden"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+          />
+          {text && (
+            <InputGroupAddon align="inline-end">
+              <InputGroupButton
+                size="icon-sm"
+                aria-label="Clear brand search"
+                className="touch:size-11"
+                onClick={() => setText("")}
+              >
+                <IconX />
+              </InputGroupButton>
+            </InputGroupAddon>
+          )}
+        </InputGroup>
+      )}
+      <Checks options={listed} value={value} onChange={onChange} />
+      {listed.length === 0 && <p className="py-1.5 text-muted-foreground">No brand found</p>}
+      {isLong && !wanted && (
+        <button
+          type="button"
+          className="h-8 rounded-sm font-medium text-link outline-none select-none focus-visible:ring-2 focus-visible:ring-ring max-pinned:h-11 touch:h-11"
+          onClick={() => setShowsAll(!showsAll)}
+        >
+          {showsAll ? "Show fewer" : `Show all ${options.length}`}
+        </button>
+      )}
+    </>
+  );
+}
+
 interface SwitchRowProps {
   label: string;
   checked: boolean;
@@ -109,11 +180,7 @@ export function FilterGroups({
   family,
   onChange,
 }: FilterGroupsProps): React.ReactNode {
-  const [showsAllBrands, setShowsAllBrands] = useState(false);
   const { forms, shops, brands, sizes, histogram } = facets;
-  const shownBrands = showsAllBrands
-    ? brands
-    : brands.filter(({ id }, index) => index < BRANDS_SHOWN || filters.brands.includes(id));
   const offeredSizes = sizes.filter(({ id, count }) => count > 0 || filters.sizes.includes(id));
 
   return (
@@ -145,20 +212,11 @@ export function FilterGroups({
       </Group>
       {(brands.length > 1 || filters.brands.length > 0) && (
         <Group label="Brand">
-          <Checks
-            options={shownBrands}
+          <Brands
+            options={brands}
             value={filters.brands}
             onChange={(picked) => onChange({ ...filters, brands: picked })}
           />
-          {brands.length > BRANDS_SHOWN && (
-            <button
-              type="button"
-              className="h-8 rounded-sm font-medium text-link outline-none select-none focus-visible:ring-2 focus-visible:ring-ring max-pinned:h-11 touch:h-11"
-              onClick={() => setShowsAllBrands(!showsAllBrands)}
-            >
-              {showsAllBrands ? "Show fewer" : `Show all ${brands.length}`}
-            </button>
-          )}
         </Group>
       )}
       {(offeredSizes.length > 1 || filters.sizes.length > 0) && (
