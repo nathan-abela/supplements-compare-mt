@@ -143,7 +143,7 @@ export function FilterGroups({
           onChange={(picked) => onChange({ ...filters, shops: picked })}
         />
       </Group>
-      {brands.length > 1 && (
+      {(brands.length > 1 || filters.brands.length > 0) && (
         <Group label="Brand">
           <Checks
             options={shownBrands}
@@ -161,7 +161,7 @@ export function FilterGroups({
           )}
         </Group>
       )}
-      {offeredSizes.length > 1 && (
+      {(offeredSizes.length > 1 || filters.sizes.length > 0) && (
         <Group label="Pack size">
           <Chips
             options={offeredSizes}

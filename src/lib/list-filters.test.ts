@@ -243,6 +243,21 @@ describe("filterFacets", () => {
       ["box", 1],
     ]);
   });
+
+  it("keeps a ticked brand and the price bars when nothing matches them", () => {
+    const { brands, histogram } = filterFacets(
+      all,
+      {
+        ...NO_FILTERS,
+        brands: ["leap-nutrition"],
+        shops: ["boost"],
+        price: { minCents: 100, maxCents: 200 },
+      },
+      "weight",
+    );
+    expect(brands).toEqual([{ id: "leap-nutrition", label: "Leap Nutrition", count: 0 }]);
+    expect(histogram.bars.length).toBeGreaterThan(1);
+  });
 });
 
 describe("activeFilters", () => {

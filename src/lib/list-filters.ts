@@ -257,7 +257,7 @@ export function edgesToRange(
 }
 
 /** How many rows a list makes of the products. A bar and its box share one, see `rowKey`. */
-function rowCount(products: Product[]): number {
+export function rowCount(products: Product[]): number {
   return new Set(products.map(rowKey)).size;
 }
 
@@ -277,8 +277,8 @@ function countRowsBy<Id extends string>(
 /**
  * The choices of every filter group. A group's counts ignore its own filter,
  * so they say how many rows ticking one more choice would list. Form is counted without
- * pack size and unit price, which mean something else in another family, and
- * always lists the forms in force so they can be turned off.
+ * pack size and unit price, which mean something else in another family. What is
+ * in force is always listed, even with no match left, so it can be turned off.
  */
 export function filterFacets(
   products: Product[],
@@ -292,13 +292,14 @@ export function filterFacets(
     without({ forms: [], sizes: [], price: null }),
     ({ form }) => form,
   );
-  const brandPool = without({ brands: [] });
-  const brandCounts = countRowsBy(brandPool, brandSlug);
-  const brandNames = new Map(brandPool.map((product) => [brandSlug(product), product.brand]));
+  const brandCounts = countRowsBy(without({ brands: [] }), brandSlug);
+  for (const id of filters.brands) if (!brandCounts.has(id)) brandCounts.set(id, 0);
+  const brandNames = new Map(products.map((product) => [brandSlug(product), product.brand]));
   const sized = without({ sizes: [] });
-  const unitPrices = without({ price: null })
-    .map((product) => unitPriceOf(product, family))
-    .filter((cents) => cents !== null);
+  const unitPricesOf = (found: Product[]): number[] =>
+    found.map((product) => unitPriceOf(product, family)).filter((cents) => cents !== null);
+  const histogram = priceHistogram(unitPricesOf(without({ price: null })));
+  const needsWiderBars = filters.price !== null && histogram.bars.length < 2;
 
   return {
     forms: FORMS.filter((id) => formCounts.has(id) || filters.forms.includes(id))
@@ -321,7 +322,9 @@ export function filterFacets(
         ),
       ),
     })),
-    histogram: priceHistogram(unitPrices),
+    histogram: needsWiderBars
+      ? priceHistogram(unitPricesOf(filterProducts(products, NO_FILTERS, family)))
+      : histogram,
   };
 }
 

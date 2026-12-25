@@ -15,17 +15,17 @@ interface PriceRangeFilterProps {
 
 /**
  * Unit prices as bars over a two-thumb range. The thumbs move one bar at a
- * time, and a thumb at an outer edge leaves that end open.
+ * time, and a thumb at an outer edge leaves that end open. The figures are the
+ * filter's own, which sit between two bars when other filters redraw the bars.
  */
 export function PriceRangeFilter({
   histogram,
   value,
   onChange,
 }: PriceRangeFilterProps): React.ReactNode {
-  const { startCents, stepCents, bars, maxCents } = histogram;
+  const { startCents, bars, maxCents } = histogram;
   const [low, high] = rangeToEdges(value, histogram);
   const tallest = Math.max(...bars, 1);
-  const highCents = high === bars.length ? maxCents : startCents + high * stepCents;
 
   return (
     <div>
@@ -55,8 +55,8 @@ export function PriceRangeFilter({
         }}
       />
       <div className="mt-1 flex justify-between type-meta max-pinned:type-body">
-        <span>{formatEuro(startCents + low * stepCents)}</span>
-        <span>{formatEuro(highCents)}</span>
+        <span>{formatEuro(value?.minCents ?? startCents)}</span>
+        <span>{formatEuro(value?.maxCents ?? maxCents)}</span>
       </div>
     </div>
   );
