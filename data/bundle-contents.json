@@ -743,5 +743,34 @@
     { "offerId": "titan-fuel:applied-nutrition-creatine-hydration", "label": "Applied Nutrition Creatine + Hydration 360g", "quantity": 1 },
     { "offerId": "titan-fuel:5150-legendary-series", "label": "5% Nutrition 5150 Legendary Series Pre-Workout 384g", "quantity": 1 },
     { "offerId": "titan-fuel:applied-nutrition-sports-water-bottle", "label": "Applied Nutrition Bottle", "quantity": 1 }
+  ],
+  "xxl-nutrition:deep-sleep-combi-by-xxl-nutritions-health-supplements-in-malta": [
+    { "offerId": "xxl-nutrition:melatonin-200-tabs", "label": "Melatonin", "quantity": 1 },
+    { "offerId": "xxl-nutrition:zinc-magnesium-xxl-nutrition-fitness-supplements", "label": "Zinc & Magnesium ZMA", "quantity": 1 }
+  ],
+  "xxl-nutrition:hair-skin-nails-booster-combi": [
+    { "offerId": "xxl-nutrition:fish-collagen-plus", "label": "Fish Collagen Plus", "quantity": 1 },
+    { "offerId": "xxl-nutrition:hair-skin-nails", "label": "Hair, Skin & Nails", "quantity": 1 }
+  ],
+  "xxl-nutrition:muscle-builder-combi": [
+    { "offerId": "xxl-nutrition:perfect-mass-gainer", "label": "Perfect Mass Gainer 5kg", "quantity": 1 },
+    { "offerId": "xxl-nutrition:muscle-grow-post-workout:2000-gram", "label": "Muscle Grow Post-Workout 2kg", "quantity": 1 }
+  ],
+  "xxl-nutrition:powerhouse-pre-workout-creatine-combi": [
+    { "offerId": "xxl-nutrition:pre-workout-malta-xxl-nutrition-fitness-supplements", "label": "Blast! Pre-Workout", "quantity": 1 },
+    { "offerId": null, "label": "Creatine powder", "quantity": 1 }
+  ],
+  "xxl-nutrition:pre-and-post-workout-combi": [
+    { "offerId": "xxl-nutrition:pre-workout-malta-xxl-nutrition-fitness-supplements", "label": "Blast! Pre-Workout", "quantity": 1 },
+    { "offerId": null, "label": "Muscle Grow Post-Workout", "quantity": 1 }
+  ],
+  "xxl-nutrition:the-perfect-joint-support-combi": [
+    { "offerId": "xxl-nutrition:omega-3-fish-oil", "label": "Omega 3 Fish Oil", "quantity": 1 },
+    { "offerId": "xxl-nutrition:ultra-joint-support-with-green-lipped-mussel", "label": "Ultra Joint Support", "quantity": 1 }
+  ],
+  "xxl-nutrition:weight-management-bundle": [
+    { "offerId": "xxl-nutrition:xxl-nutrition-diet-shake-malta:1200-grams", "label": "Diet Shake 1200g", "quantity": 1 },
+    { "offerId": "xxl-nutrition:xxl-nutrition-fat-burner-malta", "label": "Fat Metabolic Support 120 caps", "quantity": 1 },
+    { "offerId": "xxl-nutrition:fat-metabolic-support-night", "label": "Fat Metabolic Support Night 60 caps", "quantity": 1 }
   ]
 }

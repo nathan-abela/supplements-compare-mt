@@ -7,7 +7,7 @@ import type { ShopifyProduct } from "./feed.ts";
 
 type ShopifyShopId = Extract<
   ShopId,
-  "protein-malta" | "prime-health" | "boost" | "supplemented-malta" | "titan-fuel"
+  "protein-malta" | "prime-health" | "boost" | "supplemented-malta" | "titan-fuel" | "xxl-nutrition"
 >;
 
 /** The rest of the first tag with this prefix, ex. "whey protein" for "subtype_whey protein". */
@@ -190,6 +190,41 @@ function classifyTitanFuel(product: ShopifyProduct): Classification {
   return rule ? offer(rule[0], rule[1]) : offer(null);
 }
 
+/**
+ * XXL Nutrition Malta's feed has no types and no tags, so its titles say what
+ * a product is. Checked in order and before the shared title rules: a can of
+ * pre-workout stays a pre-workout, and a protein bar or drink is no powder.
+ */
+const XXL_NUTRITION_TITLES: [pattern: RegExp, rule: Rule][] = [
+  [/syrup|sauce|flavor (?:drops|powder)/i, "skip"],
+  [/shaker|glass|tower|wraps|straps/i, ["accessories", "other"]],
+  [/pre.?workout|unleash/i, ["pre-workout", null]],
+  [/\bbars?\b/i, ["bars-snacks", "bar"]],
+  [
+    /waffle|cookie|pancakes|spread|\boats\b|rice powder|granola|bites|chips|protein cream/i,
+    ["bars-snacks", "other"],
+  ],
+  [/\bdrinks?\b|lemonade|protein water/i, ["drinks", "drink"]],
+  [/post.?workout|protein|gainer/i, ["protein", "powder"]],
+  [/diet shake|fat metabolic|glucomannan|green tea/i, ["weight-management", null]],
+  [
+    /amino|citrulline|arginine|leucine|beta alanine|taurine|theanine|tryptophan/i,
+    ["amino-acids", null],
+  ],
+  [/isotonic|intra workout|dextro|caffeine/i, ["endurance", null]],
+  [
+    /5-htp|astaxanthin|biotin|cordyceps|curcumin|enzymes|greens|glucosamine|hair|krill|lactase|lion's mane|melatonin|multivit|\bnac\b|psyllium|shilajit|spirulina|test support|tribulus|joint support|zinc|betaine/i,
+    ["vitamins", null],
+  ],
+];
+
+function classifyXxlNutrition(product: ShopifyProduct): Classification {
+  if (/\bcombi\b/i.test(product.title)) return BUNDLE;
+  const rule = XXL_NUTRITION_TITLES.find(([pattern]) => pattern.test(product.title))?.[1];
+  if (rule === "skip") return SKIP;
+  return rule ? offer(rule[0], rule[1]) : offer(null);
+}
+
 const CLASSIFIERS: Record<
   ShopifyShopId,
   (product: ShopifyProduct, tags: string[]) => Classification
@@ -199,6 +234,7 @@ const CLASSIFIERS: Record<
   boost: classifyBoost,
   "prime-health": classifyPrimeHealth,
   "titan-fuel": classifyTitanFuel,
+  "xxl-nutrition": classifyXxlNutrition,
 };
 
 function isShopifyShop(shop: ShopId): shop is ShopifyShopId {

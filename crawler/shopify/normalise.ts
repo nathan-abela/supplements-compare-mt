@@ -48,6 +48,13 @@ function flavourName(product: ShopifyProduct, variant: ShopifyVariant): string {
     .join(" / ");
 }
 
+/** The pack every variant shares, ex. "2500 Grams", which a product with one pack keeps out of its title. */
+function lonePackLabel(product: ShopifyProduct): string | null {
+  const labels = new Set(product.variants.map((variant) => packLabel(product, variant)));
+  const [label] = labels;
+  return labels.size === 1 && label ? label : null;
+}
+
 /**
  * A pack label is only used when the product has more than one, so a lone
  * option such as Protein Malta's "GS" stays out of ids and titles.
@@ -81,7 +88,7 @@ export function normaliseShopify(
           tidyBrand(product.vendor, shop.name) ??
           brandInText(shop.id, [product.title, product.body_html ?? ""]),
         imageUrl: product.images[0]?.src ?? null,
-        sizeHint: specSizes(product.body_html, product.title),
+        sizeHint: specSizes(product.body_html, product.title) ?? lonePackLabel(product),
       },
       rule: classify(shop.id, product),
       sellables: toSellables(product),

@@ -309,4 +309,49 @@ describe("normaliseShopify", () => {
       "titan-fuel:shot:box": null,
     });
   });
+
+  it("reads XXL Nutrition Malta's own brand, its categories from titles and a combi as a bundle", () => {
+    const whey = product({
+      title: "Whey Isolate Zero - 1000 g",
+      handle: "whey",
+      vendor: "XXL Nutrition Malta",
+      product_type: "",
+    });
+    const bar = product({
+      title: "Crunchy Protein Bar - 12 Pack",
+      handle: "bar",
+      vendor: "XXL Nutrition",
+      product_type: "",
+    });
+    const combi = product({
+      title: "Deep Sleep Combi",
+      handle: "combi",
+      vendor: "XXL Nutrition Malta",
+      product_type: "",
+    });
+    const { snapshot } = normalise("xxl-nutrition", whey, bar, combi);
+    expect(snapshot.offers.map((offer) => [offer.brand, offer.category, offer.form])).toEqual([
+      ["XXL Nutrition", "bars-snacks", "bar"],
+      ["XXL Nutrition", "protein", "powder"],
+    ]);
+    expect(snapshot.bundles.map((bundle) => bundle.id)).toEqual(["xxl-nutrition:combi"]);
+  });
+
+  it("reads the size from a product's one pack option and keeps it out of the id", () => {
+    const gainer = product({
+      title: "Weight Gainer",
+      handle: "gainer",
+      vendor: "XXL Nutrition Malta",
+      product_type: "",
+      options: [{ name: "Flavor" }, { name: "Amount" }],
+      variants: [
+        variant({ option1: "Banana", option2: "2500 Grams" }),
+        variant({ option1: "Chocolate", option2: "2500 Grams" }),
+      ],
+    });
+    const { offers } = normalise("xxl-nutrition", gainer).snapshot;
+    expect(offers.map((offer) => [offer.id, offer.packSize])).toEqual([
+      ["xxl-nutrition:gainer", { family: "weight", amount: 2500 }],
+    ]);
+  });
 });

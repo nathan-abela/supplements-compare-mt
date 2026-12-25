@@ -39,6 +39,7 @@ export const SHOPS = [
     domain: "topsupplementsmalta.com",
     platform: "wix",
   },
+  { id: "xxl-nutrition", name: "XXL Nutrition Malta", domain: "xxlmalta.com", platform: "shopify" },
 ] as const;
 
 export type Shop = (typeof SHOPS)[number];
