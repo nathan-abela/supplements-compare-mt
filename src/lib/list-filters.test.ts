@@ -196,6 +196,12 @@ describe("price range and bar edges", () => {
 });
 
 describe("filterFacets", () => {
+  it("lists the shop with the most products first", () => {
+    const counts = filterFacets(all, NO_FILTERS, "weight").shops.map(({ count }) => count);
+    expect(counts).toEqual(counts.toSorted((a, b) => b - a));
+    expect(counts[0]).toBeGreaterThan(0);
+  });
+
   it("counts a group without its own filter", () => {
     const { shops, forms, brands } = filterFacets(
       all,

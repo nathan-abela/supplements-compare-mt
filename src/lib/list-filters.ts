@@ -184,6 +184,7 @@ export interface PriceHistogram {
 /** Every group's choices for the sidebar, counted with the other groups' filters applied. */
 export interface FilterFacets {
   forms: FilterOption<Form>[];
+  /** Most products first, then in the order of `SHOPS`. */
   shops: FilterOption<ShopId>[];
   /** Most products first. */
   brands: FilterOption[];
@@ -309,7 +310,7 @@ export function filterFacets(
       id,
       label: name,
       count: rowCount(without({ shops: [id] })),
-    })),
+    })).toSorted((a, b) => b.count - a.count),
     brands: [...brandCounts]
       .map(([id, count]) => ({ id, label: brandNames.get(id) ?? id, count }))
       .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label)),
