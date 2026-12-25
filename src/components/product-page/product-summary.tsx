@@ -143,18 +143,6 @@ export function ProductSummary({
               {flavour}
             </p>
           )}
-          {flavours.length > 1 && (
-            <p className="mt-1 type-meta text-pretty text-muted-foreground">
-              {flavours.map((name, index) => (
-                <span key={name}>
-                  {index > 0 && "\u00a0· "}
-                  <span className={cn(name === shown && "font-semibold text-foreground")}>
-                    {name}
-                  </span>
-                </span>
-              ))}
-            </p>
-          )}
         </div>
 
         {packSize && presets.length > 1 && (
@@ -186,6 +174,11 @@ export function ProductSummary({
               <WasPrice price={price} />
             </p>
           )}
+          {!packSize && (
+            <p className="mt-2 empty:hidden">
+              <WasPrice price={price} />
+            </p>
+          )}
           {cheaper && packSize && (
             <p className="mt-1">
               <ProductLink
@@ -210,6 +203,19 @@ export function ProductSummary({
         >
           View at {shop}
         </Button>
+
+        {flavours.length > 1 && (
+          <p className="type-meta text-pretty text-muted-foreground">
+            {flavours.map((name, index) => (
+              <span key={name}>
+                {index > 0 && "\u00a0· "}
+                <span className={cn(name === shown && "font-semibold text-foreground")}>
+                  {name}
+                </span>
+              </span>
+            ))}
+          </p>
+        )}
       </div>
     </section>
   );

@@ -88,6 +88,11 @@ export function SizesTable({ rows, currentKey, family, amount }: SizesTableProps
                       {out && <span className="font-semibold"> · Out of stock</span>}
                       {!out && product.shops.length > 1 && ` · ${product.shops.length} shops`}
                     </div>
+                    <div className="type-meta text-muted-foreground md:hidden">
+                      {formatEuro(price.priceCents)}
+                      {unitCents !== null &&
+                        ` · ${formatEuro(Math.round(unitCents))}/${AMOUNT_PRESETS[family].unitLabel}`}
+                    </div>
                   </TableCell>
                   <TableCell className="py-2.5 pr-0 pl-4 text-right text-muted-foreground max-md:hidden">
                     {formatEuro(price.priceCents)}

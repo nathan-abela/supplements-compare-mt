@@ -22,8 +22,14 @@ import { shopById } from "#/lib/shops";
 
 const HEAD = "h-9 px-0 type-meta font-normal text-muted-foreground";
 
-function isReduced(price: ShopPrice): boolean {
-  return price.inStock && salePercent(price) !== null;
+function StruckPrice({ price }: { price: ShopPrice }): React.ReactNode {
+  if (!price.inStock || price.compareAtCents === null || salePercent(price) === null) return null;
+  return (
+    <s className="text-muted-foreground">
+      <span className="sr-only">was </span>
+      {formatEuro(price.compareAtCents)}
+    </s>
+  );
 }
 
 function signed(cents: number): string {
@@ -129,7 +135,7 @@ export function ShopsTable({ product, rows, amount, checkedAt }: ShopsTableProps
                     {several && row.isCheapest && <Badge variant="good">Cheapest</Badge>}
                   </div>
                   <div className="type-meta text-muted-foreground md:hidden">
-                    {formatEuro(price.priceCents)}
+                    <StruckPrice price={price} /> {formatEuro(price.priceCents)}
                     {each && ` · ${each}`}
                   </div>
                   <div className="type-meta text-muted-foreground">
@@ -142,13 +148,8 @@ export function ShopsTable({ product, rows, amount, checkedAt }: ShopsTableProps
                 </TableCell>
 
                 <TableCell className="py-2.5 pr-0 pl-4 text-right max-md:hidden">
-                  <div className="flex items-center justify-end gap-2">
-                    {isReduced(price) && (
-                      <s className="text-muted-foreground">
-                        <span className="sr-only">was </span>
-                        {formatEuro(price.compareAtCents ?? 0)}
-                      </s>
-                    )}
+                  <div className="flex flex-wrap items-center justify-end gap-x-2">
+                    <StruckPrice price={price} />
                     {formatEuro(price.priceCents)}
                   </div>
                   {each && <div className="type-meta text-muted-foreground">{each}</div>}
