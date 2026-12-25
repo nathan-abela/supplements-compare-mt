@@ -18,12 +18,20 @@ const LINK =
 /** The widest a pack's picture is drawn, in CSS pixels. It sets which copy is asked for. */
 const PACK_SIZE = 256;
 
+/**
+ * The row of packs, with the shelf drawn as its background so it stays under
+ * them whether or not the row has a scrollbar. A mouse gets that scrollbar,
+ * a finger gets the fades at the edge.
+ */
+const SHELF =
+  "flex justify-between gap-2 overflow-x-auto overscroll-x-contain bg-local bg-[linear-gradient(to_top,var(--shelf)_76px,var(--control-strong)_76px_80px,transparent_80px)] pr-4 pl-4 pointer-coarse:pr-12 [scrollbar-color:var(--control-strong)_var(--shelf)] pointer-coarse:[scrollbar-width:none] pointer-fine:[scrollbar-width:thin] md:gap-3 md:pl-8";
+
 /** A pack standing on the shelf, with its price tag on the shelf's edge. */
 function ShelfPack({ pick }: { pick: ShelfPick }): React.ReactNode {
   const { product, category, family, amount, costCents } = pick;
   const target = formatAmount(amount, family, product.form);
   return (
-    <li className="max-w-52 min-w-32 flex-1 md:min-w-44">
+    <li className="max-w-52 min-w-32 flex-1">
       <Link
         to="/p/$key"
         params={{ key: product.key }}
@@ -107,22 +115,18 @@ export function ShelfFooter({ catalogue }: { catalogue: Catalogue }): React.Reac
             Cheapest in each category
           </h2>
           <div className="relative">
-            <div
-              aria-hidden="true"
-              className="absolute inset-x-0 bottom-0 h-20 border-t-4 border-control-strong bg-shelf"
-            />
-            <ul className="relative flex justify-between gap-2 overflow-x-auto overscroll-x-contain pr-12 pl-4 [scrollbar-width:none] md:gap-3 md:pl-8">
+            <ul className={SHELF}>
               {picks.map((pick) => (
                 <ShelfPack key={pick.category.id} pick={pick} />
               ))}
             </ul>
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute top-0 right-0 bottom-20 w-12 bg-linear-to-r from-background/0 to-background"
+              className="pointer-events-none absolute pointer-fine:hidden top-0 right-0 bottom-20 w-12 bg-linear-to-r from-background/0 to-background"
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute right-0 bottom-0 h-19 w-12 bg-linear-to-r from-shelf/0 to-shelf"
+              className="pointer-events-none absolute pointer-fine:hidden right-0 bottom-0 h-19 w-12 bg-linear-to-r from-shelf/0 to-shelf"
             />
           </div>
         </section>
