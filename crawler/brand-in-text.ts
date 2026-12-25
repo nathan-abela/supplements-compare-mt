@@ -29,6 +29,22 @@ const BRANDS_IN_TEXT: Partial<Record<ShopId, [pattern: RegExp, brand: string][]>
     [/\b5150\b/, "5% Nutrition"],
     [/\bthe curse\b/i, "JNX Sports"],
   ],
+  // Names a brand in one product's brand field and in titles everywhere else.
+  // Mr. Popper's comes after Amix, whose line it is.
+  "top-supplements-malta": [
+    [/\bamix\b/i, "Amix"],
+    [/\basl\b/i, "ASL"],
+    [/\bweider\b/i, "Weider"],
+    [/\bbig ?man\b/i, "Bigman"],
+    [/\bpolleo/i, "Polleo Sport"],
+    [/\bnutriyummy\b/i, "NutriYummy"],
+    [/\bextr[ia]fit\b/i, "Extrifit"],
+    [/\bmr\.? ?popper/i, "Mr. Popper's"],
+    [/\byippie\b/i, "Yippie"],
+    [/\bcoor\b/i, "Coor"],
+    [/\bme:first\b/i, "Me:First"],
+    [/^ON\b/, "Optimum Nutrition"],
+  ],
 };
 
 /**

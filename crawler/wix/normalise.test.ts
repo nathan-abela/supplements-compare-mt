@@ -2,6 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { ShopSnapshotSchema } from "../../src/lib/offer-schema.ts";
 import { shopById } from "../../src/lib/shops.ts";
+import type { ShopId } from "../../src/lib/shops.ts";
 import { normaliseWix } from "./normalise.ts";
 import type { NormaliseResult } from "../offer-parts.ts";
 import { extractWixProduct } from "./feed.ts";
@@ -45,14 +46,18 @@ function product(patch: Record<string, unknown> = {}): Record<string, unknown> {
   };
 }
 
-function normalise(...products: Record<string, unknown>[]): NormaliseResult {
+function normaliseAt(shop: ShopId, products: Record<string, unknown>[]): NormaliseResult {
   const pages = products.map((entry) => ({
     url: `${SITE}/${String(entry.urlPart)}`,
     product: entry,
   }));
-  const result = normaliseWix(shopById("j-supps"), pages, "2026-12-23");
+  const result = normaliseWix(shopById(shop), pages, "2026-12-23");
   ShopSnapshotSchema.parse(result.snapshot);
   return result;
+}
+
+function normalise(...products: Record<string, unknown>[]): NormaliseResult {
+  return normaliseAt("j-supps", products);
 }
 
 describe("extractWixProduct", () => {
@@ -238,8 +243,41 @@ describe("normaliseWix", () => {
       family: "weight",
       amount: 900,
     });
-    const plain = product({ name: "Ghost Whey Protein", description: "<p>900g</p>" });
-    expect(normalise(plain).snapshot.offers[0]?.packSize).toBeNull();
+    const dose = product({ name: "Ghost Whey Protein", description: "<p>Mix 35g with water</p>" });
+    expect(normalise(dose).snapshot.offers[0]?.packSize).toBeNull();
+  });
+
+  it("reads Top Supplements Malta's brand and category from the title", () => {
+    const titles = [
+      "Bigman Forza Protein 2kg + 100g FREE + FREE Vitamin C",
+      "Polleo Sport 50% Protein Bar, 50g",
+      "All Sports Lab (ASL) Beast Pro Whey, 908g",
+      "Amix Fat burner Lipidrol - 120 caps",
+      "BCAA + Glutamine",
+    ];
+    const products = titles.map((name, index) =>
+      product({ name, urlPart: `product-${index}`, categories: [] }),
+    );
+    const { offers } = normaliseAt("top-supplements-malta", products).snapshot;
+    expect(offers.map((offer) => [offer.brand, offer.category, offer.form])).toEqual([
+      ["Bigman", "protein", "powder"],
+      ["Polleo Sport", "bars-snacks", "bar"],
+      ["ASL", "protein", "powder"],
+      ["Amix", "weight-management", "capsules"],
+      [null, "amino-acids", null],
+    ]);
+    expect(offers[2]?.productKey).toBe("asl-beast-pro-whey-908g");
+  });
+
+  it("reads a size an HTML description labels as the pack's", () => {
+    const capsules = product({
+      name: "Amix Vitamin D 4000 I.U.",
+      description: "<p>Supports bones.</p><p>Packaging: 90 capsules</p>",
+    });
+    expect(normalise(capsules).snapshot.offers[0]?.packSize).toEqual({
+      family: "count",
+      amount: 90,
+    });
   });
 
   it("merges items that differ only in a free sample", () => {

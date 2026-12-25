@@ -1,5 +1,7 @@
 import type { Shop } from "../../src/lib/shops.ts";
+import { brandInText } from "../brand-in-text.ts";
 import { assemble, tidyBrand } from "../offer-parts.ts";
+import { specSizes } from "../size-hint.ts";
 import type { NormaliseResult, Sellable } from "../offer-parts.ts";
 import { brandCategory, classifyWix } from "./rules.ts";
 import { WixPageSchema } from "./feed.ts";
@@ -143,17 +145,18 @@ export function normaliseWix(shop: Shop, rawPages: unknown[], checkedAt: string)
     const { url, product } = WixPageSchema.parse(raw);
     if (!product) return [];
     const categories = product.categories.map((category) => category.name);
+    const title = product.name.replace(/\s+/g, " ").trim();
     const brand = product.brand ?? brandCategory(categories);
     return {
       listing: {
         key: product.urlPart,
         url,
-        title: product.name.replace(/\s+/g, " ").trim(),
-        brand: brand ? tidyBrand(brand, shop.name) : null,
+        title,
+        brand: (brand ? tidyBrand(brand, shop.name) : null) ?? brandInText(shop.id, [title]),
         imageUrl: product.media[0]?.fullUrl ?? null,
-        sizeHint: firstLine(product.description),
+        sizeHint: firstLine(product.description) ?? specSizes(product.description, title),
       },
-      rule: classifyWix(categories),
+      rule: classifyWix(shop.id, title, categories),
       sellables: toSellables(product),
     };
   });
