@@ -22,6 +22,7 @@ export const NAME_ALIASES: Record<string, Record<string, string>> = {
     "abe drink cans": "abe energy drink",
     "abe energy @drinks": "abe energy drink",
     "abe preworkout cans": "abe energy drink",
+    "abe cans": "abe energy drink",
 
     "abe @60ml": "abe shot",
     "abe energy @60ml": "abe shot",
@@ -35,12 +36,18 @@ export const NAME_ALIASES: Record<string, Record<string, string>> = {
     "pump 3g zero stim caffeine free preworkout": "pump zero stim",
     "pump original": "pump 3g preworkout",
     "pump preworkout unicorn": "pump 3g preworkout",
+    "pump preworkout": "pump 3g preworkout",
     "pump zero": "pump zero stim",
 
     "aakg premium performance amino acid combo": "aakg",
     "amino fuel essential amino acids eaas": "amino fuel eaas",
     "amino eaa": "amino fuel eaas",
     "amino fuel eaa": "amino fuel eaas",
+    "amino fuel": "amino fuel eaas",
+    "amino fuel essential amino acids": "amino fuel eaas",
+    "diet whey protein": "diet whey",
+    "endurance elite performance energy gel": "endurance elite energy gel",
+    "probiotic @60-count": "probiotic advanced multi strain formula",
     "applied nutrion amino eaas": "amino fuel eaas",
     "amino hydrate": "bcaa amino hydrate",
     "fuel eaas": "amino fuel eaas",
@@ -148,6 +155,7 @@ export const NAME_ALIASES: Record<string, Record<string, string>> = {
     "hydration @240g": "hydration complete electrolyte vitamin",
     "hydration berry @20-count": "hydration electrolyte tablets",
     "hydration electrolytes tablets": "hydration electrolyte tablets",
+    "electrolytes @20-count": "hydration electrolyte tablets",
     "hydration orange": "hydration electrolyte tablets",
     "l carnitine liquid 3000 pbl rberry": "liquid l carnitine 3000",
     "protein shake @1-drink-500ml": "high protein shake",
@@ -156,6 +164,9 @@ export const NAME_ALIASES: Record<string, Record<string, string>> = {
     "tri magnesium lime200mg": "tri magnesium",
     "velocity fuel energy gel variety pack bx6gel":
       "velocity fuel energy gel variety pack box of 6 gel",
+  },
+  "5-nutrition": {
+    "5150 legendary series preworkout": "5150 preworkout",
   },
   "7nutrition": {
     "chaga mushroom extract": "chaga mushroom",
@@ -252,6 +263,10 @@ export const NAME_ALIASES: Record<string, Record<string, string>> = {
     "protein cups peanut butter": "protein cups",
     "protein cups with peanut butter no added sugar protein": "protein cups",
     "protein cups with peanut butter protein": "protein cups",
+  },
+  "now-foods": {
+    "omega3 fish oil molecularly distilled molecularly distilled":
+      "omega3 molecularly distilled 1000mg",
   },
   nutrend: {
     "after traning protein": "after training",
@@ -361,6 +376,9 @@ export const NAME_ALIASES: Record<string, Record<string, string>> = {
     "thavage preworkout 6 peat": "thavage preworkout",
     "thavage preworkout blackberry": "thavage preworkout",
     "thavage preworkout bum": "thavage preworkout",
+  },
+  redcon1: {
+    "total war preworkout": "total war",
   },
   "scitec-nutrition": {
     "ami no xpress": "ami-no xpress",

@@ -22,16 +22,28 @@ function optionValues(variant: ShopifyVariant): (string | null)[] {
   return [variant.option1, variant.option2, variant.option3];
 }
 
+/**
+ * True for the option at this position when its name says it picks a flavour,
+ * or when the shop named it after one of its own values, ex. "cola".
+ */
+function isFlavourOption(product: ShopifyProduct, index: number): boolean {
+  const name = product.options[index]?.name ?? "";
+  if (FLAVOUR_OPTION.test(name)) return true;
+  return product.variants.some(
+    (variant) => optionValues(variant)[index]?.toLowerCase() === name.toLowerCase(),
+  );
+}
+
 /** The option values that tell one variant's pack apart, ex. "100 Veg Capsules". */
 function packLabel(product: ShopifyProduct, variant: ShopifyVariant): string {
   return optionValues(variant)
-    .filter((value, index) => value && !FLAVOUR_OPTION.test(product.options[index]?.name ?? ""))
+    .filter((value, index) => value && !isFlavourOption(product, index))
     .join(" ");
 }
 
 function flavourName(product: ShopifyProduct, variant: ShopifyVariant): string {
   return optionValues(variant)
-    .filter((value, index) => value && FLAVOUR_OPTION.test(product.options[index]?.name ?? ""))
+    .filter((value, index) => value && isFlavourOption(product, index))
     .filter((value) => value !== NO_OPTION)
     .join(" / ");
 }

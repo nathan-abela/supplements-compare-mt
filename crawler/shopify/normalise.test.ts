@@ -242,4 +242,71 @@ describe("normaliseShopify", () => {
     const { snapshot } = normalise("supplemented-malta", product({ vendor: "Supplemented Malta" }));
     expect(snapshot.offers[0]?.brand).toBeNull();
   });
+
+  it("reads Titan Fuel's brand and category from the title, never from its vendor", () => {
+    const totalWar = product({
+      title: "Total War Pre-Workout 441g",
+      handle: "total-war",
+      vendor: "My Store",
+      product_type: "",
+    });
+    const zinc = product({
+      title: "NOW Foods Zinc 50mg",
+      handle: "zinc",
+      vendor: "TITAN FUEL",
+      product_type: "Supplements",
+      tags: ["Now Food", "Minerals"],
+    });
+    const { offers } = normalise("titan-fuel", totalWar, zinc).snapshot;
+    expect(offers.map((offer) => [offer.brand, offer.category])).toEqual([
+      ["Redcon1", "pre-workout"],
+      ["Now Foods", "vitamins"],
+    ]);
+  });
+
+  it("keeps a Titan Fuel stack apart as a bundle", () => {
+    const stack = product({
+      title: "Mutant Hardcore Stack",
+      handle: "stack",
+      vendor: "TITAN FUEL",
+    });
+    const { snapshot } = normalise("titan-fuel", stack);
+    expect(snapshot.offers).toEqual([]);
+    expect(snapshot.bundles.map((bundle) => bundle.id)).toEqual(["titan-fuel:stack"]);
+  });
+
+  it("reads an option named after one of its own values as the flavour", () => {
+    const gel = product({
+      title: "Applied Nutrition Isotonic Energy Gel",
+      handle: "gel",
+      vendor: "TITAN FUEL",
+      options: [{ name: "cola" }],
+      variants: [variant({ option1: "Cola" }), variant({ option1: "Blackcurrant" })],
+    });
+    const { offers } = normalise("titan-fuel", gel).snapshot;
+    expect(offers.map((offer) => offer.id)).toEqual(["titan-fuel:gel"]);
+    expect(offers[0]?.flavours.map((flavour) => flavour.name)).toEqual(["Cola", "Blackcurrant"]);
+  });
+
+  it("gives a box that states no count no size, and the single item its own", () => {
+    const shot = product({
+      title: "ABE Ultimate Pre Workout Shot 60ml",
+      handle: "shot",
+      vendor: "TITAN FUEL",
+      options: [{ name: "Size" }],
+      variants: [
+        variant({ option1: "Individual", price: "2.60" }),
+        variant({ option1: "Box", price: "30.00" }),
+      ],
+    });
+    const { offers } = normalise("titan-fuel", shot).snapshot;
+    expect(Object.fromEntries(offers.map((offer) => [offer.id, offer.packSize]))).toEqual({
+      "titan-fuel:shot:individual": {
+        family: "drinks",
+        amount: 1,
+        each: { value: 60, unit: "ml" },
+      },
+      "titan-fuel:shot:box": null,
+    });
+  });
 });

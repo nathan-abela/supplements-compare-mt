@@ -32,6 +32,7 @@ export const SHOPS = [
     domain: "maltanutrition.com",
     platform: "opencart",
   },
+  { id: "titan-fuel", name: "Titan Fuel", domain: "titanfuelmt.com", platform: "shopify" },
 ] as const;
 
 export type Shop = (typeof SHOPS)[number];

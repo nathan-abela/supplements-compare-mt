@@ -100,6 +100,11 @@ const MIN_MULTIPLIED_UNIT_CENTS: Partial<Record<UnitFamily, number>> = { weight:
 const SINGLE_ITEM = /^(?:individual|single(?: (?:tub|unit|bar|can))?|1 unit)$/i;
 /** Pack labels that mean a box of single items. */
 const BOX_OF_ITEMS = /^(?:box|pack|case|tray) of \d+$/i;
+/** A pack label for a box that does not say how many items it holds. */
+const UNCOUNTED_BOX = /^(?:box|pack|case|tray)$/i;
+
+/** What Shopify fills in as the vendor until a shop sets its own name. */
+const PLACEHOLDER_VENDOR = /^my store$/i;
 
 /**
  * Cleans a vendor name into a brand. Names in capitals are title-cased, and the
@@ -107,7 +112,8 @@ const BOX_OF_ITEMS = /^(?:box|pack|case|tray) of \d+$/i;
  */
 export function tidyBrand(vendor: string, shopName: string): string | null {
   const name = vendor.trim().replace(/\s+/g, " ");
-  if (!name || name.toLowerCase().startsWith(shopName.toLowerCase())) return null;
+  if (!name || PLACEHOLDER_VENDOR.test(name)) return null;
+  if (name.toLowerCase().startsWith(shopName.toLowerCase())) return null;
   const isShouting = name === name.toUpperCase() && name.replace(/[^A-Z]/g, "").length > 4;
   if (!isShouting) return name;
   return name.toLowerCase().replace(/(^|[\s-])[a-z]/g, (letter) => letter.toUpperCase());
@@ -153,13 +159,15 @@ function liquidSize(whole: string, rule: OfferClassification): ParsedPackSize | 
  * Reads the size from the pack's own label first, then from the product title
  * without the free gift it may name. A product sold by the item whose labels
  * name no form is read once more as the bar or drink its title says it is, and
- * last of all as a liquid sold by its volume.
+ * last of all as a liquid sold by its volume. A box that does not say how many
+ * items it holds has no size, since the title's size is that of one item.
  */
 export function readPackSize(
   label: string,
   title: string,
   rule: OfferClassification,
 ): ParsedPackSize | null {
+  if (UNCOUNTED_BOX.test(label)) return null;
   const stated = title.replace(FREE_GIFT, "");
   const whole = label ? `${stated} ${label}` : stated;
   const form = itemForm(label, stated, rule);

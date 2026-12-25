@@ -733,5 +733,15 @@
     { "offerId": "supplements-malta:zinc-25-mg-100-tab", "label": "Scitec Zinc 25mg 100 tablets", "quantity": 1 },
     { "offerId": "supplements-malta:ashwagandha", "label": "Scitec Ashwagandha 60 capsules", "quantity": 1 },
     { "offerId": null, "label": "Scitec Vitamin D3 500 IU", "quantity": 1 }
+  ],
+  "titan-fuel:mutant-hardcore-stack": [
+    { "offerId": "titan-fuel:mutant-creakong-creatine-1kg", "label": "Mutant Creakong Creatine 1kg", "quantity": 1 },
+    { "offerId": "titan-fuel:hardcore-bcaa-390-grams", "label": "Mutant Hardcore BCAA 390g", "quantity": 1 },
+    { "offerId": "titan-fuel:applied-nutrition-sports-water-bottle", "label": "Applied Nutrition Bottle", "quantity": 1 }
+  ],
+  "titan-fuel:ultimate-performance-stack": [
+    { "offerId": "titan-fuel:applied-nutrition-creatine-hydration", "label": "Applied Nutrition Creatine + Hydration 360g", "quantity": 1 },
+    { "offerId": "titan-fuel:5150-legendary-series", "label": "5% Nutrition 5150 Legendary Series Pre-Workout 384g", "quantity": 1 },
+    { "offerId": "titan-fuel:applied-nutrition-sports-water-bottle", "label": "Applied Nutrition Bottle", "quantity": 1 }
   ]
 }

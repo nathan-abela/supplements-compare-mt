@@ -140,6 +140,9 @@ describe("identifyProduct", () => {
     expect(keyOf("ABE Pre-Workout Fruit Punch 375g", { brand: "ABE", packSize: grams(375) })).toBe(
       "applied-nutrition-abe-preworkout-375g",
     );
+    expect(
+      keyOf("OstroVit Creatine Monohydrate 500g", { brand: "OstroVit", packSize: grams(500) }),
+    ).toBe("ostrovit-creatine-monohydrate-500g");
   });
 
   it("reads one name as two products when an alias is tied to the pack", () => {

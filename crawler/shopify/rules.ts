@@ -7,7 +7,7 @@ import type { ShopifyProduct } from "./feed.ts";
 
 type ShopifyShopId = Extract<
   ShopId,
-  "protein-malta" | "prime-health" | "boost" | "supplemented-malta"
+  "protein-malta" | "prime-health" | "boost" | "supplemented-malta" | "titan-fuel"
 >;
 
 /** The rest of the first tag with this prefix, ex. "whey protein" for "subtype_whey protein". */
@@ -170,6 +170,26 @@ function classifyPrimeHealth(_product: ShopifyProduct, tags: string[]): Classifi
   return offer(isSupplement ? "vitamins" : null);
 }
 
+/**
+ * Titan Fuel's feed has almost no types, so its titles say what a product is.
+ * These are the titles the shared title rules place wrongly or not at all, ex.
+ * "ABE Shaker" among pre-workouts.
+ */
+const TITAN_FUEL_TITLES: [pattern: RegExp, rule: Exclude<Rule, "skip">][] = [
+  [/shakers?|bottle|\bjug\b/i, ["accessories", "other"]],
+  [/\bc4 original\b/i, ["pre-workout", null]],
+  [/\bprotein\b|critical mass/i, ["protein", "powder"]],
+  [/\bamino\b/i, ["amino-acids", null]],
+  [/\bcla\b/i, ["weight-management", null]],
+  [/\bzinc\b|\bzma\b|glucosamine|vita-min/i, ["vitamins", null]],
+];
+
+function classifyTitanFuel(product: ShopifyProduct): Classification {
+  if (/\bstack$/i.test(product.title.trim())) return BUNDLE;
+  const rule = TITAN_FUEL_TITLES.find(([pattern]) => pattern.test(product.title))?.[1];
+  return rule ? offer(rule[0], rule[1]) : offer(null);
+}
+
 const CLASSIFIERS: Record<
   ShopifyShopId,
   (product: ShopifyProduct, tags: string[]) => Classification
@@ -178,6 +198,7 @@ const CLASSIFIERS: Record<
   "supplemented-malta": classifySupplementedMalta,
   boost: classifyBoost,
   "prime-health": classifyPrimeHealth,
+  "titan-fuel": classifyTitanFuel,
 };
 
 function isShopifyShop(shop: ShopId): shop is ShopifyShopId {

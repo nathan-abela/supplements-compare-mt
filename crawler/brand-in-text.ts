@@ -12,6 +12,23 @@ const BRANDS_IN_TEXT: Partial<Record<ShopId, [pattern: RegExp, brand: string][]>
     [/scitec/i, "Scitec Nutrition"],
     [/\ballnutrition\b/i, "AllNutrition"],
   ],
+  // Its feed names no brand. Total War, 5150 and The Curse sit in the shop's
+  // collections for Redcon1, 5% Nutrition and JNX Sports.
+  "titan-fuel": [
+    [/\bapplied nutrition\b|\bABE\b|\bendurance elite\b/i, "Applied Nutrition"],
+    [/\bnow foods\b/i, "Now Foods"],
+    [/\bnutrend\b/i, "Nutrend"],
+    [/\bolimp\b/i, "Olimp"],
+    [/\bcellucor\b|\bc4\b/i, "Cellucor"],
+    [/\bmutant\b|^hardcore bcaa\b/i, "Mutant"],
+    [/\bostrovit\b/i, "OstroVit"],
+    [/\bdorian yates\b/i, "Dorian Yates"],
+    [/\bskill nutrition\b/i, "Skill Nutrition"],
+    [/\ball nutrition\b/i, "AllNutrition"],
+    [/\btotal war\b/i, "Redcon1"],
+    [/\b5150\b/, "5% Nutrition"],
+    [/\bthe curse\b/i, "JNX Sports"],
+  ],
 };
 
 /**
