@@ -97,10 +97,17 @@ function ProductPage(): React.ReactNode {
       <Shell categories={categories} current={ALL_CATEGORIES} search={search}>
         <Empty className="max-w-190 py-16">
           <EmptyHeader>
-            <EmptyTitle>Not in the last check</EmptyTitle>
+            <EmptyTitle>
+              <h1>Not in the last check</h1>
+            </EmptyTitle>
           </EmptyHeader>
           <EmptyContent>
-            <Button variant="outline" nativeButton={false} render={<Link to="/" />}>
+            <Button
+              variant="outline"
+              className="touch:h-11 touch:px-4"
+              nativeButton={false}
+              render={<Link to="/" />}
+            >
               All prices
             </Button>
           </EmptyContent>
@@ -134,7 +141,7 @@ function BackLink({ product }: { product: Product }): React.ReactNode {
     <Link
       to="/"
       search={{ cat: category?.id ?? ALL_CATEGORIES }}
-      className="-ml-1 inline-flex h-9 items-center gap-1 rounded-sm font-medium text-link outline-none focus-visible:ring-2 focus-visible:ring-ring max-md:h-11"
+      className="-ml-1 inline-flex h-9 items-center gap-1 rounded-sm font-medium text-link outline-none focus-visible:ring-2 focus-visible:ring-ring touch:h-11"
       onClick={(event) => {
         if (!fromList) return;
         event.preventDefault();

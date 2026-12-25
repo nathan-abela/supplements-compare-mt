@@ -14,7 +14,7 @@ import { SHOPS } from "#/lib/shops";
 
 const HEADING = "pb-1 type-meta font-semibold text-foreground";
 const LINK =
-  "flex h-7 items-center rounded-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring max-md:h-11";
+  "flex h-7 items-center rounded-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring touch:h-11";
 /** The widest a pack's picture is drawn, in CSS pixels. It sets which copy is asked for. */
 const PACK_SIZE = 256;
 
@@ -23,7 +23,7 @@ function ShelfPack({ pick }: { pick: ShelfPick }): React.ReactNode {
   const { product, category, family, amount, costCents } = pick;
   const target = formatAmount(amount, family, product.form);
   return (
-    <li className="max-w-52 min-w-28 flex-1 md:min-w-44">
+    <li className="max-w-52 min-w-32 flex-1 md:min-w-44">
       <Link
         to="/p/$key"
         params={{ key: product.key }}

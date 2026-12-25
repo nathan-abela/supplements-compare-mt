@@ -66,7 +66,7 @@ function FlavourPictures({
               <PackPicture
                 product={{ ...product, imageUrl: pictures[flavour] }}
                 size={FLAVOUR_SIZE}
-                className="rounded-md max-md:size-11!"
+                className="rounded-md touch:size-11!"
               />
             </button>
           </li>
@@ -192,7 +192,7 @@ export function ProductSummary({
                 product={cheaper.product}
                 amount={amountValue(amount, packSize.family)}
                 origin="product"
-                className="rounded-sm font-medium text-link outline-none focus-visible:ring-2 focus-visible:ring-ring max-md:-my-3 max-md:inline-block max-md:py-3"
+                className="rounded-sm font-medium text-link outline-none focus-visible:ring-2 focus-visible:ring-ring touch:-my-3 touch:inline-block touch:py-3"
               >
                 {formatEuro(cheaper.costCents)} as{" "}
                 {cheaper.plan && cheaper.product.packSize

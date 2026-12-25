@@ -63,7 +63,7 @@ function Checks<Id extends string>({ options, value, onChange }: ChecksProps<Id>
     <label
       key={id}
       className={cn(
-        "flex h-8 items-center gap-2.5 max-pinned:h-11",
+        "flex h-8 items-center gap-2.5 max-pinned:h-11 touch:h-11",
         count === 0 && !value.includes(id) && "text-muted-foreground",
       )}
     >
@@ -84,7 +84,7 @@ interface SwitchRowProps {
 
 function SwitchRow({ label, checked, onChange }: SwitchRowProps): React.ReactNode {
   return (
-    <label className="flex h-9 items-center justify-between gap-2.5 max-pinned:h-11">
+    <label className="flex h-9 items-center justify-between gap-2.5 max-pinned:h-11 touch:h-11">
       {label}
       <Switch checked={checked} onCheckedChange={onChange} />
     </label>
@@ -153,7 +153,7 @@ export function FilterGroups({
           {brands.length > BRANDS_SHOWN && (
             <button
               type="button"
-              className="h-8 rounded-sm font-medium text-link outline-none select-none focus-visible:ring-2 focus-visible:ring-ring max-pinned:h-11"
+              className="h-8 rounded-sm font-medium text-link outline-none select-none focus-visible:ring-2 focus-visible:ring-ring max-pinned:h-11 touch:h-11"
               onClick={() => setShowsAllBrands(!showsAllBrands)}
             >
               {showsAllBrands ? "Show fewer" : `Show all ${brands.length}`}

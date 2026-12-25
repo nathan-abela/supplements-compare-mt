@@ -5,6 +5,16 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* For controls a finger has to hit: on a phone, and on a wider screen whose main pointer is a finger. */
+@custom-variant touch {
+  @media (width < 48rem) {
+    @slot;
+  }
+  @media (pointer: coarse) {
+    @slot;
+  }
+}
+
 /*
  * For a table that becomes a list when it is short of room: on a phone, or
  * wherever its `@container` is under 32rem wide, ex. beside a pinned panel.
@@ -270,8 +280,12 @@
   }
   html {
     @apply font-sans;
+    color-scheme: light;
     /* Keeps the centred frame in place between a page that scrolls and one that does not. */
     scrollbar-gutter: stable;
+  }
+  html.dark {
+    color-scheme: dark;
   }
   html,
   body {
@@ -280,6 +294,15 @@
   body {
     @apply bg-background text-foreground type-body tabular-nums;
     -webkit-tap-highlight-color: transparent;
+    /* The page is drawn edge to edge, so a phone held sideways would put its notch over the content. */
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+  }
+  /* Stands in for the browser's own tap flash, which is off. */
+  @media (pointer: coarse) {
+    a:active,
+    button:active:not(:disabled) {
+      opacity: 0.6;
+    }
   }
   a,
   button {

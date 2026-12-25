@@ -9,7 +9,7 @@ export function ThemeToggle(): React.ReactNode {
     <Button
       variant="ghost"
       size="icon-lg"
-      className="max-md:size-11"
+      className="touch:size-11"
       aria-label={dark ? "Use light theme" : "Use dark theme"}
       onClick={() => setDark(!dark)}
     >

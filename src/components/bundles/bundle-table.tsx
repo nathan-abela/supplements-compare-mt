@@ -108,7 +108,7 @@ export function BundleTable({ bundles, sorting, compact }: BundleTableProps): Re
             const thumb = <BundleThumb priced={priced} size={48} />;
             const poster = posterOf(bundle);
             return (
-              <TableRow key={bundle.id} className="relative hover:bg-accent">
+              <TableRow key={bundle.id} className="relative hover:bg-accent active:bg-accent">
                 <TableCell className="py-2 pr-0 pl-0 whitespace-normal">
                   <div className="flex items-center gap-3">
                     {canHover && hasPreview(poster) ? (
@@ -205,7 +205,7 @@ export function BundleTable({ bundles, sorting, compact }: BundleTableProps): Re
                     variant="ghost"
                     size="icon-lg"
                     aria-label={`View at ${shop}`}
-                    className="relative text-muted-foreground hover:bg-border hover:text-foreground"
+                    className="relative text-muted-foreground hover:bg-border touch:after:absolute touch:after:-inset-y-1 touch:after:right-0 touch:after:-left-2 hover:text-foreground"
                     nativeButton={false}
                     render={<a href={bundle.url} target="_blank" rel="noreferrer" />}
                   >

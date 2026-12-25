@@ -25,7 +25,7 @@ import { shopById } from "#/lib/shops";
 const HEAD = "h-9 px-0 type-meta font-normal text-muted-foreground";
 const FIGURE = "py-2.5 pr-0 pl-4 text-right";
 const LINK =
-  "rounded-sm max-md:after:absolute max-md:after:inset-x-0 max-md:after:-inset-y-1 font-semibold underline decoration-control-strong underline-offset-4 outline-none hover:text-link hover:decoration-link focus-visible:ring-2 focus-visible:ring-ring";
+  "rounded-sm touch:after:absolute touch:after:inset-x-0 touch:after:-inset-y-1 font-semibold underline decoration-control-strong underline-offset-4 outline-none hover:text-link hover:decoration-link focus-visible:ring-2 focus-visible:ring-ring";
 
 /**
  * Hides the pack size column while the receipt is under 672px wide, ex. beside

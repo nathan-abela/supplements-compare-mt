@@ -80,10 +80,10 @@ export function ListToolbar({
             if (next) onView(next);
           }}
         >
-          <ToggleGroupItem value="list" aria-label="List view">
+          <ToggleGroupItem value="list" aria-label="List view" className="touch:size-11">
             <IconList />
           </ToggleGroupItem>
-          <ToggleGroupItem value="grid" aria-label="Grid view">
+          <ToggleGroupItem value="grid" aria-label="Grid view" className="touch:size-11">
             <IconLayoutGrid />
           </ToggleGroupItem>
         </ToggleGroup>
@@ -95,7 +95,7 @@ export function ListToolbar({
         >
           <SelectTrigger
             aria-label="Sort"
-            className="font-medium data-[size=default]:h-11 max-md:w-full md:data-[size=default]:h-9"
+            className="font-medium max-md:w-full data-[size=default]:h-9 touch:data-[size=default]:h-11"
           >
             <SelectValue>
               {(key: SortKey) =>

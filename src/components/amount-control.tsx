@@ -36,11 +36,7 @@ export function AmountControl({
         }}
       >
         {presets.map((preset) => (
-          <ToggleGroupItem
-            key={preset}
-            value={String(preset)}
-            className="max-md:h-11 max-md:flex-1"
-          >
+          <ToggleGroupItem key={preset} value={String(preset)} className="max-md:flex-1 touch:h-11">
             {presetLabel(preset, family)}
           </ToggleGroupItem>
         ))}

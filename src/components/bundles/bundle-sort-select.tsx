@@ -37,7 +37,7 @@ export function BundleSortSelect({ sort, onSort }: BundleSortSelectProps): React
     >
       <SelectTrigger
         aria-label="Sort"
-        className="font-medium data-[size=default]:h-11 md:data-[size=default]:h-9"
+        className="font-medium data-[size=default]:h-9 touch:data-[size=default]:h-11"
       >
         <SelectValue>
           {(key: BundleSortKey) => {

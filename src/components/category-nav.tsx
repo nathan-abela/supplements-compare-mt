@@ -125,7 +125,7 @@ export function CategoryRow({ categories, current }: CategoryNavProps): React.Re
           isCurrent={id === current}
           ref={id === current ? centreInRow : undefined}
           className={cn(
-            "inline-flex h-11 shrink-0 items-center gap-1.5 rounded-4xl border border-input px-3.5 select-none md:h-9",
+            "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-4xl border border-input px-3.5 select-none touch:h-11",
             id === current && "border-primary bg-primary font-semibold text-primary-foreground",
           )}
         >

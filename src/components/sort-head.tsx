@@ -44,7 +44,7 @@ export function SortHead<Key extends string>({
       <button
         type="button"
         className={cn(
-          "group/sort inline-flex h-9 items-center gap-1 rounded-sm whitespace-nowrap outline-none select-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+          "group/sort inline-flex h-9 items-center gap-1 rounded-sm touch:h-11 whitespace-nowrap outline-none select-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
           align === "end" && "flex-row-reverse",
           active && "font-semibold text-foreground",
         )}
