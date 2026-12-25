@@ -1,4 +1,5 @@
 import { IconFilter2, IconX } from "@tabler/icons-react";
+import { useEffect, useRef } from "react";
 
 import { Button } from "#/components/ui/button";
 import {
@@ -39,7 +40,7 @@ export function FiltersButton({ count, onClick }: FiltersButtonProps): React.Rea
   return (
     <Button
       variant="outline"
-      className="hidden h-9 px-3 md:max-pinned:inline-flex"
+      className="hidden h-9 px-3 md:max-pinned:inline-flex touch:h-11"
       aria-haspopup="dialog"
       onClick={onClick}
     >
@@ -104,6 +105,12 @@ const HEADER_CLASS = "h-14 shrink-0 flex-row items-center gap-1 border-b py-0 pr
 const TITLE_CLASS = "flex-1 text-left type-name font-bold";
 const BODY_CLASS =
   "min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5 [scrollbar-width:thin]";
+/**
+ * How long a press on a close button is ignored after the drawer opens, in
+ * milliseconds. The button lands where the pill was, so the second tap of a
+ * double tap would close it again.
+ */
+const DOUBLE_TAP_MS = 600;
 const FOOTER_CLASS = "border-t px-5 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))]";
 
 /**
@@ -119,10 +126,24 @@ export function FilterSheet({
   doneLabel,
   children,
 }: FilterSheetProps): React.ReactNode {
+  const openedAt = useRef(0);
+  useEffect(() => {
+    if (open) openedAt.current = performance.now();
+  }, [open]);
+
   if (side === "bottom") {
     return (
-      <Drawer open={open} onOpenChange={onOpenChange}>
-        <DrawerContent className="text-base data-[swipe-axis=y]:[--drawer-content-max-height:calc(100dvh-3rem)]">
+      <Drawer
+        open={open}
+        onOpenChange={(next, details) => {
+          const isDoubleTap =
+            details.reason === "close-press" &&
+            performance.now() - openedAt.current < DOUBLE_TAP_MS;
+          if (isDoubleTap) details.cancel();
+          else onOpenChange(next);
+        }}
+      >
+        <DrawerContent className="pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] text-base data-[swipe-axis=y]:[--drawer-content-max-height:calc(100dvh-3rem)]">
           <DrawerHeader className={HEADER_CLASS}>
             <DrawerTitle className={TITLE_CLASS}>Filters</DrawerTitle>
             {count > 0 && <ClearButton onClick={onClear} />}
@@ -146,7 +167,7 @@ export function FilterSheet({
       <SheetContent
         side="left"
         showCloseButton={false}
-        className="gap-0 type-body data-[side=left]:w-80"
+        className="gap-0 pl-[env(safe-area-inset-left)] type-body data-[side=left]:w-[calc(20rem+env(safe-area-inset-left))]"
       >
         <SheetHeader className={HEADER_CLASS}>
           <SheetTitle className={TITLE_CLASS}>Filters</SheetTitle>

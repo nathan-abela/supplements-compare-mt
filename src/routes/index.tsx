@@ -108,6 +108,9 @@ function ListPending(): React.ReactNode {
   );
 }
 
+/** Lists that mix units, or hold things not bought by the amount, ex. shakers. They lead with the pack price. */
+const UNRANKED: ReadonlySet<string> = new Set([ALL_CATEGORIES, "accessories"]);
+
 function brandNamesOf(products: Product[]): Map<string, string> {
   const names = new Map<string, string>();
   for (const product of products) {
@@ -123,9 +126,11 @@ function ListPage(): React.ReactNode {
   const search = Route.useSearch();
   const { cat, q, form, shop, brand, size, price, stock, sale } = search;
   const navigate = Route.useNavigate();
-  const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const [sheetCategory, setSheetCategory] = useState<string | null>(null);
   const [isTypingLink, setIsTypingLink] = useState(false);
   const takesFocus = useRouterState({ select: (state) => state.location.state.focusSearch });
+  // Going back to another category would swap the list under an open drawer, so it closes.
+  if (sheetCategory !== null && sheetCategory !== cat) setSheetCategory(null);
   const isPhone = useMediaQuery("(max-width: 47.99rem)");
 
   const categories = useMemo(() => categoryEntries(catalogue), [catalogue]);
@@ -141,7 +146,7 @@ function ListPage(): React.ReactNode {
     [form, shop, brand, size, price, stock, sale],
   );
   const family = useMemo(
-    () => (cat === ALL_CATEGORIES ? null : familyFor(inCategory, filters.forms)),
+    () => (UNRANKED.has(cat) ? null : familyFor(inCategory, filters.forms)),
     [cat, inCategory, filters.forms],
   );
   const amount = family ? resolveAmount(search.amount, family) : 0;
@@ -242,7 +247,7 @@ function ListPage(): React.ReactNode {
         onSort={(next) => update({ sort: sortValue(next, family) })}
         onView={(next) => update({ view: next })}
       >
-        <FiltersButton count={active.length} onClick={() => setIsSheetOpen(true)} />
+        <FiltersButton count={active.length} onClick={() => setSheetCategory(cat)} />
       </ListToolbar>
       <ActiveFilters active={active} onChange={setFilters} />
       {rows.length > 0 && view === "list" && (
@@ -259,32 +264,39 @@ function ListPage(): React.ReactNode {
         <ProductGrid rows={rows} family={family} amount={amount} lowestKey={lowestKey} />
       )}
       {rows.length === 0 && (
-        <Empty className="py-16">
+        <Empty className="py-16 max-md:py-6">
           <EmptyHeader>
             <EmptyTitle>{isUnknownLink ? "Not in the last check" : "No offers match"}</EmptyTitle>
             {isUnknownLink && <EmptyDescription>{linkShop?.name}</EmptyDescription>}
           </EmptyHeader>
           <EmptyContent>
             {active.length === 0 ? (
-              <Button variant="outline" onClick={() => update({ q: undefined })}>
+              <Button
+                variant="outline"
+                className="touch:h-11 touch:px-4"
+                onClick={() => update({ q: undefined })}
+              >
                 Clear search
               </Button>
             ) : (
               <Button
                 variant="outline"
+                className="max-w-full touch:h-11 touch:px-4"
                 onClick={() => setFilters(active.length === 1 ? active[0].rest : NO_FILTERS)}
               >
-                {active.length === 1 ? `Remove "${active[0].label}"` : "Clear filters"}
+                <span className="truncate">
+                  {active.length === 1 ? `Remove "${active[0].label}"` : "Clear filters"}
+                </span>
               </Button>
             )}
           </EmptyContent>
         </Empty>
       )}
       <SiteFooter checkedAt={checkedAt} />
-      <FiltersPill count={active.length} onClick={() => setIsSheetOpen(true)} />
+      <FiltersPill count={active.length} onClick={() => setSheetCategory(cat)} />
       <FilterSheet
-        open={isSheetOpen}
-        onOpenChange={setIsSheetOpen}
+        open={sheetCategory === cat}
+        onOpenChange={(open) => setSheetCategory(open ? cat : null)}
         side={isPhone ? "bottom" : "left"}
         count={active.length}
         onClear={clearFilters}
