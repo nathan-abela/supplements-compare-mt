@@ -17,6 +17,8 @@ import type { UnitFamily } from "#/lib/units";
 const CARD_MIN_WIDTH = 354;
 const CARD_HEIGHT = 124;
 const GAP = 12;
+/** From this price up, a card has no room for the struck price beside the new one, so only the tag shows. */
+const LONG_PRICE_CENTS = 100_00;
 
 interface ProductCardProps {
   row: ListRow;
@@ -91,18 +93,20 @@ const ProductCard = memo(function ProductCard({
             {out ? (
               <span className="font-semibold">Out of stock</span>
             ) : isLowest && family ? (
-              <LowestTag amountLabel={formatAmount(amount, family)} />
+              <LowestTag amountLabel={formatAmount(amount, family)} compact />
             ) : (
               <span />
             )}
             {plan && product.packSize && (
-              <span>{makeUp(plan, product.packSize, product.form)}</span>
+              <span className="whitespace-nowrap">
+                {makeUp(plan, product.packSize, product.form)}
+              </span>
             )}
           </div>
           <div className="flex h-5 items-center justify-between gap-2">
-            <WasPrice price={best} />
+            <WasPrice price={best} compact={(best.compareAtCents ?? 0) >= LONG_PRICE_CENTS} />
             {family && (
-              <span className="ml-auto">
+              <span className="ml-auto whitespace-nowrap">
                 {formatEuro(best.priceCents)}
                 {unitCents !== null &&
                   ` · ${formatEuro(Math.round(unitCents))}/${AMOUNT_PRESETS[family].unitLabel}`}

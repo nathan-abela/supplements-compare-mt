@@ -26,14 +26,20 @@ export function WasPrice({ price, compact }: WasPriceProps): React.ReactNode {
   );
 }
 
+interface LowestTagProps {
+  amountLabel: string;
+  /** Reads "Lowest" at every width, for a card. */
+  compact?: boolean;
+}
+
 /**
  * The green tag of the one product that reaches the amount for the least money.
  * Below a wide screen it reads "Lowest" alone, since the amount is the one picked above the list.
  */
-export function LowestTag({ amountLabel }: { amountLabel: string }): React.ReactNode {
+export function LowestTag({ amountLabel, compact }: LowestTagProps): React.ReactNode {
   return (
     <Badge variant="good">
-      Lowest<span className="max-xl:sr-only"> for {amountLabel}</span>
+      Lowest<span className={compact ? "sr-only" : "max-xl:sr-only"}> for {amountLabel}</span>
     </Badge>
   );
 }

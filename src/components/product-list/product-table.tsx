@@ -77,6 +77,11 @@ const ProductRow = memo(function ProductRow({
       ? planFor(product.packSize.amount, price.priceCents, amount).costCents
       : price.priceCents;
   const picture = <PackPicture product={product} size={48} dimmed={out} />;
+  const unitPrice =
+    family && unitCents !== null
+      ? `${formatEuro(Math.round(unitCents))}/${AMOUNT_PRESETS[family].unitLabel}`
+      : null;
+  const showsEach = !plan || plan.packs > 1;
   const tag = isLowest && family ? <LowestTag amountLabel={formatAmount(amount, family)} /> : null;
   const shopLine = (
     <span className="flex min-w-0">
@@ -123,7 +128,7 @@ const ProductRow = memo(function ProductRow({
                 amount={amountValue(amount, family)}
                 origin="list"
                 className={cn(
-                  "type-name outline-none max-md:line-clamp-2 max-md:[overflow-wrap:anywhere] md:truncate after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset",
+                  "type-name outline-none max-2xl:line-clamp-2 max-2xl:[overflow-wrap:anywhere] 2xl:truncate after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset",
                   out && "text-muted-foreground",
                 )}
                 title={product.name}
@@ -153,7 +158,12 @@ const ProductRow = memo(function ProductRow({
         </div>
       </TableCell>
 
-      <TableCell className="py-0 pr-0 pl-4 text-muted-foreground max-2xl:hidden">
+      <TableCell
+        className={cn(
+          "py-0 pr-0 pl-4 text-muted-foreground",
+          family ? "max-2xl:hidden" : "max-md:hidden",
+        )}
+      >
         <div className="truncate">{shop}</div>
         {note && (
           <div className={cn("type-meta text-muted-foreground", out && "font-semibold")}>
@@ -163,19 +173,27 @@ const ProductRow = memo(function ProductRow({
       </TableCell>
 
       {family && (
-        <TableCell className="py-0 pr-0 pl-4 text-right text-muted-foreground max-md:hidden">
+        <TableCell className="py-0 pr-0 pl-4 text-right text-muted-foreground max-md:hidden @max-4xl:py-2">
           <div className="flex items-center justify-end gap-2">
             <WasPrice price={best} />
             <span className={cn(!plan && "font-semibold text-foreground")}>
               {formatEuro(best.priceCents)}
             </span>
           </div>
-          <div className="flex justify-end type-meta 2xl:hidden">{shopLine}</div>
+          <div className="hidden justify-end type-meta max-2xl:@4xl:flex">{shopLine}</div>
+          <div className="type-meta @4xl:hidden">
+            <div className="truncate">{shop}</div>
+            <div className="truncate">
+              {note && <span className={cn(out && "font-semibold")}>{note}</span>}
+              {note && unitPrice && SEPARATOR}
+              {unitPrice}
+            </div>
+          </div>
         </TableCell>
       )}
 
       {family && (
-        <TableCell className="py-0 pr-0 pl-4 text-right text-muted-foreground max-lg:hidden">
+        <TableCell className="py-0 pr-0 pl-4 text-right text-muted-foreground @max-4xl:hidden">
           {unitCents === null ? "-" : formatEuro(Math.round(unitCents))}
         </TableCell>
       )}
@@ -202,9 +220,14 @@ const ProductRow = memo(function ProductRow({
                   {makeUp(plan, product.packSize, product.form)}
                 </span>
               )}
+              {showsEach && (
+                <span className="type-meta text-muted-foreground md:hidden">
+                  {formatEuro(best.priceCents)} each
+                </span>
+              )}
               <span className="flex items-center gap-1.5 type-meta text-muted-foreground md:hidden">
                 <WasPrice price={best} compact />
-                {formatEuro(best.priceCents)} each
+                {unitPrice}
               </span>
             </>
           ) : (
@@ -265,7 +288,12 @@ interface ProductTableProps {
   onSort: (sort: Sort) => void;
 }
 
-/** The results as a table, one product and pack size per row. Only rows near the viewport are rendered. */
+/**
+ * The results as a table, one product and pack size per row. Only rows near the
+ * viewport are rendered. Its columns follow the table's own width, since the
+ * sidebar takes its share of the screen: short of room, the unit price moves
+ * under the pack price.
+ */
 export function ProductTable({
   rows,
   family,
@@ -286,12 +314,16 @@ export function ProductTable({
   const head = "h-9 px-0 type-meta font-normal text-muted-foreground";
 
   return (
-    <>
+    <div className="@container">
       <Table className={cn("table-fixed", PHONE_BLOCK)}>
         <TableHeader className="max-md:hidden">
           <TableRow className="hover:bg-transparent">
             <SortHead label="Product" sortKey="name" sort={sort} onSort={onSort} className={head} />
-            <TableHead className={cn(head, "w-43 pl-4 max-2xl:hidden")}>Shop</TableHead>
+            <TableHead
+              className={cn(head, "w-43 pl-4", family ? "max-2xl:hidden" : "max-md:hidden")}
+            >
+              Shop
+            </TableHead>
             {family ? (
               <>
                 <SortHead
@@ -300,7 +332,7 @@ export function ProductTable({
                   sort={sort}
                   onSort={onSort}
                   align="end"
-                  className={cn(head, "w-50 pl-4")}
+                  className={cn(head, "w-50 pl-4 max-2xl:@4xl:w-60")}
                 />
                 <SortHead
                   label={`Per ${AMOUNT_PRESETS[family].unitLabel}`}
@@ -308,7 +340,7 @@ export function ProductTable({
                   sort={sort}
                   onSort={onSort}
                   align="end"
-                  className={cn(head, "w-27 pl-4 max-lg:hidden")}
+                  className={cn(head, "w-27 pl-4 @max-4xl:hidden")}
                 />
                 <SortHead
                   label={`For ${formatAmount(amount, family)}`}
@@ -363,6 +395,6 @@ export function ProductTable({
           )}
         </TableBody>
       </Table>
-    </>
+    </div>
   );
 }
