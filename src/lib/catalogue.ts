@@ -23,6 +23,21 @@ export interface ShopPrice {
   inStock: boolean;
   /** How many of the shop's listings were folded into this one, ex. one per flavour. */
   offerCount: number;
+  /**
+   * The flavours the shop sells at another price than `priceCents`, buyable
+   * and cheapest first. Left out when every flavour it names costs the same.
+   */
+  otherFlavours?: FlavourPrice[];
+}
+
+/** One flavour at one shop, at the cheapest listing that sells it. */
+export interface FlavourPrice {
+  /** Spelt as in the product's `flavours`. */
+  name: string;
+  priceCents: number;
+  inStock: boolean;
+  /** The flavour's own listing, or the shop's `url` when it is picked on that page. */
+  url: string;
 }
 
 /** One product in one pack size, with every shop that lists it. */
@@ -77,12 +92,12 @@ function isDoubtful(offer: Offer): boolean {
 
 type Ranked = Pick<ShopPrice, "shop" | "priceCents" | "inStock">;
 
+function buyableThenCheapest(a: Omit<Ranked, "shop">, b: Omit<Ranked, "shop">): number {
+  return Number(b.inStock) - Number(a.inStock) || a.priceCents - b.priceCents;
+}
+
 function byStockThenPrice(a: Ranked, b: Ranked): number {
-  return (
-    Number(b.inStock) - Number(a.inStock) ||
-    a.priceCents - b.priceCents ||
-    SHOP_IDS.indexOf(a.shop) - SHOP_IDS.indexOf(b.shop)
-  );
+  return buyableThenCheapest(a, b) || SHOP_IDS.indexOf(a.shop) - SHOP_IDS.indexOf(b.shop);
 }
 
 function mostCommon<T>(values: (T | null)[]): T | null {
@@ -243,24 +258,62 @@ function nameSlug(offer: Offer, key: string): string | null {
   return key.slice(brand.length, key.length - size.length) || null;
 }
 
-function toShopPrices(offers: Offer[]): ShopPrice[] {
-  const perShop = Map.groupBy(offers, (offer) => offer.shop);
-  return [...perShop.values()]
-    .map((listings) => {
-      const [cheapest] = listings.toSorted(byStockThenPrice);
-      const { id, shop, url, priceCents, inStock } = cheapest;
-      const compareAtCents = SHOPS_ALWAYS_REDUCED.has(shop) ? null : cheapest.compareAtCents;
-      return { id, shop, url, priceCents, compareAtCents, inStock, offerCount: listings.length };
-    })
-    .sort(byStockThenPrice);
-}
-
 /** What the spellings of one flavour share, ex. "Cookies & Cream" and "Cookies Cream". */
 function flavourKey(name: string): string {
   return name
     .toLowerCase()
     .replace(/&|\b(?:and|n)\b/g, "")
     .replace(/[^\p{L}\p{N}]+/gu, "");
+}
+
+/**
+ * What one shop asks for each flavour it names, at the cheapest listing that
+ * sells it, a buyable one first. A listing that names no flavour adds nothing.
+ */
+function flavourPricesOf(listings: Offer[], flavours: string[]): FlavourPrice[] {
+  const names = new Map(flavours.map((name) => [flavourKey(name), name]));
+  const cheapest = new Map<string, FlavourPrice>();
+  for (const { url, priceCents, flavours: sold } of listings) {
+    for (const flavour of sold) {
+      const key = flavourKey(flavour.name);
+      const price = {
+        name: names.get(key) ?? flavour.name,
+        priceCents: flavour.priceCents ?? priceCents,
+        inStock: flavour.inStock,
+        url,
+      };
+      const known = cheapest.get(key);
+      if (!known || buyableThenCheapest(price, known) < 0) cheapest.set(key, price);
+    }
+  }
+  return [...cheapest.values()].sort(
+    (a, b) => buyableThenCheapest(a, b) || a.name.localeCompare(b.name),
+  );
+}
+
+/** @param flavours the product's flavours, which give each one its spelling */
+function toShopPrices(offers: Offer[], flavours: string[]): ShopPrice[] {
+  const perShop = Map.groupBy(offers, (offer) => offer.shop);
+  return [...perShop.values()]
+    .map((listings) => {
+      const [cheapest] = listings.toSorted(byStockThenPrice);
+      const { id, shop, url, priceCents, inStock } = cheapest;
+      const compareAtCents = SHOPS_ALWAYS_REDUCED.has(shop) ? null : cheapest.compareAtCents;
+      const otherFlavours = flavourPricesOf(listings, flavours).filter(
+        (flavour) => flavour.priceCents !== priceCents,
+      );
+      return {
+        id,
+        shop,
+        url,
+        priceCents,
+        compareAtCents,
+        inStock,
+        offerCount: listings.length,
+        ...(otherFlavours.length > 0 && { otherFlavours }),
+      };
+    })
+    .sort(byStockThenPrice);
 }
 
 /**
@@ -317,6 +370,7 @@ function toProduct(
   const [first] = offers;
   const slug = nameSlug(first, key);
   const titles = familyTitles.length > 0 ? familyTitles : offers.map((offer) => offer.title);
+  const flavours = flavoursOf(offers);
   return {
     key,
     brand: first.brand,
@@ -324,9 +378,9 @@ function toProduct(
     category: mostCommon(offers.map((offer) => offer.category)),
     form: mostCommon(offers.map((offer) => offer.form)),
     packSize: isDoubtful(first) ? null : first.packSize,
-    flavours: flavoursOf(offers),
+    flavours,
     imageUrl: pictureOf(offers),
-    shops: toShopPrices(offers),
+    shops: toShopPrices(offers, flavours),
     offerCount: offers.length,
   };
 }

@@ -61,8 +61,8 @@ function AboutText({ checkedAt }: AboutTextProps): React.ReactNode {
           with no recognised brand is not matched.
         </p>
         <p>
-          Each shop is shown at its cheapest listing in stock. Shops with stock come first, cheapest
-          at the top.
+          Each shop is shown at its cheapest listing in stock. A flavour it sells at another price
+          is listed under it. Shops with stock come first, cheapest at the top.
         </p>
       </TextSection>
 

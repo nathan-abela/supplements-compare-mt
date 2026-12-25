@@ -1,5 +1,6 @@
 import { IconExternalLink } from "@tabler/icons-react";
 import { cn } from "cn";
+import { Fragment } from "react";
 
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
@@ -34,6 +35,45 @@ function against({ extraCents, costCents }: ShopRow): string {
   if (!extraCents) return "-";
   const percent = Math.round((extraCents / (costCents - extraCents)) * 100);
   return `${signed(extraCents)}\u2002${percent < 0 ? "" : "+"}${percent}%`;
+}
+
+/**
+ * The flavours a shop sells at another price than the row shows, one line per
+ * price, ex. "€35.50 Cherry & Apple, Icy Blue Raz". A flavour on a listing of
+ * its own links to it.
+ */
+function OtherFlavours({ price }: { price: ShopPrice }): React.ReactNode {
+  const byPrice = Map.groupBy(
+    price.otherFlavours ?? [],
+    ({ priceCents, inStock }) => `${priceCents} ${inStock}`,
+  );
+  return [...byPrice].map(([key, flavours]) => (
+    <div key={key} className="type-meta text-muted-foreground">
+      <span className={cn(flavours[0].inStock && "text-foreground")}>
+        {formatEuro(flavours[0].priceCents)}
+      </span>{" "}
+      {flavours.map(({ name, url }, index) => (
+        <Fragment key={name}>
+          <span className="inline-block">
+            {url === price.url ? (
+              name
+            ) : (
+              <a
+                href={url}
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-sm underline decoration-control-strong underline-offset-4 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {name}
+              </a>
+            )}
+            {index < flavours.length - 1 ? "," : !flavours[0].inStock && "\u00a0·"}
+          </span>{" "}
+        </Fragment>
+      ))}
+      {!flavours[0].inStock && <span className="inline-block">out of stock</span>}
+    </div>
+  ));
 }
 
 interface ShopsTableProps {
@@ -98,6 +138,7 @@ export function ShopsTable({ product, rows, amount, checkedAt }: ShopsTableProps
                     </span>
                     {price.offerCount > 1 && ` · ${price.offerCount} listings`}
                   </div>
+                  <OtherFlavours price={price} />
                 </TableCell>
 
                 <TableCell className="py-2.5 pr-0 pl-4 text-right max-md:hidden">

@@ -29,6 +29,71 @@ function snapshot(shop: ShopId, checkedAt: string, offers: Offer[]): ShopSnapsho
   return { shop, checkedAt, offers, bundles: [] };
 }
 
+describe("a shop's flavours at another price", () => {
+  const shopsOf = (offers: Offer[]): ReturnType<typeof buildCatalogue>["products"][0]["shops"] =>
+    buildCatalogue([snapshot("protein-malta", "2026-12-24", offers)]).products[0].shops;
+
+  it("lists the flavours a shop sells dearer on listings of their own", () => {
+    const [shop] = shopsOf([
+      offer("protein-malta", 2625),
+      offer("protein-malta", 3550, {
+        url: "https://example.com/cherry",
+        flavours: [{ name: "Cherry Apple", inStock: true }],
+      }),
+      offer("protein-malta", 3551, {
+        url: "https://example.com/raz",
+        flavours: [{ name: "Icy Blue Raz", inStock: false }],
+      }),
+    ]);
+    expect(shop).toMatchObject({ priceCents: 2625, offerCount: 3 });
+    expect(shop.otherFlavours).toEqual([
+      { name: "Cherry Apple", priceCents: 3550, inStock: true, url: "https://example.com/cherry" },
+      { name: "Icy Blue Raz", priceCents: 3551, inStock: false, url: "https://example.com/raz" },
+    ]);
+  });
+
+  it("reads a flavour's own price from a listing that sells several", () => {
+    const [shop] = shopsOf([
+      offer("protein-malta", 7990, {
+        flavours: [
+          { name: "Vanilla", inStock: true },
+          { name: "Strawberry", inStock: true, priceCents: 8200 },
+          { name: "Cola", inStock: false, priceCents: 6990 },
+        ],
+      }),
+    ]);
+    expect(shop.otherFlavours?.map(({ name, priceCents }) => [name, priceCents])).toEqual([
+      ["Strawberry", 8200],
+      ["Cola", 6990],
+    ]);
+  });
+
+  it("takes a flavour listed twice at its cheapest buyable price", () => {
+    const [shop] = shopsOf([
+      offer("protein-malta", 5400, { flavours: [{ name: "Orange Squash", inStock: true }] }),
+      offer("protein-malta", 4900, {
+        inStock: false,
+        flavours: [{ name: "Orange Squash", inStock: false }],
+      }),
+      offer("protein-malta", 5401, { flavours: [{ name: "Orange squash", inStock: true }] }),
+    ]);
+    expect(shop.priceCents).toBe(5400);
+    expect(shop.otherFlavours).toBeUndefined();
+  });
+
+  it("says nothing when every flavour costs the same", () => {
+    const [shop] = shopsOf([
+      offer("protein-malta", 5400, {
+        flavours: [
+          { name: "Vanilla", inStock: true },
+          { name: "Chocolate", inStock: false },
+        ],
+      }),
+    ]);
+    expect(shop).not.toHaveProperty("otherFlavours");
+  });
+});
+
 describe("displayName", () => {
   it("spells each word the way most shops do", () => {
     const titles = [
