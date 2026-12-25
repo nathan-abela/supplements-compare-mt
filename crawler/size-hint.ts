@@ -8,6 +8,13 @@ const LABELLED_SIZE = new RegExp(
   `(?<!serving )\\b(?:packaging|size|content)\\s*:\\s*((?:${WEIGHT_OR_VOLUME}|${ITEMS}))(?![\\w-])`,
   "i",
 );
+const CONTAINER = String.raw`(?:bottle|tub|jar|pack|package|container|bag|pouch)`;
+/** A size said of the container in running text, ex. "one 390g tub" or "120 capsules per bottle". */
+const CONTAINER_SIZES = [
+  new RegExp(`\\b(${WEIGHT_OR_VOLUME})\\s+${CONTAINER}s?\\b`, "gi"),
+  new RegExp(`\\b(${ITEMS})\\s+(?:per|in (?:each|one|every))\\s+${CONTAINER}\\b`, "gi"),
+  new RegExp(`\\b${CONTAINER} contains\\s+(${ITEMS})(?![\\w-])`, "gi"),
+];
 /** What shops put between the facts of a spec line, ex. "300g | 30 Servings". */
 const SPEC_SEPARATOR = /\s*[|•·]\s*/;
 const LINE_BREAK = /<(?:br|\/p|\/li|\/h\d|\/div|\/tr|\/td)[^>]*>/gi;
@@ -43,6 +50,15 @@ function headingSize(line: string, titleWords: Set<string>): string | null {
   return repeatsTitle || standsAlone ? match[0] : null;
 }
 
+/** The one size a text gives its container. Null when it gives none, or two that differ. */
+function containerSize(text: string): string | null {
+  const sizes = CONTAINER_SIZES.flatMap((pattern) =>
+    [...text.matchAll(pattern)].map((match) => match[1] ?? ""),
+  );
+  const distinct = new Set(sizes.map((size) => size.toLowerCase().replace(/\s+/g, "")));
+  return distinct.size === 1 ? (sizes[0] ?? null) : null;
+}
+
 /** The heading of a nutrition table with one column per 100 ml and one per item, ex. "100 ml | 25 ml". */
 const PER_ITEM_HEADING = /\b100 ?ml\s+(\d+ ?ml)\b/i;
 
@@ -60,7 +76,8 @@ export function monodoseSize(description: string | null | undefined): string | n
  * the pack-size parser, ex. "90 TABLETS 97G" from "90 TABLETS | 97G | 90 SERVINGS".
  * Only spec lines and headings near the top are read, since the rest of a
  * description is full of doses, serving sizes and mixing instructions. When
- * those state nothing, a size the description labels as the pack's is taken.
+ * those state nothing, a size the description labels as the pack's is taken,
+ * then the one size it gives the tub, jar or bottle.
  */
 export function specSizes(description: string | null | undefined, title: string): string | null {
   if (!description) return null;
@@ -72,5 +89,6 @@ export function specSizes(description: string | null | undefined, title: string)
     return index < HEADING_LINES ? (headingSize(line, titleWords) ?? []) : [];
   });
   if (sizes.length > 0) return sizes.join(" ");
-  return LABELLED_SIZE.exec(lines.join("\n"))?.[1] ?? null;
+  const text = lines.join("\n");
+  return LABELLED_SIZE.exec(text)?.[1] ?? containerSize(text);
 }

@@ -53,6 +53,20 @@ describe("specSizes", () => {
     expect(specSizes(description, "Applied Nutrition Critical Greens")).toBeNull();
   });
 
+  it("takes the one size a description gives its tub or bottle", () => {
+    const filler = "<p>Supports recovery.</p>".repeat(10);
+    expect(
+      specSizes(`${filler}<p>One 390g tub gives you 30 workouts. Mix 13g with water.</p>`, "Pre"),
+    ).toBe("390g");
+    expect(specSizes(`${filler}<p>With 120 capsules per bottle.</p>`, "Tribulus")).toBe(
+      "120 capsules",
+    );
+    expect(specSizes(`${filler}<p>Each pack contains 60 capsules.</p>`, "Omega 3")).toBe(
+      "60 capsules",
+    );
+    expect(specSizes(`${filler}<p>A 450g tub, or the 1000g tub.</p>`, "Whey")).toBeNull();
+  });
+
   it("stops reading spec lines after the top of the description", () => {
     const filler = "<p>Supports recovery.</p>".repeat(10);
     expect(specSizes(`${filler}<p>300g | 30 Servings</p>`, "Joint Complex")).toBeNull();
