@@ -234,5 +234,6 @@ describe("row text", () => {
   it("works out a sale as a whole percent", () => {
     expect(salePercent({ ...second, priceCents: 2650, compareAtCents: 2990 })).toBe(11);
     expect(salePercent(second)).toBeNull();
+    expect(salePercent({ ...second, priceCents: 598, compareAtCents: 599 })).toBeNull();
   });
 });

@@ -1,7 +1,7 @@
 import { AMOUNT_PRESETS, unitPriceCents } from "./amount.ts";
 import type { Product } from "./catalogue.ts";
 import { formatEuro } from "./money.ts";
-import { rankedFamily, rowKey } from "./product-list.ts";
+import { rankedFamily, rowKey, salePercent } from "./product-list.ts";
 import { SHOPS, shopById } from "./shops.ts";
 import type { ShopId } from "./shops.ts";
 import { slugify } from "./slug.ts";
@@ -125,7 +125,7 @@ function inPriceRange(cents: number | null, { minCents, maxCents }: PriceRange):
 
 /** A reduced price counts only while it can be bought, which is also when a row shows it. */
 function isReduced({ shops: [best] }: Product): boolean {
-  return best.inStock && best.compareAtCents !== null && best.compareAtCents > best.priceCents;
+  return best.inStock && (salePercent(best) ?? 0) > 0;
 }
 
 /**

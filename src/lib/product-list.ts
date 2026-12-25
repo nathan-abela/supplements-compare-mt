@@ -186,7 +186,7 @@ export function shopsNote({ product, best }: ListRow): string | null {
   return others === 1 ? "+1 shop" : `+${others} shops`;
 }
 
-/** How far a shop's price is under its own "was" price, as a whole percent. Null when not reduced. */
+/** How far a shop's price is under its own "was" price, as a whole percent. Null when not reduced by at least one. */
 export function salePercent({ priceCents, compareAtCents }: ShopPrice): number | null {
-  return compareAtCents ? Math.round((1 - priceCents / compareAtCents) * 100) : null;
+  return (compareAtCents && Math.round((1 - priceCents / compareAtCents) * 100)) || null;
 }
