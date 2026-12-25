@@ -1,6 +1,6 @@
 import { useWindowVirtualizer } from "@tanstack/react-virtual";
 import type { VirtualItem } from "@tanstack/react-virtual";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 interface VirtualRows<T> {
   /** Goes on the element that holds the rows. */
@@ -14,16 +14,22 @@ interface VirtualRows<T> {
   after: number;
 }
 
+/** The heights of the list last left, so going back to it lands on the same rows. */
+let lastMeasured: VirtualItem[] = [];
+
 /**
  * Renders only the rows near the viewport of a list that scrolls with the page.
  *
  * @param size The height of a row, in pixels. A row that is measured may differ.
  * @param gap Space between rows, in pixels.
+ * @param keyOf What a row stands for. Needed for rows that are measured, so
+ *   their heights follow them when the list is sorted, filtered or left.
  */
 export function useVirtualRows<T extends HTMLElement>(
   count: number,
   size: number,
   gap = 0,
+  keyOf?: (index: number) => string,
 ): VirtualRows<T> {
   const ref = useRef<T>(null);
   const [top, setTop] = useState(0);
@@ -37,7 +43,15 @@ export function useVirtualRows<T extends HTMLElement>(
     gap,
     overscan: 8,
     scrollMargin: top,
+    ...(keyOf && { getItemKey: keyOf, initialMeasurementsCache: lastMeasured }),
   });
+  const isKeyed = keyOf !== undefined;
+  useEffect(() => {
+    if (!isKeyed) return;
+    return () => {
+      lastMeasured = virtualizer.takeSnapshot();
+    };
+  }, [virtualizer, isKeyed]);
   const items = virtualizer.getVirtualItems();
   const first = items.at(0);
   const last = items.at(-1);

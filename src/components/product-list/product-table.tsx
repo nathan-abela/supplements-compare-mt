@@ -1,6 +1,6 @@
 import { IconExternalLink } from "@tabler/icons-react";
 import { cn } from "cn";
-import { memo } from "react";
+import { memo, useCallback } from "react";
 
 import { PackPicture } from "#/components/pack-picture";
 import { ProductLink } from "#/components/product-link";
@@ -29,11 +29,13 @@ import { amountValue } from "#/lib/list-search";
 import { formatEuro } from "#/lib/money";
 import { flavourNote, shopsNote, sizeLabel, sizesNote } from "#/lib/product-list";
 import type { ListRow, Sort } from "#/lib/product-list";
-import { shopById, SHOPS } from "#/lib/shops";
+import { shopById } from "#/lib/shops";
 import type { UnitFamily } from "#/lib/units";
 
 /** A middle dot with spaces that survive at the edge of a flex item. */
 const SEPARATOR = "\u00a0·\u00a0";
+/** How many shops a very wide screen lists beside the cheapest one. The product page lists them all. */
+const OTHER_SHOPS_SHOWN = 4;
 const ROW_HEIGHT = { desktop: 64, phone: 80 };
 /**
  * Below the desktop width the table's parts become blocks and each row a flex
@@ -69,6 +71,7 @@ const ProductRow = memo(function ProductRow({
   const sizes = sizesNote(row);
   const flavour = flavourNote(product);
   const note = shopsNote(row);
+  const others = product.shops.filter((price) => price.shop !== best.shop);
   const costAt = (price: ShopPrice): number =>
     plan && product.packSize
       ? planFor(product.packSize.amount, price.priceCents, amount).costCents
@@ -86,7 +89,7 @@ const ProductRow = memo(function ProductRow({
     <TableRow
       ref={measure}
       data-index={index}
-      className={cn("relative hover:bg-accent md:h-16", PHONE_ROW)}
+      className={cn("relative hover:bg-accent active:bg-accent md:h-16", PHONE_ROW)}
     >
       <TableCell className={cn("p-0 whitespace-normal max-md:min-w-0 max-md:flex-1", PHONE_BLOCK)}>
         <div className="flex items-center gap-3">
@@ -220,7 +223,7 @@ const ProductRow = memo(function ProductRow({
           variant="ghost"
           size="icon-lg"
           aria-label={`View at ${shop}`}
-          className="relative text-muted-foreground hover:bg-border hover:text-foreground"
+          className="relative text-muted-foreground hover:bg-border touch:after:absolute touch:after:-inset-y-1 touch:after:right-0 touch:after:-left-2 hover:text-foreground"
           nativeButton={false}
           render={<a href={best.url} target="_blank" rel="noreferrer" />}
         >
@@ -228,31 +231,25 @@ const ProductRow = memo(function ProductRow({
         </Button>
       </TableCell>
 
-      {SHOPS.map(({ id }) => {
-        const price = product.shops.find((entry) => entry.shop === id);
-        return (
-          <TableCell key={id} className="hidden py-0 pr-0 pl-4 text-right ultra:table-cell">
-            {price ? (
-              <a
-                href={price.url}
-                target="_blank"
-                rel="noreferrer"
-                className={cn(
-                  "relative rounded-sm outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring",
-                  price.shop === best.shop ? "font-semibold" : "text-muted-foreground",
-                )}
-              >
+      <TableCell className="hidden py-0 pr-0 pl-8 ultra:table-cell">
+        <div className="grid grid-cols-4 gap-x-4">
+          {others.slice(0, OTHER_SHOPS_SHOWN).map((price) => (
+            <a
+              key={price.shop}
+              href={price.url}
+              target="_blank"
+              rel="noreferrer"
+              className="relative min-w-0 rounded-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <span className="block truncate type-meta">{shopById(price.shop).name}</span>
+              <span className="block truncate">
                 {formatEuro(costAt(price))}
-              </a>
-            ) : (
-              <span className="text-muted-foreground">-</span>
-            )}
-            {price && !price.inStock && (
-              <div className="type-unit text-muted-foreground">Out of stock</div>
-            )}
-          </TableCell>
-        );
-      })}
+                {!price.inStock && <span className="type-meta">{SEPARATOR}Out of stock</span>}
+              </span>
+            </a>
+          ))}
+        </div>
+      </TableCell>
     </TableRow>
   );
 });
@@ -283,6 +280,8 @@ export function ProductTable({
   const { ref, measure, items, before, after } = useVirtualRows<HTMLTableSectionElement>(
     rows.length,
     height,
+    0,
+    useCallback((index: number) => rows[index].product.key, [rows]),
   );
   const head = "h-9 px-0 type-meta font-normal text-muted-foreground";
 
@@ -331,17 +330,9 @@ export function ProductTable({
               />
             )}
             <TableHead className={cn(head, "w-12")} />
-            {SHOPS.map(({ id, name }) => (
-              <TableHead
-                key={id}
-                className={cn(
-                  head,
-                  "hidden w-30 pl-4 text-right leading-tight whitespace-normal ultra:table-cell",
-                )}
-              >
-                {name}
-              </TableHead>
-            ))}
+            <TableHead className={cn(head, "hidden w-168 pl-8 ultra:table-cell")}>
+              Other shops
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody ref={ref} className={PHONE_BLOCK}>
