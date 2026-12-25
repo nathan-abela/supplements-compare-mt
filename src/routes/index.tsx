@@ -60,6 +60,7 @@ import {
   toRows,
 } from "#/lib/product-list";
 import { shopByUrl } from "#/lib/shops";
+import { pageMeta } from "#/lib/site";
 import { loadCatalogue } from "#/load-catalogue";
 
 export const Route = createFileRoute("/")({
@@ -67,6 +68,7 @@ export const Route = createFileRoute("/")({
   validateSearch: ListSearchSchema,
   search: { middlewares: [stripSearchParams({ cat: DEFAULT_CATEGORY, view: "list" })] },
   loader: () => loadCatalogue(),
+  head: () => ({ meta: pageMeta({ path: "" }) }),
   staleTime: Infinity,
   pendingMinMs: 0,
   component: ListPage,

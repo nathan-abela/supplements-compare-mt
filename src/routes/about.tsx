@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { TextPage, TextSection } from "#/components/text-page";
 import { Skeleton } from "#/components/ui/skeleton";
 import { formatDate } from "#/lib/dates";
+import { pageMeta } from "#/lib/site";
 import { loadCatalogue } from "#/load-catalogue";
 
 const TITLE = "How prices are compared";
@@ -10,7 +11,14 @@ const TITLE = "How prices are compared";
 export const Route = createFileRoute("/about")({
   ssr: false,
   loader: () => loadCatalogue(),
-  head: () => ({ meta: [{ title: `${TITLE} - Supplement Prices Malta` }] }),
+  head: () => ({
+    meta: pageMeta({
+      title: TITLE,
+      description:
+        "How the cost for an amount is worked out and how listings are matched across shops.",
+      path: "about/",
+    }),
+  }),
   staleTime: Infinity,
   pendingMinMs: 0,
   component: AboutPage,

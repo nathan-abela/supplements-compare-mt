@@ -23,11 +23,10 @@ import { formatDate } from "#/lib/dates";
 import { ALL_CATEGORIES, amountValue, ProductSearchSchema, resolveAmount } from "#/lib/list-search";
 import { sizeLabel } from "#/lib/product-list";
 import { cheaperSize, firstSeen, shopRows, sizeRows, sizesOf } from "#/lib/product-page";
+import { pageMeta } from "#/lib/site";
 import { loadCatalogue } from "#/load-catalogue";
 import { loadFlavourPictures } from "#/load-flavour-pictures";
 import { loadHistory } from "#/load-history";
-
-const SITE = "Supplement Prices Malta";
 
 export const Route = createFileRoute("/p/$key")({
   ssr: false,
@@ -53,8 +52,8 @@ export const Route = createFileRoute("/p/$key")({
   head: ({ loaderData }) => {
     const product = loaderData?.product;
     if (!product) return {};
-    const name = [product.brand, product.name, sizeLabel(product)].filter(Boolean).join(" ");
-    return { meta: [{ title: `${name} - ${SITE}` }] };
+    const title = [product.brand, product.name, sizeLabel(product)].filter(Boolean).join(" ");
+    return { meta: pageMeta({ title }) };
   },
   staleTime: Infinity,
   pendingMinMs: 0,

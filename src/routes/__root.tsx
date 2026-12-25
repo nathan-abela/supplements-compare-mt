@@ -2,6 +2,7 @@ import { HeadContent, Scripts, createRootRoute } from "@tanstack/react-router";
 
 import { NotFound } from "#/components/not-found";
 import { THEME_SCRIPT } from "#/hooks/use-theme";
+import { pageMeta, SITE_DESCRIPTION, siteMeta } from "#/lib/site";
 
 import appCss from "../styles.css?url";
 
@@ -23,9 +24,8 @@ export const Route = createRootRoute({
         name: "robots",
         content: "noindex, nofollow",
       },
-      {
-        title: "Supplement Prices Malta",
-      },
+      ...pageMeta({ description: SITE_DESCRIPTION }),
+      ...siteMeta(),
     ],
     links: [
       {

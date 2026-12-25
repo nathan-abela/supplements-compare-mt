@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { TextPage, TextSection } from "#/components/text-page";
 import { formatDate } from "#/lib/dates";
 import { PICTURE_SOURCES } from "#/lib/images";
+import { pageMeta } from "#/lib/site";
 import { loadCatalogue } from "#/load-catalogue";
 
 const TITLE = "Privacy";
@@ -18,7 +19,13 @@ const LINK =
 export const Route = createFileRoute("/privacy")({
   ssr: false,
   loader: () => loadCatalogue(),
-  head: () => ({ meta: [{ title: `${TITLE} - Supplement Prices Malta` }] }),
+  head: () => ({
+    meta: pageMeta({
+      title: TITLE,
+      description: "What this site collects, what stays in your browser and who else sees a visit.",
+      path: "privacy/",
+    }),
+  }),
   staleTime: Infinity,
   pendingMinMs: 0,
   component: PrivacyPage,

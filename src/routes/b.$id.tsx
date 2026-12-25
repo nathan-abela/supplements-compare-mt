@@ -18,9 +18,9 @@ import { useBackToList } from "#/hooks/use-back-to-list";
 import { packCount, priceBundles, relatedBundles } from "#/lib/bundles";
 import type { PricedBundle } from "#/lib/bundles";
 import { shopById } from "#/lib/shops";
+import { pageMeta } from "#/lib/site";
 import { loadCatalogue } from "#/load-catalogue";
 
-const SITE = "Supplement Prices Malta";
 const RELATED_SHOWN = 6;
 
 export const Route = createFileRoute("/b/$id")({
@@ -31,7 +31,7 @@ export const Route = createFileRoute("/b/$id")({
     return { catalogue, title };
   },
   head: ({ loaderData }) =>
-    loaderData?.title ? { meta: [{ title: `${loaderData.title} - ${SITE}` }] } : {},
+    loaderData?.title ? { meta: pageMeta({ title: loaderData.title }) } : {},
   staleTime: Infinity,
   pendingMinMs: 0,
   component: BundlePage,

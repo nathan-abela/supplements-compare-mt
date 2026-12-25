@@ -12,6 +12,7 @@ import { Skeleton } from "#/components/ui/skeleton";
 import { compareBundles, priceBundles } from "#/lib/bundles";
 import type { BundleSort } from "#/lib/bundles";
 import { BundlesSearchSchema, bundleSortValue, resolveBundleSort } from "#/lib/list-search";
+import { pageMeta } from "#/lib/site";
 import { loadCatalogue } from "#/load-catalogue";
 
 const PENDING_ROWS = 12;
@@ -20,7 +21,13 @@ export const Route = createFileRoute("/b/")({
   ssr: false,
   validateSearch: BundlesSearchSchema,
   loader: () => loadCatalogue(),
-  head: () => ({ meta: [{ title: "Bundles - Supplement Prices Malta" }] }),
+  head: () => ({
+    meta: pageMeta({
+      title: "Bundles",
+      description: "Each bundle set against buying its items one by one at the same shop.",
+      path: "b/",
+    }),
+  }),
   staleTime: Infinity,
   pendingMinMs: 0,
   component: BundlesPage,
