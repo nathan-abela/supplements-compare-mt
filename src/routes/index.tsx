@@ -36,6 +36,7 @@ import {
   filterFacets,
   filterProducts,
   NO_FILTERS,
+  rowCount,
 } from "#/lib/list-filters";
 import type { ListFilters } from "#/lib/list-filters";
 import {
@@ -161,6 +162,12 @@ function ListPage(): React.ReactNode {
     () => filterFacets(searched, filters, family),
     [searched, filters, family],
   );
+  /** How many rows the search has in every category, when that is more than this one has. */
+  const everywhere = useMemo(() => {
+    if (!q || linked || cat === ALL_CATEGORIES) return 0;
+    const matches = rowCount(products.filter((product) => matchesSearch(product, q)));
+    return matches > rowCount(searched) ? matches : 0;
+  }, [q, linked, cat, products, searched]);
   const { rows, lowestKey, offers } = useMemo(() => {
     const found = filterProducts(searched, filters, family);
     const priced = foldSizes(toRows(found, family, amount));
@@ -179,6 +186,9 @@ function ListPage(): React.ReactNode {
 
   const update = (changes: Partial<ListSearch>): void => {
     void navigate({ search: (previous) => ({ ...previous, ...changes }), replace: true });
+  };
+  const searchEverywhere = (): void => {
+    void navigate({ search: { cat: ALL_CATEGORIES, q, view: search.view } });
   };
   const setFilters = (next: ListFilters): void => update(filtersToSearch(next));
   const clearFilters = (): void => setFilters(NO_FILTERS);
@@ -250,6 +260,15 @@ function ListPage(): React.ReactNode {
         <FiltersButton count={active.length} onClick={() => setSheetCategory(cat)} />
       </ListToolbar>
       <ActiveFilters active={active} onChange={setFilters} />
+      {everywhere > 0 && (rows.length > 0 || active.length > 0) && (
+        <button
+          type="button"
+          className="mb-2 flex h-8 items-center rounded-sm font-medium text-link outline-none select-none focus-visible:ring-2 focus-visible:ring-ring touch:h-11"
+          onClick={searchEverywhere}
+        >
+          {plural(everywhere, "product")} in all categories
+        </button>
+      )}
       {rows.length > 0 && view === "list" && (
         <ProductTable
           rows={rows}
@@ -274,9 +293,11 @@ function ListPage(): React.ReactNode {
               <Button
                 variant="outline"
                 className="touch:h-11 touch:px-4"
-                onClick={() => update({ q: undefined })}
+                onClick={everywhere > 0 ? searchEverywhere : () => update({ q: undefined })}
               >
-                Clear search
+                {everywhere > 0
+                  ? `Show ${plural(everywhere, "product")} in all categories`
+                  : "Clear search"}
               </Button>
             ) : (
               <Button

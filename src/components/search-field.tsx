@@ -24,8 +24,8 @@ interface SearchFieldProps {
 
 /**
  * The search box. What is typed is kept here and sent on at once, so the URL
- * never lags behind the keys. The URL is only read back while the box is not
- * in use, ex. after the search is cleared from the list.
+ * never lags behind the keys. A URL value the box did not send itself is read
+ * back, ex. after going back or clearing the search from the list.
  */
 export function SearchField({
   value,
@@ -36,9 +36,19 @@ export function SearchField({
   const [text, setText] = useState(value);
   const input = useRef<HTMLInputElement>(null);
   const isPasting = useRef(false);
+  /** What was sent and has not come back as the URL's value yet, oldest first. */
+  const sent = useRef<string[]>([]);
   useEffect(() => {
-    if (document.activeElement !== input.current) setText(value);
+    const echo = sent.current.indexOf(value);
+    sent.current = sent.current.slice(echo + 1);
+    if (echo === -1) setText(value);
   }, [value]);
+  const send = (next: string, isPasted: boolean): void => {
+    setText(next);
+    const query = next.trim();
+    if (query !== (sent.current.at(-1) ?? value)) sent.current.push(query);
+    onChange?.(next, isPasted);
+  };
   useEffect(() => {
     if (!takesFocus || !input.current) return;
     input.current.focus();
@@ -72,8 +82,7 @@ export function SearchField({
           if (matchMedia("(pointer: coarse)").matches) event.currentTarget.blur();
         }}
         onChange={(event) => {
-          setText(event.target.value);
-          onChange?.(event.target.value, isPasting.current);
+          send(event.target.value, isPasting.current);
           isPasting.current = false;
         }}
       />
@@ -84,8 +93,7 @@ export function SearchField({
             aria-label="Clear search"
             className="touch:size-11"
             onClick={() => {
-              setText("");
-              onChange("", false);
+              send("", false);
               input.current?.focus();
             }}
           >
