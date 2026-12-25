@@ -28,7 +28,7 @@ export function SavingPanel({ priced, checkedAt }: SavingPanelProps): React.Reac
 
   return (
     <aside aria-label="Saving" className="flex flex-col gap-4 rounded-xl bg-muted p-6 max-md:p-4">
-      <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center gap-4">
         <PictureZoom picture={posterOf(bundle)} shownAt={104} className="rounded-lg">
           <BundlePicture bundle={bundle} size={104} />
         </PictureZoom>

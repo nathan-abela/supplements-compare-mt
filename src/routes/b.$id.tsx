@@ -38,8 +38,9 @@ export const Route = createFileRoute("/b/$id")({
 });
 
 const BACK =
-  "-ml-1 inline-flex h-9 items-center gap-1 rounded-sm font-medium text-link outline-none focus-visible:ring-2 focus-visible:ring-ring max-md:h-11";
-const LAYOUT = "mt-4 grid items-start gap-x-10 gap-y-8 pinned:grid-cols-[minmax(0,1fr)_22.5rem]";
+  "-ml-1 inline-flex h-9 items-center gap-1 rounded-sm font-medium text-link outline-none focus-visible:ring-2 focus-visible:ring-ring touch:h-11";
+const LAYOUT =
+  "mt-4 grid grid-cols-[minmax(0,1fr)] items-start gap-x-10 gap-y-8 pinned:grid-cols-[minmax(0,1fr)_22.5rem]";
 /** With related bundles to show, a very wide screen gives them a column of their own. */
 const WIDE = {
   layout: "ultra:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_22.5rem]",
@@ -95,10 +96,17 @@ function BundlePage(): React.ReactNode {
       ) : (
         <Empty className="max-w-190 py-16">
           <EmptyHeader>
-            <EmptyTitle>Not in the last check</EmptyTitle>
+            <EmptyTitle>
+              <h1>Not in the last check</h1>
+            </EmptyTitle>
           </EmptyHeader>
           <EmptyContent>
-            <Button variant="outline" nativeButton={false} render={<Link to="/b" />}>
+            <Button
+              variant="outline"
+              className="touch:h-11 touch:px-4"
+              nativeButton={false}
+              render={<Link to="/b" />}
+            >
               All bundles
             </Button>
           </EmptyContent>

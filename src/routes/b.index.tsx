@@ -33,7 +33,7 @@ function BundlesPending(): React.ReactNode {
       <div aria-hidden="true">
         <div className="flex h-17 items-center justify-between">
           <Skeleton className="h-6 w-24" />
-          <Skeleton className="h-9 w-34 max-md:h-11" />
+          <Skeleton className="h-9 w-34 touch:h-11" />
         </div>
         <div className="h-9 border-b max-md:hidden" />
         {Array.from({ length: PENDING_ROWS }, (_, index) => (
@@ -66,7 +66,7 @@ function BundlesPage(): React.ReactNode {
   return (
     <Shell categories={categories} current={BUNDLES} search={<ListSearchField />}>
       <div>
-        <div className="flex h-17 items-center justify-between gap-4">
+        <div className="flex min-h-17 flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <h1 className="type-heading">Bundles</h1>
           <BundleSortSelect sort={sort} onSort={onSort} />
         </div>
