@@ -1,4 +1,12 @@
-# supplements-compare-mt
+<p align="center">
+  <a href="https://nathan-abela.github.io/supplements-compare-mt/"><img src="public/og.png" alt="Supplement Prices Malta: compare supplement prices across Maltese shops, beside a list of protein ranked by the cost of 1kg" /></a>
+</p>
+
+<h1 align="center">Supplement Prices Malta</h1>
+
+<p align="center">
+  Compares gym supplement prices across Maltese online shops.
+</p>
 
 <p align="center">
   <a href="https://tanstack.com/start"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/TanStack%20Start-ffffff.svg?logo=tanstack&logoColor=black&variant=branded&size=xs" /><img src="https://shieldcn.dev/badge/TanStack%20Start-000000.svg?logo=tanstack&logoColor=white&variant=branded&size=xs" alt="TanStack Start" /></picture></a>
@@ -16,7 +24,12 @@
   <a href="https://github.com/nathan-abela/supplements-compare-mt"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/views/repo/nathan-abela/supplements-compare-mt.svg?size=xs&mode=dark" /><img src="https://shieldcn.dev/views/repo/nathan-abela/supplements-compare-mt.svg?size=xs&mode=light" alt="Views" /></picture></a>
 </p>
 
-Compares gym supplement prices across Maltese online shops.
+<p align="center">
+  <a href="https://nathan-abela.github.io/supplements-compare-mt/">Website</a> ·
+  <a href="https://nathan-abela.github.io/supplements-compare-mt/about/">How prices are compared</a> ·
+  <a href="#getting-started">Getting started</a> ·
+  <a href="#updating-prices">Updating prices</a>
+</p>
 
 ## What it does
 
