@@ -7,12 +7,15 @@ import type { PricedBundle } from "#/lib/bundles";
 import { formatEuro } from "#/lib/money";
 import type { Bundle } from "#/lib/offer-schema";
 
+interface BundleLinkProps extends Omit<React.ComponentProps<"a">, "href"> {
+  bundle: Bundle;
+  /** Whether it sits in the bundles list, which the page's back link then returns to as it was. */
+  fromList: boolean;
+}
+
 /** A link to a bundle's own page. */
-export function BundleLink({
-  bundle,
-  ...props
-}: { bundle: Bundle } & Omit<React.ComponentProps<"a">, "href">): React.ReactNode {
-  return <Link {...props} to="/b/$id" params={{ id: bundle.id }} />;
+export function BundleLink({ bundle, fromList, ...props }: BundleLinkProps): React.ReactNode {
+  return <Link {...props} to="/b/$id" params={{ id: bundle.id }} state={{ fromList }} />;
 }
 
 interface BundlePictureProps {
@@ -56,12 +59,18 @@ export function BundleThumb({
   return <PackPicture product={product} size={size} dimmed={!priced.bundle.inStock} />;
 }
 
+interface SavingProps {
+  priced: PricedBundle;
+  /** Puts "Save" before the figure, for a place without a header that says so. */
+  labelled?: boolean;
+}
+
 /**
  * What a bundle saves against its singles: the euro figure in green with the
  * percent under it. A bundle that costs more shows the difference in grey, and
  * one whose contents are not known shows a dash.
  */
-export function Saving({ priced }: { priced: PricedBundle }): React.ReactNode {
+export function Saving({ priced, labelled }: SavingProps): React.ReactNode {
   const { savingCents, savingPercent } = priced;
   if (savingCents === null || savingPercent === null) {
     return <span className="text-muted-foreground">-</span>;
@@ -70,7 +79,7 @@ export function Saving({ priced }: { priced: PricedBundle }): React.ReactNode {
   return (
     <>
       <div className={cn("font-semibold", saves ? "text-good" : "text-muted-foreground")}>
-        {savingCents < 0 && "+"}
+        {savingCents < 0 ? "+" : labelled && "Save "}
         {formatEuro(Math.abs(savingCents))}
       </div>
       <div className={cn("type-meta", saves ? "text-good" : "text-muted-foreground")}>

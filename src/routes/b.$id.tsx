@@ -14,6 +14,7 @@ import { ShelfFooter } from "#/components/shelf-footer";
 import { Button } from "#/components/ui/button";
 import { Empty, EmptyContent, EmptyHeader, EmptyTitle } from "#/components/ui/empty";
 import { Skeleton } from "#/components/ui/skeleton";
+import { useBackToList } from "#/hooks/use-back-to-list";
 import { packCount, priceBundles, relatedBundles } from "#/lib/bundles";
 import type { PricedBundle } from "#/lib/bundles";
 import { shopById } from "#/lib/shops";
@@ -126,6 +127,7 @@ interface BundleViewProps {
 
 function BundleView({ priced, related, checkedAt }: BundleViewProps): React.ReactNode {
   const { bundle, lines } = priced;
+  const { onClick } = useBackToList();
   const contents =
     lines.length > 0
       ? ` · ${plural(packCount(lines), "pack")} · ${plural(lines.length, "product")}`
@@ -135,7 +137,7 @@ function BundleView({ priced, related, checkedAt }: BundleViewProps): React.Reac
 
   return (
     <div className={cn("pt-2", !isWide && "max-w-327")}>
-      <Link to="/b" className={BACK}>
+      <Link to="/b" className={BACK} onClick={onClick}>
         <IconChevronLeft className="size-4" />
         Bundles
       </Link>

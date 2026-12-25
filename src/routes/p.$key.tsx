@@ -1,5 +1,5 @@
 import { IconChevronLeft } from "@tabler/icons-react";
-import { createFileRoute, Link, useRouter, useRouterState } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo } from "react";
 
 import { BundleTable } from "#/components/bundles/bundle-table";
@@ -13,6 +13,7 @@ import { ShelfFooter } from "#/components/shelf-footer";
 import { Button } from "#/components/ui/button";
 import { Empty, EmptyContent, EmptyHeader, EmptyTitle } from "#/components/ui/empty";
 import { Skeleton } from "#/components/ui/skeleton";
+import { useBackToList } from "#/hooks/use-back-to-list";
 import { useMediaQuery } from "#/hooks/use-media-query";
 import { presetsFrom } from "#/lib/amount";
 import { bundlesWith, priceBundles } from "#/lib/bundles";
@@ -106,7 +107,7 @@ function ProductPage(): React.ReactNode {
               variant="outline"
               className="touch:h-11 touch:px-4"
               nativeButton={false}
-              render={<Link to="/" />}
+              render={<Link to="/" search={{ cat: ALL_CATEGORIES }} />}
             >
               All prices
             </Button>
@@ -132,24 +133,19 @@ function ProductPage(): React.ReactNode {
   );
 }
 
-/** Back to the product's category. Returns to the list as it was when the visit began there. */
+/** Back to the list as it was when the visit began there, else to the product's category. */
 function BackLink({ product }: { product: Product }): React.ReactNode {
-  const router = useRouter();
-  const fromList = useRouterState({ select: (state) => state.location.state.fromList });
+  const { fromList, onClick } = useBackToList();
   const category = CATEGORIES.find(({ id }) => id === product.category);
   return (
     <Link
       to="/"
       search={{ cat: category?.id ?? ALL_CATEGORIES }}
       className="-ml-1 inline-flex h-9 items-center gap-1 rounded-sm font-medium text-link outline-none focus-visible:ring-2 focus-visible:ring-ring touch:h-11"
-      onClick={(event) => {
-        if (!fromList) return;
-        event.preventDefault();
-        router.history.back();
-      }}
+      onClick={onClick}
     >
       <IconChevronLeft className="size-4" />
-      {category?.label ?? ALL_LABEL}
+      {fromList ? "Back to list" : (category?.label ?? ALL_LABEL)}
     </Link>
   );
 }

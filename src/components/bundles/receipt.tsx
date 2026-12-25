@@ -83,7 +83,7 @@ function Item({ line, counted }: ItemProps): React.ReactNode {
           picture={product}
           shownAt={ITEM_PICTURE}
           render={
-            <ProductLink product={product} amount={undefined} origin="list" {...PREVIEW_LINK} />
+            <ProductLink product={product} amount={undefined} origin="bundle" {...PREVIEW_LINK} />
           }
         >
           {picture}
@@ -93,7 +93,7 @@ function Item({ line, counted }: ItemProps): React.ReactNode {
       )}
       <div className="min-w-0">
         {product ? (
-          <ProductLink product={product} amount={undefined} origin="list" className={LINK}>
+          <ProductLink product={product} amount={undefined} origin="bundle" className={LINK}>
             {count}
             {product.name}
           </ProductLink>

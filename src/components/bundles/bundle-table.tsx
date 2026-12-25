@@ -46,6 +46,7 @@ interface BundleTableProps {
 export function BundleTable({ bundles, sorting, compact }: BundleTableProps): React.ReactNode {
   const savingKey = sorting?.sort.key === "percent" ? "percent" : "saving";
   const canHover = useCanHover();
+  const fromList = sorting !== undefined;
   return (
     <div className="@container">
       <Table className="table-fixed">
@@ -114,7 +115,9 @@ export function BundleTable({ bundles, sorting, compact }: BundleTableProps): Re
                     {canHover && hasPreview(poster) ? (
                       <PicturePreviewTrigger
                         picture={poster}
-                        render={<BundleLink bundle={bundle} {...PREVIEW_LINK} />}
+                        render={
+                          <BundleLink bundle={bundle} fromList={fromList} {...PREVIEW_LINK} />
+                        }
                       >
                         {thumb}
                       </PicturePreviewTrigger>
@@ -124,6 +127,7 @@ export function BundleTable({ bundles, sorting, compact }: BundleTableProps): Re
                     <div className="min-w-0">
                       <BundleLink
                         bundle={bundle}
+                        fromList={fromList}
                         title={bundle.title}
                         className={cn(
                           "line-clamp-2 type-name outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset",
@@ -181,22 +185,19 @@ export function BundleTable({ bundles, sorting, compact }: BundleTableProps): Re
                   <div className={cn("type-lead", !bundle.inStock && "text-muted-foreground")}>
                     {formatEuro(bundle.priceCents)}
                   </div>
-                  {compact && singlesCents !== null && (
-                    <s className="type-meta text-muted-foreground tight:hidden">
+                  {singlesCents !== null && (compact || sorting?.sort.key === "singles") && (
+                    <s
+                      className={cn(
+                        "type-meta text-muted-foreground",
+                        compact ? "tight:hidden" : "roomy:hidden",
+                      )}
+                    >
                       {formatEuro(singlesCents)}
                     </s>
                   )}
-                  {priced.savingCents !== null && priced.savingPercent !== null && (
-                    <div
-                      className={cn(
-                        "type-meta roomy:hidden",
-                        priced.savingCents > 0 && bundle.inStock
-                          ? "font-semibold text-good"
-                          : "text-muted-foreground",
-                      )}
-                    >
-                      {priced.savingPercent > 0 ? "-" : "+"}
-                      {Math.abs(priced.savingPercent)}%
+                  {priced.savingCents !== null && (
+                    <div className="type-meta roomy:hidden">
+                      <Saving priced={priced} labelled />
                     </div>
                   )}
                 </TableCell>

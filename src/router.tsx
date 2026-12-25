@@ -17,7 +17,7 @@ declare module "@tanstack/react-router" {
     router: ReturnType<typeof getRouter>;
   }
   interface HistoryState {
-    /** Set by links from the list, so a product page's back link returns to the list as it was. */
+    /** Set by links from the list, so a product or bundle page's back link returns to the list as it was. */
     fromList?: boolean;
     /** Set when a search starts on another page, so the list's search box takes the cursor. */
     focusSearch?: boolean;
