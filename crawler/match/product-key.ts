@@ -67,6 +67,7 @@ function canHaveFlavour(source: ProductSource): boolean {
   if (FORMS_WITHOUT_FLAVOUR.has(source.form)) return false;
   // Drops and tinctures name plants, ex. "Black Walnut", as capsules do.
   if (source.packSize?.family === "volume") return source.category !== "vitamins";
+  if (source.form === "gummies" && source.category !== "vitamins") return true;
   if (source.packSize) return source.packSize.family !== "count";
   return source.form !== null || source.category !== "vitamins";
 }

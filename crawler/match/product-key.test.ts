@@ -145,6 +145,13 @@ describe("identifyProduct", () => {
     ).toBe("ostrovit-creatine-monohydrate-500g");
   });
 
+  it("reads the flavour of counted gummies that are no vitamin", () => {
+    const gummies = { category: "creatine", form: "gummies", packSize: capsules(80) } as const;
+    expect(keyOf("AN Creatine Gummies Blue Raspberry 300mg", gummies)).toBe(
+      "applied-nutrition-creatine-gummies-300mg-80-count",
+    );
+  });
+
   it("reads one name as two products when an alias is tied to the pack", () => {
     const can: PackSize = { family: "drinks", amount: 1, each: { value: 330, unit: "ml" } };
     expect(keyOf("Applied Nutrition ABE Cherry Cola 375g", { packSize: grams(375) })).toBe(

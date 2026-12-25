@@ -97,6 +97,7 @@ export const NAME_ALIASES: Record<string, Record<string, string>> = {
     "creatine monohydrate supersize to creatine": "creatine monohydrate",
     "creatine peptide": "creatine monohydrate peptide",
     "pure creatine gummies 20servings": "creatine gummies 300mg",
+    "pure creatine gummies": "creatine gummies 300mg",
     "micronised glutamine": "l glutamine",
 
     "critical mass @2-4kg": "critical mass professional",
@@ -437,6 +438,9 @@ export const NAME_ALIASES: Record<string, Record<string, string>> = {
   },
   "ultimate-nutrition": {
     "vegetable greens": "veggie greens",
+  },
+  "xxl-nutrition": {
+    "protein @450g": "protein iced coffee",
   },
   "yaya-kombucha": {
     "hi five organic": "hi five",
