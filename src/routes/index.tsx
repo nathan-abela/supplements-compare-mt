@@ -287,7 +287,7 @@ function ListPage(): React.ReactNode {
       {rows.length === 0 && (
         <Empty className="py-16 max-md:py-6">
           <EmptyHeader>
-            <EmptyTitle>{isUnknownLink ? "Not in the last check" : "No offers match"}</EmptyTitle>
+            <EmptyTitle>{isUnknownLink ? "Not in the last check" : "No products match"}</EmptyTitle>
             {isUnknownLink && <EmptyDescription>{linkShop?.name}</EmptyDescription>}
           </EmptyHeader>
           <EmptyContent>
