@@ -109,6 +109,16 @@ describe("matchesSearch", () => {
     expect(matchesSearch(whey, "CRIT")).toBe(true);
     expect(matchesSearch(whey, "whey isolate")).toBe(false);
   });
+
+  it("finds a product by its size and by one of its flavours", () => {
+    const whey = product("whey", 6325, {
+      name: "Critical Whey",
+      flavours: ["Vanilla Ice Cream", "Chocolate"],
+    });
+    expect(matchesSearch(whey, "critical whey vanilla 500g")).toBe(true);
+    expect(matchesSearch(whey, "whey 50g")).toBe(false);
+    expect(matchesSearch(whey, "whey vanilla chocolate")).toBe(false);
+  });
 });
 
 describe("productsByLink", () => {

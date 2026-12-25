@@ -128,13 +128,24 @@ export function lowestCostKey(rows: ListRow[]): string | null {
   return buyable.toSorted((a, b) => compareByCost(a.plan, b.plan))[0]?.product.key ?? null;
 }
 
-/** True when every word of the text is in the product's brand or name. Case is ignored. */
-export function matchesSearch({ brand, name }: Product, text: string): boolean {
-  const haystack = `${brand ?? ""} ${name}`.toLowerCase();
-  return text
+/**
+ * True when every word of the text is in the product's brand or name, is its
+ * pack size, ex. "2kg", or is in one of its flavours. Words of two flavours do
+ * not add up to a match. Case is ignored.
+ */
+export function matchesSearch(product: Product, text: string): boolean {
+  const { brand, name, packSize, form, flavours } = product;
+  const title = `${brand ?? ""} ${name}`.toLowerCase();
+  const size = packSize ? formatPackSize(packSize, form).toLowerCase().split(" ") : [];
+  const rest = text
     .toLowerCase()
     .split(/\s+/)
-    .every((word) => haystack.includes(word));
+    .filter((word) => !title.includes(word) && !size.includes(word));
+  if (rest.length === 0) return true;
+  return flavours.some((flavour) => {
+    const lowered = flavour.toLowerCase();
+    return rest.every((word) => lowered.includes(word));
+  });
 }
 
 /**
