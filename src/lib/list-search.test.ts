@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import {
+  CarriedSearchSchema,
   filtersFromSearch,
   filtersToSearch,
   ListSearchSchema,
@@ -24,6 +25,17 @@ describe("ListSearchSchema", () => {
   it("keeps a full, valid state", () => {
     const search = { cat: "creatine", q: "leap", amount: 500, sort: "-pack", view: "grid" };
     expect(ListSearchSchema.parse(search)).toEqual(search);
+  });
+});
+
+describe("CarriedSearchSchema", () => {
+  it("keeps the search words and leaves the brand behind", () => {
+    const search = { cat: "protein", q: "critical whey", brand: "usn", shop: "boost" };
+    expect(CarriedSearchSchema.parse(search)).toEqual({ q: "critical whey", shop: "boost" });
+  });
+
+  it("drops a link to a shop's product", () => {
+    expect(CarriedSearchSchema.parse({ q: "https://boost.com.mt/products/tub" })).toEqual({});
   });
 });
 

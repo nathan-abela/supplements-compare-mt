@@ -7,7 +7,7 @@ import { CATEGORY_IDS } from "./categories.ts";
 import type { ListFilters, PriceRange } from "./list-filters.ts";
 import { SORT_KEYS } from "./product-list.ts";
 import type { Sort, SortKey } from "./product-list.ts";
-import { SHOP_IDS } from "./shops.ts";
+import { SHOP_IDS, shopByUrl } from "./shops.ts";
 import { FORMS } from "./units.ts";
 import type { UnitFamily } from "./units.ts";
 
@@ -38,7 +38,7 @@ export const ListSearchSchema = z.object({
     .enum([ALL_CATEGORIES, ...CATEGORY_IDS])
     .default(DEFAULT_CATEGORY)
     .catch(DEFAULT_CATEGORY),
-  /** Search text, matched against brand and name, or a link to a shop's product page. */
+  /** Search text, see `matchesSearch`, or a link to a shop's product page. */
   q: z.string().trim().min(1).optional().catch(undefined),
   /** Target amount in the ranked family's base unit, ex. 1000 for 1kg. */
   amount: z.number().positive().optional().catch(undefined),
@@ -65,15 +65,17 @@ export type ListSearch = z.infer<typeof ListSearchSchema>;
 
 /**
  * What a category link carries over from the page it sits on. Another page's
- * value under the same key, ex. the bundles list's sort, is dropped.
+ * value under the same key, ex. the bundles list's sort, is dropped. So is a
+ * pasted shop link, which lists the same products in every category.
  */
 export const CarriedSearchSchema = ListSearchSchema.pick({
+  q: true,
   sort: true,
   view: true,
   shop: true,
   stock: true,
   sale: true,
-});
+}).transform(({ q, ...carried }) => (q && !shopByUrl(q) ? { q, ...carried } : carried));
 
 /** A product page's state in the URL: the amount it is priced for, under the list's key. */
 export const ProductSearchSchema = ListSearchSchema.pick({ amount: true });
