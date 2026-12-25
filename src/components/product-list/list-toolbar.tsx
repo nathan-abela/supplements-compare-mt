@@ -1,14 +1,8 @@
 import { IconLayoutGrid, IconList } from "@tabler/icons-react";
 
 import { AmountControl } from "#/components/amount-control";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "#/components/ui/select";
+import { SortSelect } from "#/components/sort-select";
+import type { SortOption } from "#/components/sort-select";
 import { ToggleGroup, ToggleGroupItem } from "#/components/ui/toggle-group";
 import { AMOUNT_PRESETS, formatAmount } from "#/lib/amount";
 import { VIEWS } from "#/lib/list-search";
@@ -31,19 +25,22 @@ interface ListToolbarProps {
   children?: React.ReactNode;
 }
 
-function sortLabels(family: UnitFamily | null, amount: number): Partial<Record<SortKey, string>> {
-  const ranked = family
-    ? {
-        cost: `cost for ${formatAmount(amount, family)}`,
-        unit: `per ${AMOUNT_PRESETS[family].unitLabel}`,
-      }
-    : {};
-  return { ...ranked, pack: "pack price", name: "Name" };
-}
-
-function sortLabel(label: string, key: SortKey, descending: boolean): string {
-  if (key === "name") return descending ? "Name, Z to A" : "Name";
-  return `${descending ? "Highest" : "Lowest"} ${label}`;
+function sortOptions(family: UnitFamily | null, amount: number): SortOption<SortKey>[] {
+  const figures: [SortKey, string][] = family
+    ? [
+        ["cost", `cost for ${formatAmount(amount, family)}`],
+        ["unit", `per ${AMOUNT_PRESETS[family].unitLabel}`],
+        ["pack", "pack price"],
+      ]
+    : [["pack", "pack price"]];
+  return [
+    ...figures.flatMap(([key, label]) => [
+      { key, descending: false, label: `Lowest ${label}` },
+      { key, descending: true, label: `Highest ${label}` },
+    ]),
+    { key: "name", descending: false, label: "Name, A to Z" },
+    { key: "name", descending: true, label: "Name, Z to A" },
+  ];
 }
 
 /** The line above the results: heading, counts, and the amount, view and sort controls. */
@@ -59,7 +56,6 @@ export function ListToolbar({
   onView,
   children,
 }: ListToolbarProps): React.ReactNode {
-  const labels = Object.entries(sortLabels(family, amount)) as [SortKey, string][];
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-3 py-4">
       <div className="flex flex-wrap items-baseline gap-x-3">
@@ -87,32 +83,12 @@ export function ListToolbar({
             <IconLayoutGrid />
           </ToggleGroupItem>
         </ToggleGroup>
-        <Select
-          value={sort.key}
-          onValueChange={(key: SortKey | null) => {
-            if (key) onSort({ key, descending: false });
-          }}
-        >
-          <SelectTrigger
-            aria-label="Sort"
-            className="font-medium max-md:w-full data-[size=default]:h-9 touch:data-[size=default]:h-11"
-          >
-            <SelectValue>
-              {(key: SortKey) =>
-                sortLabel(sortLabels(family, amount)[key] ?? "", key, sort.descending)
-              }
-            </SelectValue>
-          </SelectTrigger>
-          <SelectContent align="end" alignItemWithTrigger={false}>
-            <SelectGroup>
-              {labels.map(([key, label]) => (
-                <SelectItem key={key} value={key}>
-                  {sortLabel(label, key, false)}
-                </SelectItem>
-              ))}
-            </SelectGroup>
-          </SelectContent>
-        </Select>
+        <SortSelect
+          options={sortOptions(family, amount)}
+          sort={sort}
+          onSort={onSort}
+          className="max-md:w-full"
+        />
       </div>
     </div>
   );

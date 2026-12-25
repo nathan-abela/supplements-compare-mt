@@ -3,7 +3,8 @@ import { cn } from "cn";
 
 import { TableHead } from "#/components/ui/table";
 
-interface SortState<Key extends string> {
+/** What a list is ordered by, and which way. */
+export interface SortState<Key extends string> {
   key: Key;
   descending: boolean;
 }
