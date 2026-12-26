@@ -123,6 +123,13 @@ describe("looking for a bundle", () => {
 });
 
 describe("trusting the lowest price", () => {
+  it("keeps mass gainers out of the proteins", () => {
+    const namesIn = (id: string): string[] =>
+      products.filter(({ category }) => category === id).map(({ name }) => name);
+    expect(namesIn("protein").filter((name) => /\b(?:mass|gainer)\b/i.test(name))).toEqual([]);
+    expect(namesIn("mass-gainers")).toContain("Critical Mass Original");
+  });
+
   it.each(CATEGORIES.map(({ id }) => id))("tags the cheapest product in stock in %s", (id) => {
     const listed = products.filter(({ category }) => category === id);
     const family = rankedFamily(listed);
