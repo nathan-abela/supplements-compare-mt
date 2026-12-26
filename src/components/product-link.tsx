@@ -1,8 +1,10 @@
 import { Link } from "@tanstack/react-router";
 
 import type { Product } from "#/lib/catalogue/catalogue";
+import { slugify } from "#/lib/slug";
 
 interface ProductLinkProps extends Omit<React.ComponentProps<"a">, "href"> {
+  /** Opens in the flavour it is narrowed to, if any. */
   product: Product;
   /** The amount to open the page with, see `amountValue`. */
   amount: number | undefined;
@@ -27,7 +29,7 @@ export function ProductLink({
       {...props}
       to="/p/$key"
       params={{ key: product.key }}
-      search={{ amount }}
+      search={{ amount, flavour: product.flavour && slugify(product.flavour) }}
       state={origin === "product" ? true : { fromList: origin === "list" }}
       replace={origin === "product"}
     />

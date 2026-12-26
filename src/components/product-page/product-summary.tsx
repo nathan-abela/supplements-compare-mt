@@ -5,12 +5,14 @@ import { AmountControl } from "#/components/amount-control";
 import { PackPicture } from "#/components/pack-picture";
 import { PictureZoom } from "#/components/picture-zoom";
 import { WasPrice } from "#/components/product-list/price-parts";
+import { FlavourSelect } from "#/components/product-page/flavour-select";
 import { ProductLink } from "#/components/product-link";
 import { Button } from "#/components/ui/button";
 import { AMOUNT_PRESETS, makeUp } from "#/lib/products/amount";
 import type { Product } from "#/lib/catalogue/catalogue";
 import { amountValue } from "#/lib/search/list-search";
 import { formatEuro } from "#/lib/money";
+import type { FlavourOption } from "#/lib/products/flavour-prices";
 import { flavourNote, sizeLabel } from "#/lib/products/product-list";
 import type { ShopRow, SizeRow } from "#/lib/products/product-page";
 import { shopById } from "#/lib/model/shops";
@@ -29,7 +31,7 @@ const FLAVOUR_SIZE = 36;
 interface FlavourPicturesProps {
   product: Product;
   pictures: Record<string, string>;
-  /** The flavour the large picture shows, if one is picked. */
+  /** The flavour the page is priced for, if one is picked. */
   picked: string | null;
   onPick: (flavour: string | null) => void;
   /** Shows a flavour in the large picture while the pointer rests on it. */
@@ -75,30 +77,10 @@ function FlavourPictures({
   );
 }
 
-interface FlavoursProps {
-  /** What the flavours have in common, when it needs saying. */
-  label?: string;
-  names: string[];
-  /** The flavour the large picture shows, if any. */
-  shown: string | null;
-}
-
-function Flavours({ label, names, shown }: FlavoursProps): React.ReactNode {
-  return (
-    <p className="type-meta text-pretty text-muted-foreground">
-      {label && `${label} `}
-      {names.map((name, index) => (
-        <span key={name}>
-          {index > 0 && "\u00a0· "}
-          <span className={cn(name === shown && "font-semibold text-foreground")}>{name}</span>
-        </span>
-      ))}
-    </p>
-  );
-}
-
 interface ProductSummaryProps {
+  /** At the prices of the picked flavour, if one is picked. */
   product: Product;
+  flavours: FlavourOption[];
   /** A picture per flavour. Null when the product has none. */
   pictures: Record<string, string> | null;
   /** The cheapest shop's row, which the verdict is about. */
@@ -109,26 +91,26 @@ interface ProductSummaryProps {
   presets: readonly number[];
   amount: number;
   onAmount: (amount: number) => void;
+  onFlavour: (flavour: string | null) => void;
 }
 
 /** What the product is and what it costs today: picture, name, amount control, verdict and the way out. */
 export function ProductSummary({
   product,
+  flavours,
   pictures,
   best,
   cheaper,
   presets,
   amount,
   onAmount,
+  onFlavour,
 }: ProductSummaryProps): React.ReactNode {
-  const { packSize, form, flavours, soldOutFlavours = [] } = product;
-  const isSoldOut = !best.price.inStock;
-  const buyable = isSoldOut ? flavours : flavours.filter((name) => !soldOutFlavours.includes(name));
+  const { packSize, form, flavour: picked = null } = product;
   const { price, plan, unitCents } = best;
   const shop = shopById(price.shop).name;
   const size = sizeLabel(product);
   const flavour = flavourNote(product);
-  const [picked, setPicked] = useState<string | null>(null);
   const [peeked, setPeeked] = useState<string | null>(null);
   const shown = peeked ?? picked;
   const picture = shown && pictures?.[shown] ? { ...product, imageUrl: pictures[shown] } : product;
@@ -151,7 +133,7 @@ export function ProductSummary({
             product={product}
             pictures={pictures}
             picked={picked}
-            onPick={setPicked}
+            onPick={onFlavour}
             onPeek={setPeeked}
           />
         )}
@@ -168,6 +150,10 @@ export function ProductSummary({
             </p>
           )}
         </div>
+
+        {flavours.length > 1 && (
+          <FlavourSelect options={flavours} value={picked} peeked={peeked} onChange={onFlavour} />
+        )}
 
         {packSize && presets.length > 1 && (
           <div className="@container w-full">
@@ -229,11 +215,6 @@ export function ProductSummary({
         >
           View at {shop}
         </Button>
-
-        {flavours.length > 1 && buyable.length > 0 && <Flavours names={buyable} shown={shown} />}
-        {!isSoldOut && soldOutFlavours.length > 0 && (
-          <Flavours label="Out of stock:" names={soldOutFlavours} shown={shown} />
-        )}
       </div>
     </section>
   );

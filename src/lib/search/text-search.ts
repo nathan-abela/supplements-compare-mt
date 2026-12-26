@@ -1,5 +1,6 @@
 import type { Product } from "../catalogue/catalogue.ts";
 import type { CategoryId } from "../model/categories.ts";
+import { inFlavours } from "../products/flavour-prices.ts";
 import type { Form, PackSize } from "../model/units.ts";
 
 /** Words that say nothing about a product, ex. the "and" of "cookies and cream", or the "l" of "l-carnitine". */
@@ -211,6 +212,29 @@ export function matchesQuery(product: Product, query: SearchQuery, allowTypos = 
   return countFound(product, query, allowTypos) === query.words.length + query.amounts.length;
 }
 
+/**
+ * The product at the price of the flavours a query names, ex. "critical whey
+ * vanilla", or as it is when the query names none. A word its title has says
+ * nothing about the flavour.
+ */
+function inSearchedFlavours(
+  product: Product,
+  { words }: SearchQuery,
+  allowTypos: boolean,
+): Product {
+  const { title, flavours } = indexOfProduct(product);
+  const missing = words.filter((word) => !hasWord(title, word, allowTypos));
+  const counts = flavours.map(
+    (flavour) => missing.filter((word) => hasWord(flavour, word, allowTypos)).length,
+  );
+  const most = Math.max(0, ...counts);
+  if (most === 0) return product;
+  return inFlavours(
+    product,
+    product.flavours.filter((_, index) => counts[index] === most),
+  );
+}
+
 const TEXTS = new Map<string, Index>();
 
 /** Whether a line of text, ex. a bundle's title, has a word. */
@@ -222,6 +246,7 @@ export function textHasWord(text: string, word: string): boolean {
 
 /** What a search found. */
 export interface SearchResult {
+  /** Each at the price of the flavour searched for, when the search names one. */
   products: Product[];
   /** False when no product has every word, so these are the ones that come closest. */
   isExact: boolean;
@@ -238,8 +263,10 @@ const CLOSE = 0.6;
  */
 export function searchProducts(products: Product[], text: string): SearchResult {
   const query = parseQuery(text);
-  const matches = ({ words, amounts }: SearchQuery): Product[] =>
-    products.filter((product) => matchesQuery(product, { words, amounts }));
+  const matches = (wanted: SearchQuery): Product[] =>
+    products
+      .filter((product) => matchesQuery(product, wanted))
+      .map((product) => inSearchedFlavours(product, wanted, false));
   const exact = matches(query);
   if (exact.length > 0) return { products: exact, isExact: true };
   if (query.words.length > 1 && (query.words.at(-1) ?? "").length <= 2) {
@@ -250,7 +277,12 @@ export function searchProducts(products: Product[], text: string): SearchResult 
   const counts = products.map((product) => countFound(product, query, true));
   const most = counts.reduce((highest, count) => Math.max(highest, count), 0);
   if (most < wanted * CLOSE) return { products: [], isExact: true };
-  return { products: products.filter((_, index) => counts[index] === most), isExact: false };
+  return {
+    products: products
+      .filter((_, index) => counts[index] === most)
+      .map((product) => inSearchedFlavours(product, query, true)),
+    isExact: false,
+  };
 }
 
 /** The share of the found products one category needs to be worth offering on its own. */

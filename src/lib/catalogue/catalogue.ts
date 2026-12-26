@@ -2,10 +2,11 @@ import { borrowSizes } from "./borrow-sizes.ts";
 import type { CategoryId } from "../model/categories.ts";
 import { flavourKey, flavourName } from "./flavours.ts";
 import { isOnImageNetwork, thumbnailUrl } from "./images.ts";
+import { buyableThenCheapest, byStockThenPrice } from "./price-order.ts";
 import { proteinTypeOf } from "./protein-types.ts";
 import type { ProteinType } from "./protein-types.ts";
 import type { Bundle, Offer, ShopSnapshot } from "../model/offer-schema.ts";
-import { listingKey, SHOP_IDS, SHOPS_ALWAYS_REDUCED, SHOPS_WITH_POSTERS } from "../model/shops.ts";
+import { listingKey, SHOPS_ALWAYS_REDUCED, SHOPS_WITH_POSTERS } from "../model/shops.ts";
 import type { ShopId } from "../model/shops.ts";
 import { slugify } from "../slug.ts";
 import { titleWordsOf } from "../search/text-search.ts";
@@ -27,11 +28,10 @@ export interface ShopPrice {
   inStock: boolean;
   /** How many of the shop's listings were folded into this one, ex. one per flavour. */
   offerCount: number;
-  /**
-   * The flavours the shop sells at another price than `priceCents`, buyable
-   * and cheapest first. Left out when every flavour it names costs the same.
-   */
-  otherFlavours?: FlavourPrice[];
+  /** Every flavour the shop names, buyable and cheapest first. Left out when it names none. */
+  flavours?: FlavourPrice[];
+  /** The best listing that names no flavour, for a shop that names some on others. */
+  unnamed?: Pick<FlavourPrice, "priceCents" | "inStock" | "url">;
 }
 
 /** One flavour at one shop, at the cheapest listing that sells it. */
@@ -59,8 +59,8 @@ export interface Product {
   packSize: PackSize | null;
   /** Every flavour any shop lists, in alphabetical order. */
   flavours: string[];
-  /** The flavours that are out of stock at every shop. Left out when there are none. */
-  soldOutFlavours?: string[];
+  /** The flavour the lead price is for, on a copy narrowed by `inFlavours`. */
+  flavour?: string;
   /** Words only the shops' titles have, for the search, see `titleWordsOf`. Left out when there are none. */
   titleWords?: string;
   /** A shop's picture that may be loaded, see `thumbnailUrl`. */
@@ -98,16 +98,6 @@ export interface Catalogue {
 
 function isDoubtful(offer: Offer): boolean {
   return offer.packSizeFlags.some((flag) => DOUBTFUL_FLAGS.includes(flag));
-}
-
-type Ranked = Pick<ShopPrice, "shop" | "priceCents" | "inStock">;
-
-function buyableThenCheapest(a: Omit<Ranked, "shop">, b: Omit<Ranked, "shop">): number {
-  return Number(b.inStock) - Number(a.inStock) || a.priceCents - b.priceCents;
-}
-
-function byStockThenPrice(a: Ranked, b: Ranked): number {
-  return buyableThenCheapest(a, b) || SHOP_IDS.indexOf(a.shop) - SHOP_IDS.indexOf(b.shop);
 }
 
 function mostCommon<T>(values: (T | null)[]): T | null {
@@ -305,9 +295,10 @@ function toShopPrices(offers: Offer[], flavours: string[], productKey: string): 
       const [cheapest] = listings.toSorted(byStockThenPrice);
       const { id, shop, url, priceCents, inStock } = cheapest;
       const compareAtCents = SHOPS_ALWAYS_REDUCED.has(shop) ? null : cheapest.compareAtCents;
-      const otherFlavours = flavourPricesOf(listings, flavours, productKey).filter(
-        (flavour) => flavour.priceCents !== priceCents,
-      );
+      const named = flavourPricesOf(listings, flavours, productKey);
+      const [unnamed] = listings
+        .filter((listing) => listing.flavours.length === 0)
+        .toSorted(byStockThenPrice);
       return {
         id,
         shop,
@@ -316,7 +307,15 @@ function toShopPrices(offers: Offer[], flavours: string[], productKey: string): 
         compareAtCents,
         inStock,
         offerCount: listings.length,
-        ...(otherFlavours.length > 0 && { otherFlavours }),
+        ...(named.length > 0 && { flavours: named }),
+        ...(named.length > 0 &&
+          unnamed && {
+            unnamed: {
+              priceCents: unnamed.priceCents,
+              inStock: unnamed.inStock,
+              url: unnamed.url,
+            },
+          }),
       };
     })
     .sort(byStockThenPrice);
@@ -375,9 +374,6 @@ function toProduct(
   const slug = nameSlug(first, key);
   const titles = familyTitles.length > 0 ? familyTitles : offers.map((offer) => offer.title);
   const flavours = flavoursOf(offers, key);
-  const soldOutFlavours = flavourPricesOf(offers, flavours, key)
-    .filter((flavour) => !flavour.inStock)
-    .map((flavour) => flavour.name);
   const name = slug ? displayName(slug, titles, elsewhere) : first.title.trim();
   const titleWords = titleWordsOf(
     offers.map((offer) => offer.title),
@@ -393,7 +389,6 @@ function toProduct(
     ...(category === "protein" && { proteinType: proteinTypeOf(name, titles) }),
     packSize: isDoubtful(first) ? null : first.packSize,
     flavours,
-    ...(soldOutFlavours.length > 0 && { soldOutFlavours }),
     ...(titleWords && { titleWords }),
     imageUrl: pictureOf(offers),
     shops: toShopPrices(offers, flavours, key),

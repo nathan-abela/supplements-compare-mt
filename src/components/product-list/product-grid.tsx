@@ -74,6 +74,7 @@ const ProductCard = memo(function ProductCard({
             {product.brand && size && " · "}
             {size && <span className={cn(!out && "text-foreground")}>{size}</span>}
             {sizes && ` · ${sizes}`}
+            {product.flavour && ` · ${product.flavour}`}
           </div>
           <div className="flex items-baseline justify-between gap-2">
             <span className="truncate">

@@ -157,8 +157,9 @@ export function sizeLabel({ packSize, form }: Product): string | null {
   return `${one} ${family === "bars" ? "bar" : "drink"}`;
 }
 
-/** The one flavour by name, or how many there are. Null for an unflavoured product. */
-export function flavourNote({ flavours }: Product): string | null {
+/** The flavour the product is priced for or its only one by name, else how many there are. Null for an unflavoured product. */
+export function flavourNote({ flavour, flavours }: Product): string | null {
+  if (flavour) return flavour;
   if (flavours.length === 0) return null;
   return flavours.length === 1 ? flavours[0] : `${flavours.length} flavours`;
 }

@@ -13,6 +13,7 @@ import { flavourKey } from "./catalogue/flavours.ts";
 import type { ShopSnapshot } from "./model/offer-schema.ts";
 import { lowestCostKey, rankedFamily, sortRows, toRows } from "./products/product-list.ts";
 import { sizesOf } from "./products/product-page.ts";
+import { inFlavours } from "./products/flavour-prices.ts";
 import { searchProducts } from "./search/text-search.ts";
 
 /*
@@ -145,10 +146,30 @@ describe("trusting the lowest price", () => {
     }
   });
 
-  it("lists a flavour as sold out only when no shop has it", () => {
-    for (const { flavours, soldOutFlavours = [] } of products) {
-      expect(flavours).toEqual(expect.arrayContaining(soldOutFlavours));
+  it("prices every flavour at a shop that sells it", () => {
+    for (const product of products) {
+      for (const name of product.flavours) {
+        const { flavour, shops } = inFlavours(product, [name]);
+        expect(flavour).toBe(name);
+        const [{ shop, priceCents, inStock }] = shops;
+        const sold = product.shops.find((price) => price.shop === shop)?.flavours;
+        expect(sold).toContainEqual(expect.objectContaining({ name, priceCents, inStock }));
+      }
     }
+  });
+
+  it("shows a searched flavour only at shops that sell it", () => {
+    const [tub] = search("critical whey caramel latte 2kg");
+    expect(tub.flavour).toBe("Caramel Latte");
+    const all = products.find(({ key }) => key === tub.key);
+    expect(tub.shops.length).toBeLessThan(all?.shops.length ?? 0);
+    expect(tub.shops.every((shop) => shop.flavours?.some(({ name }) => name === tub.flavour))).toBe(
+      true,
+    );
+  });
+
+  it("keeps the usual price when a search names no flavour", () => {
+    expect(search("critical whey 2kg").every(({ flavour }) => flavour === undefined)).toBe(true);
   });
 
   it("keeps two flavours apart when one shop sells both", () => {

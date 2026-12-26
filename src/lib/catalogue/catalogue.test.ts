@@ -3,6 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { buildCatalogue, buildFlavourPictures, displayName, spellingsOf } from "./catalogue.ts";
 import type { Offer, ShopSnapshot } from "../model/offer-schema.ts";
 import type { ShopId } from "../model/shops.ts";
+import { otherFlavours } from "../products/flavour-prices.ts";
 
 function offer(shop: ShopId, priceCents: number, patch: Partial<Offer> = {}): Offer {
   return {
@@ -46,7 +47,7 @@ describe("a shop's flavours at another price", () => {
       }),
     ]);
     expect(shop).toMatchObject({ priceCents: 2625, offerCount: 3 });
-    expect(shop.otherFlavours).toEqual([
+    expect(otherFlavours(shop)).toEqual([
       { name: "Cherry Apple", priceCents: 3550, inStock: true, url: "https://example.com/cherry" },
       { name: "Icy Blue Raz", priceCents: 3551, inStock: false, url: "https://example.com/raz" },
     ]);
@@ -62,7 +63,7 @@ describe("a shop's flavours at another price", () => {
         ],
       }),
     ]);
-    expect(shop.otherFlavours?.map(({ name, priceCents }) => [name, priceCents])).toEqual([
+    expect(otherFlavours(shop).map(({ name, priceCents }) => [name, priceCents])).toEqual([
       ["Strawberry Milkshake", 8200],
       ["Cola", 6990],
     ]);
@@ -78,7 +79,7 @@ describe("a shop's flavours at another price", () => {
       offer("protein-malta", 5401, { flavours: [{ name: "Orange squash", inStock: true }] }),
     ]);
     expect(shop.priceCents).toBe(5400);
-    expect(shop.otherFlavours).toBeUndefined();
+    expect(otherFlavours(shop)).toEqual([]);
   });
 
   it("says nothing when every flavour costs the same", () => {
@@ -90,7 +91,7 @@ describe("a shop's flavours at another price", () => {
         ],
       }),
     ]);
-    expect(shop).not.toHaveProperty("otherFlavours");
+    expect(otherFlavours(shop)).toEqual([]);
   });
 });
 

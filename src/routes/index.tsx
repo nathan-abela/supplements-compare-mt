@@ -175,9 +175,9 @@ function ListPage(): React.ReactNode {
   );
   const searched = useMemo(() => {
     if (!result) return inCategory;
-    const found = new Set(result.products);
-    return inCategory.filter((product) => found.has(product));
-  }, [inCategory, result]);
+    if (cat === ALL_CATEGORIES) return result.products;
+    return result.products.filter((product) => product.category === cat);
+  }, [inCategory, result, cat]);
   const facets = useMemo(
     () => filterFacets(searched, filters, family),
     [searched, filters, family],

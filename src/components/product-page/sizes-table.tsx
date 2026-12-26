@@ -27,19 +27,29 @@ interface SizesTableProps {
   currentKey: string;
   family: UnitFamily;
   amount: number;
+  /** The flavour the sizes are priced for. Null for any. */
+  flavour: string | null;
 }
 
 /**
  * The product in every pack size, each priced for the amount at its cheapest
  * shop, so a bigger tub can be set against several small ones.
  */
-export function SizesTable({ rows, currentKey, family, amount }: SizesTableProps): React.ReactNode {
+export function SizesTable({
+  rows,
+  currentKey,
+  family,
+  amount,
+  flavour,
+}: SizesTableProps): React.ReactNode {
   const lowestKey = cheapestSize(rows)?.product.key;
   const amountLabel = formatAmount(amount, family);
 
   return (
     <section>
-      <h2 className="pb-2 type-name font-bold">{rows.length} sizes</h2>
+      <h2 className="pb-2 type-name font-bold">
+        {rows.length} sizes{flavour && ` of ${flavour}`}
+      </h2>
       <div className="-mx-3">
         <Table className="table-fixed">
           <TableHeader className="max-md:hidden">

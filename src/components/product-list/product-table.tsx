@@ -34,6 +34,8 @@ import type { UnitFamily } from "#/lib/model/units";
 
 /** A middle dot with spaces that survive at the edge of a flex item. */
 const SEPARATOR = "\u00a0·\u00a0";
+/** The same before a long text, which may start a new line. */
+const BREAKING_SEPARATOR = "\u00a0· ";
 /** How many shops a very wide screen lists beside the cheapest one. The product page lists them all. */
 const OTHER_SHOPS_SHOWN = 4;
 const ROW_HEIGHT = { desktop: 64, phone: 80 };
@@ -143,8 +145,8 @@ const ProductRow = memo(function ProductRow({
                 {size && <span className={cn("shrink-0", !out && "text-foreground")}>{size}</span>}
                 {sizes && <span className="shrink-0">{SEPARATOR + sizes}</span>}
                 {flavour && (
-                  <span className="truncate max-2xl:hidden">
-                    {(size ? SEPARATOR : "") + flavour}
+                  <span className={cn("md:truncate", !product.flavour && "max-2xl:hidden")}>
+                    {(size ? BREAKING_SEPARATOR : "") + flavour}
                   </span>
                 )}
               </span>

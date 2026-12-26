@@ -81,8 +81,13 @@ export const CarriedSearchSchema = ListSearchSchema.pick({
   sale: true,
 }).transform(({ q, ...carried }) => (q && !shopByUrl(q) ? { q, ...carried } : carried));
 
-/** A product page's state in the URL: the amount it is priced for, under the list's key. */
-export const ProductSearchSchema = ListSearchSchema.pick({ amount: true });
+/** A product page's state in the URL. */
+export const ProductSearchSchema = ListSearchSchema.pick({ amount: true }).extend({
+  /** The slug of the flavour it is priced for, ex. "vanilla-ice-cream". */
+  flavour: text,
+});
+
+export type ProductSearch = z.infer<typeof ProductSearchSchema>;
 
 const BUNDLE_SORT_VALUES = BUNDLE_SORT_KEYS.flatMap((key) => [key, `-${key}`] as const);
 

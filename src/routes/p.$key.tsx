@@ -26,9 +26,17 @@ import {
   ProductSearchSchema,
   resolveAmount,
 } from "#/lib/search/list-search";
+import {
+  flavourBySlug,
+  flavourOptions,
+  inFlavours,
+  unstatedShops,
+} from "#/lib/products/flavour-prices";
 import { sizeLabel } from "#/lib/products/product-list";
+import type { ProductSearch } from "#/lib/search/list-search";
 import { cheaperSize, firstSeen, shopRows, sizeRows, sizesOf } from "#/lib/products/product-page";
 import { pageMeta } from "#/lib/site";
+import { slugify } from "#/lib/slug";
 import { loadCatalogue } from "#/load-catalogue";
 import { loadFlavourPictures } from "#/load-flavour-pictures";
 import { loadHistory } from "#/load-history";
@@ -179,16 +187,33 @@ function ProductView({
     return presetsFrom(presetsIn(packSize.family, product.category), smallest.amount);
   }, [catalogue.products, product, packSize]);
   const amount = family ? resolveAmount(search.amount, family, presets) : 0;
-  const shops = useMemo(() => shopRows(product, amount), [product, amount]);
+  const flavour = flavourBySlug(product, search.flavour);
+  const flavours = useMemo(() => flavourOptions(product), [product]);
+  const priced = useMemo(
+    () => (flavour ? inFlavours(product, [flavour]) : product),
+    [product, flavour],
+  );
+  const shops = useMemo(() => shopRows(priced, amount), [priced, amount]);
+  const unstated = useMemo(
+    () => (flavour ? shopRows({ ...product, shops: unstatedShops(product, flavour) }, amount) : []),
+    [product, flavour, amount],
+  );
   const sizes = useMemo(
-    () => sizeRows(catalogue.products, product, amount),
-    [catalogue.products, product, amount],
+    () => sizeRows(catalogue.products, product, amount, flavour),
+    [catalogue.products, product, amount, flavour],
   );
   const bundles = useMemo(() => {
     const keys = sizesOf(catalogue.products, product).map(({ key }) => key);
     return bundlesWith(priceBundles(catalogue), new Set([product.key, ...keys]));
   }, [catalogue, product]);
   const isUltra = useMediaQuery("(min-width: 150rem)");
+  const update = (changes: Partial<ProductSearch>): void => {
+    void navigate({
+      search: (previous) => ({ ...previous, ...changes }),
+      state: true,
+      replace: true,
+    });
+  };
 
   return (
     <div className="max-w-190 pt-2 min-[1400px]:max-w-none">
@@ -196,30 +221,34 @@ function ProductView({
       <div className="mt-2 grid gap-x-14 gap-y-10 min-[1400px]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] ultra:grid-cols-[minmax(0,10fr)_minmax(0,11fr)_minmax(0,11fr)]">
         <ProductSummary
           key={product.key}
-          product={product}
+          product={priced}
+          flavours={flavours}
           pictures={pictures}
           best={shops[0]}
           cheaper={cheaperSize(sizes, product.key)}
           presets={presets}
           amount={amount}
-          onAmount={(next) =>
-            void navigate({
-              search: { amount: amountValue(next, family) },
-              state: true,
-              replace: true,
-            })
-          }
+          onAmount={(next) => update({ amount: amountValue(next, family) })}
+          onFlavour={(next) => update({ flavour: next === null ? undefined : slugify(next) })}
         />
         <div className="flex flex-col gap-10 ultra:contents">
           <ShopsTable
             product={product}
             rows={shops}
+            unstated={unstated}
+            flavour={flavour}
             amount={amount}
             checkedAt={catalogue.checkedAt}
           />
           <div className="flex flex-col gap-10">
             {family && sizes.length > 1 && (
-              <SizesTable rows={sizes} currentKey={product.key} family={family} amount={amount} />
+              <SizesTable
+                rows={sizes}
+                currentKey={product.key}
+                family={family}
+                amount={amount}
+                flavour={flavour}
+              />
             )}
             {firstSeenAt && (
               <section>

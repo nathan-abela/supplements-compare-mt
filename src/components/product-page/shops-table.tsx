@@ -16,6 +16,7 @@ import { AMOUNT_PRESETS, formatAmount, makeUp } from "#/lib/products/amount";
 import type { Product, ShopPrice } from "#/lib/catalogue/catalogue";
 import { formatDate } from "#/lib/dates";
 import { formatEuro } from "#/lib/money";
+import { otherFlavours } from "#/lib/products/flavour-prices";
 import { salePercent } from "#/lib/products/product-list";
 import type { ShopRow } from "#/lib/products/product-page";
 import { shopById } from "#/lib/model/shops";
@@ -50,7 +51,7 @@ function against({ extraCents, costCents }: ShopRow): string {
  */
 function OtherFlavours({ price }: { price: ShopPrice }): React.ReactNode {
   const byPrice = Map.groupBy(
-    price.otherFlavours ?? [],
+    otherFlavours(price),
     ({ priceCents, inStock }) => `${priceCents} ${inStock}`,
   );
   return [...byPrice].map(([key, flavours]) => (
@@ -82,25 +83,49 @@ function OtherFlavours({ price }: { price: ShopPrice }): React.ReactNode {
   ));
 }
 
+/** How many of the product's flavours can be bought at a shop, ex. "9 of 15 flavours". Null when it does not say. */
+function flavoursInStock({ flavours }: ShopPrice, product: Product): string | null {
+  if (!flavours || product.flavours.length < 2) return null;
+  const buyable = flavours.filter(({ inStock }) => inStock).length;
+  return `${buyable} of ${product.flavours.length} flavours`;
+}
+
 interface ShopsTableProps {
+  /** As every shop sells it, also when a flavour is picked. */
   product: Product;
+  /** The shops that sell the picked flavour, or every shop. */
   rows: ShopRow[];
+  /** The shops that do not say whether they sell the picked flavour. */
+  unstated: ShopRow[];
+  /** The picked flavour. Null for any. */
+  flavour: string | null;
   amount: number;
   /** The day of the latest crawl, as an ISO date. */
   checkedAt: string;
 }
 
 /** Every shop that lists the product, cheapest with stock first, each with its way out. */
-export function ShopsTable({ product, rows, amount, checkedAt }: ShopsTableProps): React.ReactNode {
+export function ShopsTable({
+  product,
+  rows,
+  unstated,
+  flavour,
+  amount,
+  checkedAt,
+}: ShopsTableProps): React.ReactNode {
   const { packSize, form } = product;
   const unit = packSize && AMOUNT_PRESETS[packSize.family].unitLabel;
-  const several = rows.length > 1;
+  const listed = [...rows, ...unstated];
+  const several = listed.length > 1;
+  const total = product.shops.length;
 
   return (
     <section>
       <div className="flex items-baseline gap-3 pb-2">
         <h2 className="type-name font-bold">
-          {rows.length} {several ? "shops" : "shop"}
+          {flavour
+            ? `${rows.length} of ${total} ${total > 1 ? "shops" : "shop"} with ${flavour}`
+            : `${total} ${total > 1 ? "shops" : "shop"}`}
         </h2>
         <p className="type-meta text-muted-foreground">checked {formatDate(checkedAt)}</p>
       </div>
@@ -121,9 +146,11 @@ export function ShopsTable({ product, rows, amount, checkedAt }: ShopsTableProps
           </TableRow>
         </TableHeader>
         <TableBody className="max-md:border-t">
-          {rows.map((row) => {
+          {listed.map((row) => {
             const { price, plan, unitCents } = row;
             const shop = shopById(price.shop).name;
+            const isUnstated = unstated.includes(row);
+            const flavours = !flavour && price.inStock ? flavoursInStock(price, product) : null;
             const each = unitCents === null ? null : `${formatEuro(Math.round(unitCents))}/${unit}`;
             return (
               <TableRow key={price.shop} className="hover:bg-transparent">
@@ -132,7 +159,9 @@ export function ShopsTable({ product, rows, amount, checkedAt }: ShopsTableProps
                     <span className={cn("font-medium", !price.inStock && "text-muted-foreground")}>
                       {shop}
                     </span>
-                    {several && row.isCheapest && <Badge variant="good">Cheapest</Badge>}
+                    {several && row.isCheapest && !isUnstated && (
+                      <Badge variant="good">Cheapest</Badge>
+                    )}
                   </div>
                   <div className="type-meta text-muted-foreground md:hidden">
                     <StruckPrice price={price} /> {formatEuro(price.priceCents)}
@@ -142,9 +171,11 @@ export function ShopsTable({ product, rows, amount, checkedAt }: ShopsTableProps
                     <span className={cn(!price.inStock && "font-semibold")}>
                       {price.inStock ? "In stock" : "Out of stock"}
                     </span>
-                    {price.offerCount > 1 && ` · ${price.offerCount} listings`}
+                    {isUnstated && " · Flavour not stated"}
+                    {flavours && ` · ${flavours}`}
+                    {!flavours && price.offerCount > 1 && ` · ${price.offerCount} listings`}
                   </div>
-                  <OtherFlavours price={price} />
+                  {!flavour && <OtherFlavours price={price} />}
                 </TableCell>
 
                 <TableCell className="py-2.5 pr-0 pl-4 text-right max-md:hidden">
@@ -157,7 +188,7 @@ export function ShopsTable({ product, rows, amount, checkedAt }: ShopsTableProps
 
                 {several && (
                   <TableCell className="py-2.5 pr-0 pl-4 text-right text-muted-foreground max-md:hidden">
-                    {against(row)}
+                    {isUnstated ? "-" : against(row)}
                   </TableCell>
                 )}
 
@@ -175,7 +206,7 @@ export function ShopsTable({ product, rows, amount, checkedAt }: ShopsTableProps
                       {makeUp(plan, packSize, form)}
                     </div>
                   )}
-                  {!!row.extraCents && (
+                  {!isUnstated && !!row.extraCents && (
                     <div className="type-meta text-muted-foreground md:hidden">{against(row)}</div>
                   )}
                 </TableCell>

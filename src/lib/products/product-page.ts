@@ -1,5 +1,6 @@
 import { planFor, unitPriceCents } from "./amount.ts";
 import type { Plan } from "./amount.ts";
+import { inFlavours } from "./flavour-prices.ts";
 import type { Product, ShopPrice } from "../catalogue/catalogue.ts";
 import type { PricePoint } from "../model/offer-schema.ts";
 
@@ -70,9 +71,25 @@ export function sizesOf(products: Product[], product: Product): Product[] {
     .sort((a, b) => (a.packSize?.amount ?? 0) - (b.packSize?.amount ?? 0));
 }
 
-/** Every size of a product, as `sizesOf` finds them, priced for an amount. */
-export function sizeRows(products: Product[], product: Product, amount: number): SizeRow[] {
-  return sizesOf(products, product).map((other) => ({
+/**
+ * Every size of a product, as `sizesOf` finds them, priced for an amount.
+ *
+ * @param flavour Keeps the sizes a shop sells in this flavour, at its price. Null for any flavour.
+ */
+export function sizeRows(
+  products: Product[],
+  product: Product,
+  amount: number,
+  flavour: string | null = null,
+): SizeRow[] {
+  const sizes = sizesOf(products, product);
+  const wanted =
+    flavour === null
+      ? sizes
+      : sizes
+          .filter((size) => size.flavours.includes(flavour))
+          .map((size) => inFlavours(size, [flavour]));
+  return wanted.map((other) => ({
     product: other,
     price: other.shops[0],
     ...quote(other, other.shops[0], amount),
