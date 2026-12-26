@@ -20,6 +20,7 @@ const FORM_WORDS: Partial<Record<Form, string>> = {
 /** The kinds of product a name often leaves out, ex. "Critical Whey" is a protein. */
 const CATEGORY_WORDS: Partial<Record<CategoryId, string>> = {
   protein: "protein",
+  "mass-gainers": "protein mass weight gainer",
   creatine: "creatine",
   "pre-workout": "pre workout",
   "amino-acids": "amino acids",

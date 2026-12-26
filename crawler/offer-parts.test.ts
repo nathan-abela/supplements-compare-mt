@@ -2,6 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { assemble, flagsOf, readPackSize } from "./offer-parts.ts";
 import type { Sellable } from "./offer-parts.ts";
+import type { CategoryId } from "../src/lib/categories.ts";
 import { SHOPS } from "../src/lib/shops.ts";
 import type { OfferClassification } from "./offer-parts.ts";
 
@@ -98,7 +99,7 @@ describe("assemble", () => {
     inStock: true,
     imageUrl: null,
   };
-  const product = (title: string, category: "vitamins" | null = null) => ({
+  const product = (title: string, category: CategoryId | null = null) => ({
     listing: {
       key: title.toLowerCase().replaceAll(" ", "-"),
       url: "https://example.com",
@@ -123,6 +124,24 @@ describe("assemble", () => {
       ["vitamins", "capsules"],
       [null, null],
     ]);
+  });
+
+  it("sets gainers apart from the proteins a shop files them with", () => {
+    const { snapshot } = assemble(shop, "2026-12-24", [
+      product("AN Critical Mass Original Banana 6Kg", "protein"),
+      product("JUMBO HARDCORE! 3.06kg", "protein"),
+      product("AN Critical Whey Banana 2Kg", "protein"),
+      product("Super Mass Gainer Protein Bar", "bars-snacks"),
+    ]);
+    const categories = Object.fromEntries(
+      snapshot.offers.map((offer) => [offer.title, offer.category]),
+    );
+    expect(categories).toEqual({
+      "AN Critical Mass Original Banana 6Kg": "mass-gainers",
+      "JUMBO HARDCORE! 3.06kg": "mass-gainers",
+      "AN Critical Whey Banana 2Kg": "protein",
+      "Super Mass Gainer Protein Bar": "bars-snacks",
+    });
   });
 
   it("takes the form from the title when the shop gives the category alone", () => {

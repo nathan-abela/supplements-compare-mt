@@ -4,6 +4,13 @@ import type { OfferClassification, Rule } from "./offer-parts.ts";
 const JAM =
   /^(?!.*\b(?:protein|whey|oats?|bars?|butter|cookies?|do(?:ugh)?nuts?)\b).*\bjams?(?![a-z])/;
 
+/**
+ * Gainers, which are mostly carbs, by the names shops sell them under. Some
+ * shops label them and some file them with their proteins, so the name decides.
+ */
+const MASS_GAINER =
+  /\bmass\b|\bgainer\b|\bgain ?bolic\b|\bincredi ?bulk\b|\bmuscle (?:fuel|on)\b|\bbody ?builder\b|\bjumbo\b|\bvolumass\b|\bmyomax\b|\bbeef muscle\b/;
+
 /** Titles that say more than the label of the shop, since shops file these products differently. */
 const OVERRIDES: [pattern: RegExp, rule: Rule][] = [
   [/\badvent calendar\b/, [null, "other"]],
@@ -50,6 +57,11 @@ export function ruleOverLabel(title: string, labelled: OfferClassification): Rul
     labelled.form !== "bar" && (!labelled.category || labelled.category === "bars-snacks");
   if (canBeJam && JAM.test(text)) return "skip";
   return OVERRIDES.find(([pattern]) => pattern.test(text))?.[1] ?? null;
+}
+
+/** Whether a product filed under protein is a mass gainer. */
+export function isMassGainer(title: string): boolean {
+  return MASS_GAINER.test(title.toLowerCase());
 }
 
 /** The category and form a title points to, "skip" for food that is no supplement, or null. */

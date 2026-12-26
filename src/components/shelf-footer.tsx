@@ -31,7 +31,7 @@ function ShelfPack({ pick }: { pick: ShelfPick }): React.ReactNode {
   const { product, category, family, amount, costCents } = pick;
   const target = formatAmount(amount, family, product.form);
   return (
-    <li className="max-w-52 min-w-32 flex-1">
+    <li className="max-w-52 min-w-30 flex-1">
       <Link
         to="/p/$key"
         params={{ key: product.key }}

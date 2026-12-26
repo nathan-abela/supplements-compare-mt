@@ -7,7 +7,7 @@ import type { Form, PackSize, PackSizeFlag, UnitFamily } from "../src/lib/units.
 import { identifyProduct } from "./match/product-key.ts";
 import { slugify } from "../src/lib/slug.ts";
 import { foldLookalikes, FREE_GIFT } from "./text.ts";
-import { ruleFromTitle, ruleOverLabel } from "./title-category.ts";
+import { isMassGainer, ruleFromTitle, ruleOverLabel } from "./title-category.ts";
 
 /** What a shop's own labels say a product is. */
 export type Classification =
@@ -78,6 +78,7 @@ export function offer(
 /** Categories where a product sold by weight is a powder. */
 const POWDER_CATEGORIES: ReadonlySet<CategoryId> = new Set([
   "protein",
+  "mass-gainers",
   "creatine",
   "pre-workout",
   "amino-acids",
@@ -366,6 +367,13 @@ function withTitleCategory(rule: Classification, title: string): Classification 
   return category === rule.category ? { ...rule, form } : rule;
 }
 
+/** Moves a gainer out of protein, whichever way it got there. */
+function withGainersApart(rule: Classification, title: string): Classification {
+  return rule.kind === "offer" && rule.category === "protein" && isMassGainer(title)
+    ? { ...rule, category: "mass-gainers" }
+    : rule;
+}
+
 /** Sorts what a crawl found into offers, bundles and skipped products. */
 export function assemble(
   shop: Shop,
@@ -377,7 +385,7 @@ export function assemble(
   let skipped = 0;
   for (const { listing: stated, rule: labelled, sellables } of products) {
     const listing = { ...stated, title: foldLookalikes(stated.title) };
-    const rule = withTitleCategory(labelled, listing.title);
+    const rule = withGainersApart(withTitleCategory(labelled, listing.title), listing.title);
     if (rule.kind === "skip" || sellables.length === 0) {
       skipped++;
     } else if (rule.kind === "bundle") {

@@ -162,7 +162,7 @@ describe("normaliseShopify", () => {
       id: "protein-malta:critical-mass-vanilla",
       title: "Applied Nutrition Critical Mass OriginalVanilla6Kg",
       brand: "Applied Nutrition",
-      category: "protein",
+      category: "mass-gainers",
       form: "powder",
       packSize: { family: "weight", amount: 6000 },
     });

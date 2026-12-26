@@ -4,6 +4,7 @@
  */
 export const CATEGORIES = [
   { id: "protein", label: "Protein" },
+  { id: "mass-gainers", label: "Mass gainers" },
   { id: "creatine", label: "Creatine" },
   { id: "pre-workout", label: "Pre-workout" },
   { id: "amino-acids", label: "Amino acids" },

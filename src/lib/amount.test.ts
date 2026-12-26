@@ -131,6 +131,7 @@ describe("presetsIn", () => {
   it("offers more than 2kg in protein only", () => {
     expect(presetsIn("weight", "protein")).toEqual([250, 500, 1000, 2000, 4000, 6000]);
     expect(presetsIn("weight", "creatine")).toEqual([250, 500, 1000, 2000]);
+    expect(presetsIn("weight", "mass-gainers")).toEqual([250, 500, 1000, 2000, 4000, 6000]);
     expect(presetsIn("bars", "protein")).toEqual([1, 12, 24]);
   });
 });

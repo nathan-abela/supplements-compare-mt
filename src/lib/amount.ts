@@ -28,8 +28,9 @@ const COUNT_NOUNS: Partial<Record<Form, string>> = {
   gummies: "gummies",
 };
 
-/** Protein alone is sold by the bag of 4kg and up. Nothing else comes in packs much over 2kg. */
-const LARGE_PROTEIN_AMOUNTS = [4000, 6000];
+/** The categories sold by the bag of 4kg and up. Nothing else comes in packs much over 2kg. */
+const LARGE_PACK_CATEGORIES: ReadonlySet<string | null> = new Set(["protein", "mass-gainers"]);
+const LARGE_AMOUNTS = [4000, 6000];
 
 /**
  * The amounts to offer in a category.
@@ -41,8 +42,8 @@ export function presetsIn(
   category: CategoryId | "all" | null,
 ): readonly number[] {
   const { presets } = AMOUNT_PRESETS[family];
-  return family === "weight" && category === "protein"
-    ? [...presets, ...LARGE_PROTEIN_AMOUNTS]
+  return family === "weight" && LARGE_PACK_CATEGORIES.has(category)
+    ? [...presets, ...LARGE_AMOUNTS]
     : presets;
 }
 
