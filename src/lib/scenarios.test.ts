@@ -1,0 +1,145 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
+import { describe, expect, it } from "vite-plus/test";
+
+import { AMOUNT_PRESETS } from "./amount.ts";
+import { filterBundles, NO_BUNDLE_FILTERS, searchedBundles } from "./bundle-filters.ts";
+import { bundlesWith, priceBundles, searchBundles } from "./bundles.ts";
+import { buildCatalogue } from "./catalogue.ts";
+import type { Product } from "./catalogue.ts";
+import { CATEGORIES } from "./categories.ts";
+import type { ShopSnapshot } from "./offer-schema.ts";
+import { lowestCostKey, rankedFamily, sortRows, toRows } from "./product-list.ts";
+import { sizesOf } from "./product-page.ts";
+import { searchProducts } from "./text-search.ts";
+
+/*
+ * What a shopper does, tried on the prices in `data/snapshots`. The checks hold
+ * for any crawl: they name well-known products, never a price or a count.
+ */
+
+const SNAPSHOTS = join(import.meta.dirname, "../../data/snapshots");
+const snapshots = readdirSync(SNAPSHOTS).map(
+  (name) => JSON.parse(readFileSync(join(SNAPSHOTS, name), "utf8")) as ShopSnapshot,
+);
+const catalogue = buildCatalogue(snapshots);
+const { products } = catalogue;
+const bundles = priceBundles(catalogue);
+
+const search = (text: string): Product[] => searchProducts(products, text).products;
+const keysOf = (found: Product[]): string[] => found.map(({ key }) => key);
+
+describe("searching the way people type", () => {
+  it.each([
+    ["abe pre-workout", "abe preworkout"],
+    ["critical whey 2 kg", "critical whey 2kg"],
+    ["critical whey cookies and cream", "critical whey cookies n cream"],
+    ["iso-xp", "iso xp"],
+    ["omega-3", "omega 3"],
+    ["beta-alanine", "beta alanine"],
+    ["lion's mane", "lions mane"],
+    ["creatine 500 g", "creatine 500g"],
+  ])("finds the same for %s and %s", (one, other) => {
+    expect(keysOf(search(one)).length).toBeGreaterThan(0);
+    expect(keysOf(search(one))).toEqual(keysOf(search(other)));
+  });
+
+  it("finds a product by the title its shop gives it", () => {
+    const offers = snapshots.flatMap((snapshot) => snapshot.offers);
+    const tried = offers.filter((_, index) => index % 15 === 0);
+    const missed = tried.filter(
+      ({ id, title }) => !keysOf(search(title)).includes(catalogue.productKeys[id]),
+    );
+    expect(missed.length / tried.length).toBeLessThan(0.02);
+  });
+
+  it("finds whey sold under a name of its own for whey protein", () => {
+    const found = search("whey protein").map(({ name }) => name);
+    expect(found).toContain("Critical Whey");
+  });
+});
+
+describe("buying more than one tub", () => {
+  it("offers bundles of the tub that was searched for", () => {
+    const matches = searchBundles(bundles, {
+      text: "critical whey",
+      listed: products,
+      found: search("critical whey"),
+      shops: [],
+    });
+    expect(matches[0]?.isMostlyFound).toBe(true);
+    expect(matches[0]?.priced.lines.some(({ product }) => /whey/i.test(product?.name ?? ""))).toBe(
+      true,
+    );
+  });
+
+  it("shows a bundle on the page of every size of the tub", () => {
+    for (const { lines } of bundles) {
+      for (const { product } of lines) {
+        if (!product) continue;
+        for (const size of sizesOf(products, product)) {
+          const keys = new Set(keysOf(sizesOf(products, size)));
+          expect(bundlesWith(bundles, keys).length).toBeGreaterThan(0);
+        }
+      }
+    }
+  });
+
+  it("never calls the singles cheapest while another size costs less", () => {
+    for (const { lines, singlesCents, anywhereCents } of bundles) {
+      if (anywhereCents === null || singlesCents === null) continue;
+      expect(anywhereCents).toBeLessThanOrEqual(singlesCents);
+      for (const { otherSize, quantity, product, lineCents } of lines) {
+        if (!otherSize) continue;
+        expect(otherSize.price.inStock).toBe(true);
+        expect(otherSize.plan.costCents).toBeLessThan(lineCents ?? 0);
+        expect(otherSize.plan.got).toBeGreaterThanOrEqual(
+          quantity * (product?.packSize?.amount ?? 0),
+        );
+      }
+    }
+  });
+});
+
+describe("looking for a bundle", () => {
+  const all = searchedBundles(bundles);
+
+  it("holds protein, creatine and pre-workout when all three are ticked", () => {
+    const wanted = ["protein", "creatine", "pre-workout"] as const;
+    const found = filterBundles(all, { ...NO_BUNDLE_FILTERS, contains: [...wanted] });
+    expect(found.length).toBeGreaterThan(0);
+    for (const { products: inside } of found) {
+      expect(inside.map(({ category }) => category)).toEqual(expect.arrayContaining([...wanted]));
+    }
+  });
+
+  it("finds two products named in one search", () => {
+    const found = searchedBundles(bundles, "whey and creatine");
+    expect(found.length).toBeGreaterThan(0);
+    expect(found).toHaveLength(searchedBundles(bundles, "creatine whey").length);
+  });
+});
+
+describe("trusting the lowest price", () => {
+  it.each(CATEGORIES.map(({ id }) => id))("tags the cheapest product in stock in %s", (id) => {
+    const listed = products.filter(({ category }) => category === id);
+    const family = rankedFamily(listed);
+    if (!family) return;
+    for (const amount of AMOUNT_PRESETS[family].presets) {
+      const rows = toRows(listed, family, amount);
+      const lowest = rows.find(({ product }) => product.key === lowestCostKey(rows));
+      const first = sortRows(rows, { key: "cost", descending: false }).find(
+        ({ best }) => best.inStock,
+      );
+      expect(lowest?.best.inStock ?? true).toBe(true);
+      expect(first?.plan?.costCents).toBe(lowest?.plan?.costCents);
+    }
+  });
+
+  it("lists a flavour as sold out only when no shop has it", () => {
+    for (const { flavours, soldOutFlavours = [] } of products) {
+      expect(flavours).toEqual(expect.arrayContaining(soldOutFlavours));
+    }
+  });
+});
