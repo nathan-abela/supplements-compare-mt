@@ -67,6 +67,14 @@ export const OfferSchema = z
     error: "compareAtCents must be above priceCents",
   });
 
+/** One of the products a buyer can pick for a line of a bundle. */
+export const BundleChoiceSchema = z.object({
+  /** The product's key at any shop. Null when no shop is known to sell it, ex. a shaker with the shop's own print. */
+  productKey: slug.nullable(),
+  /** What it is, in the bundle's own words without the flavour. */
+  label: z.string().min(1),
+});
+
 /** One line of a bundle's contents. */
 export const BundleItemSchema = z.object({
   /**
@@ -78,6 +86,8 @@ export const BundleItemSchema = z.object({
   /** What the item is, in the bundle's own words. Shown when there is no listing to name it. */
   label: z.string().min(1),
   quantity: z.int().positive(),
+  /** What the buyer picks from, for a line that is no fixed product, ex. "Free sample". */
+  choices: z.array(BundleChoiceSchema).min(1).optional(),
 });
 
 /** Several products sold together at one price. */

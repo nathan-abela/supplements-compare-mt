@@ -160,6 +160,25 @@ describe("priceBundles", () => {
     expect(fourSmallTubs(tub("gone", 100, 900, false)).lines[0].otherSize).toBeNull();
   });
 
+  it("prices each pick at the cheapest shop with stock, outside the singles total", () => {
+    const sample = {
+      ...shaker,
+      choices: [
+        { productKey: ABE, label: "ABE" },
+        { productKey: null, label: "Shop's own shaker" },
+      ],
+    };
+    const [stack] = priceBundles({
+      ...catalogue,
+      bundles: [bundle("picks", 2000, [{ ...abe, quantity: 1 }, sample])],
+    });
+    expect(stack.lines[1].choices).toMatchObject([
+      { label: "ABE", product: { key: ABE }, price: { shop: "boost", priceCents: 2500 } },
+      { label: "Shop's own shaker", product: null, price: null },
+    ]);
+    expect(stack.singlesCents).toBe(2995);
+  });
+
   it("leaves an item the shop does not sell out of the singles total", () => {
     expect(find("abe-twice")?.lines[1]).toMatchObject({
       label: "Shaker",

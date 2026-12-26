@@ -72,8 +72,8 @@ function Cheaper({ line: { cheaper, otherSize } }: { line: BundleLine }): React.
 
 /**
  * The item's picture, name and brand, and the shop that sells it for less if
- * one does. The name links to the product's page. An item the shop does not
- * sell on its own gets a drawn box and no link.
+ * one does. The name links to the product's page. An item without a single
+ * price gets a drawn box and no link, and one the buyer picks lists the choices.
  */
 function Item({ line, counted }: ItemProps): React.ReactNode {
   const { product, label } = line;
@@ -87,7 +87,12 @@ function Item({ line, counted }: ItemProps): React.ReactNode {
     />
   );
   return (
-    <div className="relative flex items-center gap-3">
+    <div
+      className={cn(
+        "relative flex gap-3",
+        line.choices.length > 0 ? "items-start" : "items-center",
+      )}
+    >
       {product && canHover && hasPreview(product) ? (
         <PicturePreviewTrigger
           picture={product}
@@ -113,17 +118,53 @@ function Item({ line, counted }: ItemProps): React.ReactNode {
             {label}
           </span>
         )}
-        <div className="type-meta text-muted-foreground">
-          {product ? product.brand : "Not sold on its own"}
-          {size && (
-            <span className={cn(!counted && "@2xl:hidden")}>
-              {(product?.brand ? SEPARATOR : "") + size}
-            </span>
-          )}
-          {product && !line.isSingleInStock && `${SEPARATOR}Single out of stock`}
-        </div>
+        {line.choices.length > 0 ? (
+          <Choices line={line} />
+        ) : (
+          <div className="type-meta text-muted-foreground">
+            {product ? product.brand : "No single price"}
+            {size && (
+              <span className={cn(!counted && "@2xl:hidden")}>
+                {(product?.brand ? SEPARATOR : "") + size}
+              </span>
+            )}
+            {product && !line.isSingleInStock && `${SEPARATOR}Single out of stock`}
+          </div>
+        )}
         <Cheaper line={line} />
       </div>
+    </div>
+  );
+}
+
+/** What the buyer picks from, each with the cheapest shop that sells it on its own. */
+function Choices({ line: { quantity, choices } }: { line: BundleLine }): React.ReactNode {
+  return (
+    <div className="type-meta text-muted-foreground">
+      {choices.length > 1 && `Pick ${quantity === 1 ? "one" : quantity}`}
+      <ul className="mt-1 flex flex-col gap-1 touch:gap-2">
+        {choices.map(({ label, product, price }) => (
+          <li key={label} className="relative flex flex-wrap gap-x-2">
+            {product ? (
+              <ProductLink
+                product={product}
+                amount={undefined}
+                origin="bundle"
+                className={cn(LINK, "text-foreground")}
+              >
+                {label}
+              </ProductLink>
+            ) : (
+              <span className="text-foreground">{label}</span>
+            )}
+            {price && (
+              <span>
+                {formatEuro(price.priceCents)} at {shopById(price.shop).name}
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -178,7 +219,10 @@ export function Receipt({ priced }: { priced: PricedBundle }): React.ReactNode {
         </TableHeader>
         <TableBody>
           {lines.map((line, index) => (
-            <TableRow key={index} className="hover:bg-transparent">
+            <TableRow
+              key={index}
+              className={cn("hover:bg-transparent", line.choices.length > 0 && "[&>td]:align-top")}
+            >
               <TableCell className="px-0 py-2.5 font-semibold">{line.quantity} ×</TableCell>
               <TableCell className="px-0 py-2.5 whitespace-normal">
                 <Item line={line} />

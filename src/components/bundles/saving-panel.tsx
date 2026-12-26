@@ -80,7 +80,7 @@ export function SavingPanel({ priced, checkedAt }: SavingPanelProps): React.Reac
       )}
       {!isCompared && unpriced.length > 0 && (
         <p className="type-meta text-pretty text-muted-foreground">
-          Not compared. {shop} does not sell these on their own: {contentsNote(unpriced)}.
+          Not compared. No single price at {shop} for: {contentsNote(unpriced)}.
         </p>
       )}
     </aside>

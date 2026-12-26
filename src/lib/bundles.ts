@@ -1,7 +1,7 @@
 import { compareByCost, planFor, unitPriceCents } from "./amount.ts";
 import type { Plan } from "./amount.ts";
 import type { Catalogue, Product, ShopPrice } from "./catalogue.ts";
-import type { Bundle } from "./offer-schema.ts";
+import type { Bundle, BundleItem } from "./offer-schema.ts";
 import { sizeLabel } from "./product-list.ts";
 import { listingKey } from "./shops.ts";
 import type { ShopId } from "./shops.ts";
@@ -14,6 +14,15 @@ export interface OtherSize {
   product: Product;
   price: ShopPrice;
   plan: Plan;
+}
+
+/** One of the products a buyer can pick for a line of a bundle. */
+export interface PricedChoice {
+  label: string;
+  /** Null when no shop is known to sell it. */
+  product: Product | null;
+  /** The cheapest shop that has it in stock on its own. Null when none does. */
+  price: ShopPrice | null;
 }
 
 /** One line of a bundle's receipt. */
@@ -39,6 +48,8 @@ export interface BundleLine {
    * 250g. Null when none does.
    */
   otherSize: OtherSize | null;
+  /** What the buyer picks from. Never counted in the singles total, since it depends on the pick. Empty for a fixed item. */
+  choices: PricedChoice[];
 }
 
 /** A bundle set against buying its items one by one at the same shop. */
@@ -93,6 +104,14 @@ function cheapestSizeFor(
   return cheapest && cheapest.plan.costCents < underCents ? cheapest : null;
 }
 
+function priceChoices(item: BundleItem, products: Map<string, Product>): PricedChoice[] {
+  return (item.choices ?? []).map(({ productKey, label }) => {
+    const product = (productKey && products.get(productKey)) || null;
+    const price = product?.shops[0];
+    return { label, product, price: price?.inStock ? price : null };
+  });
+}
+
 function priceBundle(
   bundle: Bundle,
   products: Map<string, Product>,
@@ -128,6 +147,7 @@ function priceBundle(
       isSingleInStock: own?.inStock ?? false,
       cheaper,
       otherSize,
+      choices: priceChoices(item, products),
     };
   });
   const singles = found.reduce((sum, { item, single }) => sum + item.quantity * (single ?? 0), 0);
