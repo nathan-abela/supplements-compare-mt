@@ -32,6 +32,7 @@ export const NAME_ALIASES: Record<string, Record<string, string>> = {
     "abe preworkout energy shot": "abe shot",
     "abe preworkout energy shot energy": "abe shot",
     "abe ultimate preworkout shot": "abe shot",
+    "black november applied nutrition abe shot": "abe shot",
 
     "abe gel": "abe preworkout gel",
     "abe gel energy": "abe preworkout gel",
@@ -191,6 +192,8 @@ export const NAME_ALIASES: Record<string, Record<string, string>> = {
     "whey protein 80 cookies": "whey protein 80",
   },
   alasature: {
+    "protein doughnuts": "protein doughnut",
+    "protein doughnuts donuts": "protein doughnut",
     "wafer rolls cocoa": "wafer rolls",
   },
   beketo: {

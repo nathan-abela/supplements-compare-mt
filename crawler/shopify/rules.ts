@@ -129,7 +129,8 @@ const BOOST_CATEGORIES: [pattern: RegExp, category: CategoryId][] = [
 ];
 
 function classifyBoost(product: ShopifyProduct, tags: string[]): Classification {
-  if (tags.includes("bundles")) return BUNDLE;
+  // Some of its bundles lack the tag.
+  if (tags.includes("bundles") || /\bbundle$/i.test(product.title.trim())) return BUNDLE;
   const type = product.product_type.toLowerCase();
   if (type === "pets" || tags.some((tag) => /^(?:dogs|cats|pets)$/.test(tag))) return SKIP;
   if (tags.includes("accessories")) return offer("accessories", "other");
@@ -159,7 +160,8 @@ const PH_TAGS: Record<string, Rule> = {
 };
 
 /** Prime Health is a general health shop, so only its sports and supplement tags are kept. */
-function classifyPrimeHealth(_product: ShopifyProduct, tags: string[]): Classification {
+function classifyPrimeHealth(product: ShopifyProduct, tags: string[]): Classification {
+  if (product.handle.endsWith("-bundle")) return BUNDLE;
   const isSports = tags.includes("cat_sports_nutrition");
   const isSupplement = tags.includes("cat_vitamins_supplements");
   if (!isSports && !isSupplement) return SKIP;
