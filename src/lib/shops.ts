@@ -54,6 +54,12 @@ export const SHOP_IDS = SHOPS.map((shop) => shop.id) as [ShopId, ...ShopId[]];
  */
 export const SHOPS_ALWAYS_REDUCED: ReadonlySet<ShopId> = new Set<ShopId>(["malta-nutrition"]);
 
+/**
+ * Shops that use sale posters as product pictures, with a price and free gifts
+ * drawn on them. Another shop's picture of the same product is used first.
+ */
+export const SHOPS_WITH_POSTERS: ReadonlySet<ShopId> = new Set<ShopId>(["j-supps"]);
+
 /** Throws for an id that is not in SHOPS, which only untyped input can cause. */
 export function shopById(id: ShopId): Shop {
   const shop = SHOPS.find((candidate) => candidate.id === id);

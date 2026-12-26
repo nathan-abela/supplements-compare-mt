@@ -3,7 +3,7 @@ import type { CategoryId } from "./categories.ts";
 import { flavourKey, flavourName } from "./flavours.ts";
 import { isOnImageNetwork, thumbnailUrl } from "./images.ts";
 import type { Bundle, Offer, ShopSnapshot } from "./offer-schema.ts";
-import { listingKey, SHOP_IDS, SHOPS_ALWAYS_REDUCED } from "./shops.ts";
+import { listingKey, SHOP_IDS, SHOPS_ALWAYS_REDUCED, SHOPS_WITH_POSTERS } from "./shops.ts";
 import type { ShopId } from "./shops.ts";
 import { slugify } from "./slug.ts";
 import { titleWordsOf } from "./text-search.ts";
@@ -326,6 +326,12 @@ function flavoursOf(offers: Offer[], productKey: string): string[] {
     .sort((a, b) => a.localeCompare(b));
 }
 
+/** The listings to take a picture from, those that may show a poster last. */
+function byPicture(offers: Offer[]): Offer[] {
+  const mayBePoster = (offer: Offer): number => Number(SHOPS_WITH_POSTERS.has(offer.shop));
+  return offers.toSorted((a, b) => mayBePoster(a) - mayBePoster(b));
+}
+
 /**
  * The picture of each flavour, from the listings that sell one flavour only.
  * Only a platform's image network is used: a product page shows a row of
@@ -338,7 +344,7 @@ function flavourPicturesOf(
 ): Record<string, string> | null {
   const names = new Map(flavours.map((name) => [flavourKey(name, productKey), name]));
   const pictures: Record<string, string> = {};
-  for (const { flavours: sold, imageUrl } of offers) {
+  for (const { flavours: sold, imageUrl } of byPicture(offers)) {
     const name = sold.length === 1 ? names.get(flavourKey(sold[0].name, productKey)) : undefined;
     if (name && imageUrl && isOnImageNetwork(imageUrl)) pictures[name] ??= imageUrl;
   }
@@ -391,7 +397,7 @@ function toProduct(
 
 /** A picture on an image network when any listing has one, else one a shop serves itself. */
 function pictureOf(offers: Offer[]): string | null {
-  const pictures = offers.map((offer) => offer.imageUrl);
+  const pictures = byPicture(offers).map((offer) => offer.imageUrl);
   return (
     pictures.find((picture) => isOnImageNetwork(picture)) ??
     pictures.find((picture) => thumbnailUrl(picture, 1)) ??

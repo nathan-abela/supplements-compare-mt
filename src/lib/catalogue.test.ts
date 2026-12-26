@@ -212,6 +212,17 @@ describe("buildCatalogue on flavours", () => {
     });
   });
 
+  it("takes a poster shop's picture only when no other shop has one", () => {
+    const hazelnut = (shop: Offer["shop"], imageUrl: string): Offer =>
+      offer(shop, 6325, { flavours: [{ name: "Choco Hazelnut", inStock: true }], imageUrl });
+    const snapshots = [
+      snapshot("j-supps", "2026-12-23", [hazelnut("j-supps", `${CDN}/poster.jpg`)]),
+      snapshot("prime-health", "2026-12-23", [hazelnut("prime-health", `${CDN}/tub.jpg`)]),
+    ];
+    expect(buildCatalogue(snapshots).products[0].imageUrl).toBe(`${CDN}/tub.jpg`);
+    expect(buildCatalogue(snapshots.slice(0, 1)).products[0].imageUrl).toBe(`${CDN}/poster.jpg`);
+  });
+
   it("leaves flavour pictures out when they are all the same picture", () => {
     const pictures = picturesOf(
       flavoured("Chocolate", `${CDN}/tub.jpg`),

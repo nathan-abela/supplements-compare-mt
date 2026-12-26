@@ -50,6 +50,7 @@ const PACK_FLAVOURS: Record<string, Record<string, string[]>> = {
       "Chiquita Strawberry Banana",
       "Chiquita Strawberry Banana Milkshake",
     ],
+    "Chocolate Hazelnut": ["Chocolate Hazelnut (Choco Bueno)"],
     "Chocolate Milkshake": ["Chocolate"],
     "Strawberry Milkshake": ["Strawberry"],
     "Vanilla Ice Cream": ["Vanilla"],
