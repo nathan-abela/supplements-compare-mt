@@ -14,6 +14,7 @@ const config = defineConfig({
     options: { typeAware: true, typeCheck: true },
   },
   fmt: { ignorePatterns: ["src/routeTree.gen.ts", "design/**", "design.md", "data/**"] },
+  staged: { "*": "vp check --fix" },
   resolve: { tsconfigPaths: true },
   plugins: [
     tailwindcss(),

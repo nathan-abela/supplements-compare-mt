@@ -17,6 +17,8 @@ A static site that compares gym supplement prices across Maltese online shops, w
 
 Run `pnpm check`, `pnpm test run` and `pnpm build` before calling a change done.
 
+A pre-commit hook, `.vite-hooks/pre-commit`, formats, lints and typechecks the staged files. `pnpm install` turns it on.
+
 `pnpm crawl` and `pnpm normalise` take shop ids from `src/lib/model/shops.ts` and run on every shop when none is given, ex. `pnpm crawl j-supps boost`.
 
 ## Layout
