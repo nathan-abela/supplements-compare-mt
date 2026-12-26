@@ -7,6 +7,9 @@
  * "@", ex. "abe @drinks" for the can and "abe @weight" for the powder.
  */
 export const NAME_ALIASES: Record<string, Record<string, string>> = {
+  amix: {
+    "creatine monohydrate free": "creatine monohydrate",
+  },
   "applied-nutrition": {
     "abe @weight": "abe preworkout",
     "abe energy @weight": "abe preworkout",
@@ -102,6 +105,7 @@ export const NAME_ALIASES: Record<string, Record<string, string>> = {
 
     "critical mass @2-4kg": "critical mass professional",
     "critical mass gainer @2-4kg": "critical mass professional",
+    "critical mass @6kg": "critical mass original",
     "critical mass high calorie gainer": "critical mass original",
     "critical mass lean mass gainer": "critical mass professional",
     "critical mass profes": "critical mass professional",
@@ -158,6 +162,7 @@ export const NAME_ALIASES: Record<string, Record<string, string>> = {
     "hydration electrolytes tablets": "hydration electrolyte tablets",
     "electrolytes @20-count": "hydration electrolyte tablets",
     "hydration orange": "hydration electrolyte tablets",
+    "hydration electrolyte 7 vitamin sticks": "hydration electrolyte 7 stick",
     "l carnitine liquid 3000 pbl rberry": "liquid l carnitine 3000",
     "protein shake @1-drink-500ml": "high protein shake",
     "sea moss vitamin b12120capsules": "sea moss vitamin b12",
@@ -165,6 +170,9 @@ export const NAME_ALIASES: Record<string, Record<string, string>> = {
     "tri magnesium lime200mg": "tri magnesium",
     "velocity fuel energy gel variety pack bx6gel":
       "velocity fuel energy gel variety pack box of 6 gel",
+  },
+  bigman: {
+    "iso hydro 900": "iso hydro",
   },
   "5-nutrition": {
     "5150 legendary series preworkout": "5150 preworkout",

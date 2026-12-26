@@ -123,6 +123,8 @@ const BARE_MULTIPLIER = new RegExp(
 const BAR_WORD = /\bbars?\b/;
 const DRINK_WORD = /\b(?:cans?|bottles?|rtd|drinks?|shots?|waters?|kombucha|tea)\b/;
 const GEL_WORD = /\bgels?\b/;
+/** A tub with extra in it, ex. "900+100 gr" or "500g + 250 g FREE". Only at the end, since elsewhere it is a gift. */
+const WITH_EXTRA = /(?<![\w.])(\d+)\s*(?:gr?)?\s*\+\s*(\d+)\s*gr?(?:\s*(?:free|extra))?\s*$/;
 /** Product names that look like a size, ex. Applied Nutrition's "Pump 3G". */
 const NAMES_LIKE_SIZES = /\bpump 3g\b/g;
 /** A weight followed by a nutrient word is a serving fact up to this size, ex. "35g protein". */
@@ -153,6 +155,7 @@ function normalise(text: string): string {
     .replace(/(\d),(\d{3})(?!\d)/g, "$1$2")
     .replace(/(\d),(\d)/g, "$1.$2")
     .replace(GLUED_MEASURE, "$1 ")
+    .replace(WITH_EXTRA, (_, tub: string, extra: string) => `${Number(tub) + Number(extra)}g`)
     .replace(NAMES_LIKE_SIZES, (name) => " ".repeat(name.length));
 }
 

@@ -29,7 +29,7 @@ const PM_SUBTYPES: Record<string, Rule> = {
   creatine: ["creatine", null],
   preworkout: ["pre-workout", null],
   "amino acids": ["amino-acids", null],
-  "postworkout recovery": ["amino-acids", null],
+  "postworkout recovery": ["endurance", null],
   "energy & endurance": ["endurance", null],
   endurance: ["endurance", null],
   "protein bars": ["bars-snacks", "bar"],

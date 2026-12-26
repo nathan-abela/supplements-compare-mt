@@ -48,6 +48,20 @@ describe("weights", () => {
   });
 });
 
+describe("a tub with extra in it", () => {
+  it("adds the extra to the tub", () => {
+    expect(parsePackSize("ISO HYDRO 900+100 gr")?.size.amount).toBe(1000);
+    expect(parsePackSize("Creatine 500g + 250 g FREE")).toMatchObject({
+      size: { amount: 750 },
+      flags: [],
+    });
+  });
+
+  it("leaves a gift of something else out", () => {
+    expect(parsePackSize("Whey 900g + 300g creatine")?.size.amount).toBe(900);
+  });
+});
+
 describe("counts", () => {
   it.each<[string, Expected]>([
     ["Creatine 3000 - 120 caps", ["count", 120]],

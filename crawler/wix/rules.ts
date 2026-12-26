@@ -49,7 +49,7 @@ const TOP_SUPPLEMENTS_TITLES: [pattern: RegExp, rule: Exclude<Rule, "skip">][] =
   [/pre-?work ?out|nitric oxide/i, ["pre-workout", null]],
   [/\bcrea\b/i, ["creatine", null]],
   [/gainer|gain mass|furiux mass|mega mass 4000/i, ["protein", "powder"]],
-  [/protein|whey|casein|peptibeef|vegan (?:80|pro)\b/i, ["protein", "powder"]],
+  [/protein|whey|casein|peptibeef|iso hydro|vegan (?:80|pro)\b/i, ["protein", "powder"]],
   [/vitargo|maltox|glycodex|isotonic|caffeine/i, ["endurance", null]],
   [
     /burn|thermocore|lipidrol|carni|\bcla\b|carb blocker|slim|diuretic|max ?cut|max shape|diet fuel/i,
