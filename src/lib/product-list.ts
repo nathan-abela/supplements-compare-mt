@@ -129,26 +129,6 @@ export function lowestCostKey(rows: ListRow[]): string | null {
 }
 
 /**
- * True when every word of the text is in the product's brand or name, is its
- * pack size, ex. "2kg", or is in one of its flavours. Words of two flavours do
- * not add up to a match. Case is ignored.
- */
-export function matchesSearch(product: Product, text: string): boolean {
-  const { brand, name, packSize, form, flavours } = product;
-  const title = `${brand ?? ""} ${name}`.toLowerCase();
-  const size = packSize ? formatPackSize(packSize, form).toLowerCase().split(" ") : [];
-  const rest = text
-    .toLowerCase()
-    .split(/\s+/)
-    .filter((word) => !title.includes(word) && !size.includes(word));
-  if (rest.length === 0) return true;
-  return flavours.some((flavour) => {
-    const lowered = flavour.toLowerCase();
-    return rest.every((word) => lowered.includes(word));
-  });
-}
-
-/**
  * The products sold on the shop page a pasted link points to, whatever their
  * category. Empty when that page is not in the catalogue. Null when the text is
  * not a link to a known shop, so it is to be searched as words.

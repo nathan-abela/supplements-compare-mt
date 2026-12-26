@@ -179,10 +179,10 @@ function ProductView({
     () => sizeRows(catalogue.products, product, amount),
     [catalogue.products, product, amount],
   );
-  const bundles = useMemo(
-    () => bundlesWith(priceBundles(catalogue), product.key),
-    [catalogue, product.key],
-  );
+  const bundles = useMemo(() => {
+    const keys = sizesOf(catalogue.products, product).map(({ key }) => key);
+    return bundlesWith(priceBundles(catalogue), new Set([product.key, ...keys]));
+  }, [catalogue, product]);
   const isUltra = useMediaQuery("(min-width: 150rem)");
 
   return (

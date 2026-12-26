@@ -1,16 +1,17 @@
+import { linesFound } from "./bundles.ts";
 import type { PricedBundle } from "./bundles.ts";
 import type { Product } from "./catalogue.ts";
 import { CATEGORIES } from "./categories.ts";
 import type { CategoryId } from "./categories.ts";
 import { brandSlug } from "./list-filters.ts";
 import type { ActiveFilter, FilterOption } from "./list-filters.ts";
-import { matchesSearch } from "./product-list.ts";
 import { SHOPS, shopById } from "./shops.ts";
 import type { ShopId } from "./shops.ts";
+import { parseQuery } from "./text-search.ts";
 
 /** What the visitor narrowed the bundles down to. Empty lists filter nothing. */
 export interface BundleFilters {
-  /** Categories of the items inside. */
+  /** Categories of the items inside. A bundle needs all of them. */
   contains: CategoryId[];
   shops: ShopId[];
   /** Brand slugs of the items inside, see `brandSlug`. */
@@ -31,48 +32,37 @@ export interface SearchedBundle {
   products: Product[];
 }
 
-function hasWords(text: string, words: string[]): boolean {
-  const lower = text.toLowerCase();
-  return words.every((word) => lower.includes(word));
-}
-
-/**
- * The bundles a search finds: by the title, which keeps every product inside,
- * or by an item, which keeps only the ones found. No text finds every bundle.
- */
+/** The bundles a search finds, each with the products `linesFound` keeps. No text finds every bundle. */
 export function searchedBundles(priced: PricedBundle[], text = ""): SearchedBundle[] {
-  const words = text.toLowerCase().split(/\s+/).filter(Boolean);
+  const query = parseQuery(text);
   return priced.flatMap((candidate) => {
-    const isNamed = hasWords(candidate.bundle.title, words);
-    const lines = isNamed
-      ? candidate.lines
-      : candidate.lines.filter(({ product, label }) =>
-          product ? matchesSearch(product, text) : hasWords(label, words),
-        );
-    if (!isNamed && lines.length === 0) return [];
+    const lines = linesFound(candidate, query);
+    if (!lines) return [];
     return [{ priced: candidate, products: lines.flatMap(({ product }) => product ?? []) }];
   });
 }
 
 /**
- * The bundles that pass every filter. One item has to pass both Contains and
- * Brand, so pre-workout by Applied Nutrition does not find a bundle with its
- * whey and another brand's pre-workout.
+ * The bundles that pass every filter. Every category in Contains needs an item
+ * of its own, so protein and creatine finds the bundles that hold both. That
+ * item also has to pass Brand, so pre-workout by Applied Nutrition does not find
+ * a bundle with its whey and another brand's pre-workout.
  */
 export function filterBundles(
   searched: SearchedBundle[],
   { contains, shops, brands, inStock }: BundleFilters,
 ): SearchedBundle[] {
-  const isAboutItems = contains.length > 0 || brands.length > 0;
-  const passes = (product: Product): boolean =>
-    (contains.length === 0 || contains.some((id) => id === product.category)) &&
-    (brands.length === 0 || brands.includes(brandSlug(product) ?? ""));
-  return searched.filter(
-    ({ priced: { bundle }, products }) =>
+  const isOfBrand = (product: Product): boolean =>
+    brands.length === 0 || brands.includes(brandSlug(product) ?? "");
+  return searched.filter(({ priced: { bundle }, products }) => {
+    const ofBrand = products.filter(isOfBrand);
+    return (
       (shops.length === 0 || shops.includes(bundle.shop)) &&
       (!inStock || bundle.inStock) &&
-      (!isAboutItems || products.some(passes)),
-  );
+      (brands.length === 0 || ofBrand.length > 0) &&
+      contains.every((id) => ofBrand.some((product) => product.category === id))
+    );
+  });
 }
 
 /** Every group's choices, counted in bundles with the other groups' filters applied. */
@@ -110,7 +100,7 @@ export function bundleFacets(
     contains: CATEGORIES.filter(({ id }) => categories.has(id)).map(({ id, label }) => ({
       id,
       label,
-      count: count({ contains: [id] }),
+      count: count({ contains: [...new Set([...filters.contains, id])] }),
     })),
     shops: SHOPS.filter(({ id }) => shops.has(id) || filters.shops.includes(id))
       .map(({ id, name }) => ({ id, label: name, count: count({ shops: [id] }) }))

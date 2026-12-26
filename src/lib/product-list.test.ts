@@ -5,7 +5,6 @@ import {
   flavourNote,
   foldSizes,
   lowestCostKey,
-  matchesSearch,
   productsByLink,
   rankedFamily,
   salePercent,
@@ -99,25 +98,6 @@ describe("lowestCostKey", () => {
     });
     expect(lowestCostKey(toRows([soldOut, TUB_500, TUB_300], "weight", 1000))).toBe("tub-500");
     expect(lowestCostKey(toRows([UNSIZED], "weight", 1000))).toBeNull();
-  });
-});
-
-describe("matchesSearch", () => {
-  it("wants every word, in the brand or the name, in any case", () => {
-    const whey = product("whey", 6325, { name: "Critical Whey" });
-    expect(matchesSearch(whey, "applied whey")).toBe(true);
-    expect(matchesSearch(whey, "CRIT")).toBe(true);
-    expect(matchesSearch(whey, "whey isolate")).toBe(false);
-  });
-
-  it("finds a product by its size and by one of its flavours", () => {
-    const whey = product("whey", 6325, {
-      name: "Critical Whey",
-      flavours: ["Vanilla Ice Cream", "Chocolate"],
-    });
-    expect(matchesSearch(whey, "critical whey vanilla 500g")).toBe(true);
-    expect(matchesSearch(whey, "whey 50g")).toBe(false);
-    expect(matchesSearch(whey, "whey vanilla chocolate")).toBe(false);
   });
 });
 

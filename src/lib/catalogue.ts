@@ -5,6 +5,7 @@ import type { Bundle, Offer, ShopSnapshot } from "./offer-schema.ts";
 import { listingKey, SHOP_IDS, SHOPS_ALWAYS_REDUCED } from "./shops.ts";
 import type { ShopId } from "./shops.ts";
 import { slugify } from "./slug.ts";
+import { titleWordsOf } from "./text-search.ts";
 import { packSizeSlug } from "./units.ts";
 import type { Form, PackSize, PackSizeFlag } from "./units.ts";
 
@@ -53,6 +54,10 @@ export interface Product {
   packSize: PackSize | null;
   /** Every flavour any shop lists, in alphabetical order. */
   flavours: string[];
+  /** The flavours that are out of stock at every shop. Left out when there are none. */
+  soldOutFlavours?: string[];
+  /** Words only the shops' titles have, for the search, see `titleWordsOf`. Left out when there are none. */
+  titleWords?: string;
   /** A shop's picture that may be loaded, see `thumbnailUrl`. */
   imageUrl: string | null;
   /** One entry per shop, the cheapest shop with stock first. */
@@ -371,14 +376,24 @@ function toProduct(
   const slug = nameSlug(first, key);
   const titles = familyTitles.length > 0 ? familyTitles : offers.map((offer) => offer.title);
   const flavours = flavoursOf(offers);
+  const soldOutFlavours = flavourPricesOf(offers, flavours)
+    .filter((flavour) => !flavour.inStock)
+    .map((flavour) => flavour.name);
+  const name = slug ? displayName(slug, titles, elsewhere) : first.title.trim();
+  const titleWords = titleWordsOf(
+    offers.map((offer) => offer.title),
+    [first.brand, name, ...flavours],
+  );
   return {
     key,
     brand: first.brand,
-    name: slug ? displayName(slug, titles, elsewhere) : first.title.trim(),
+    name,
     category: mostCommon(offers.map((offer) => offer.category)),
     form: mostCommon(offers.map((offer) => offer.form)),
     packSize: isDoubtful(first) ? null : first.packSize,
     flavours,
+    ...(soldOutFlavours.length > 0 && { soldOutFlavours }),
+    ...(titleWords && { titleWords }),
     imageUrl: pictureOf(offers),
     shops: toShopPrices(offers, flavours),
     offerCount: offers.length,

@@ -84,6 +84,11 @@ describe("searchedBundles", () => {
     expect(titles(search("shaker"))).toEqual(["Junkie"]);
   });
 
+  it("finds a bundle whose items have the words between them", () => {
+    expect(titles(search("whey and total war"))).toEqual(["Mixed"]);
+    expect(titles(search("whey creatine"))).toEqual([]);
+  });
+
   it("finds every bundle without a search, also one with unknown contents", () => {
     expect(all).toHaveLength(4);
   });
@@ -98,6 +103,11 @@ describe("filterBundles", () => {
     ]);
   });
 
+  it("wants an item for every category ticked", () => {
+    expect(filter({ contains: ["pre-workout", "protein"] })).toEqual(["Mixed", "Sold out"]);
+    expect(filter({ contains: ["pre-workout", "protein"], brands: ["redcon1"] })).toEqual([]);
+  });
+
   it("looks only at the items the search found", () => {
     expect(filter({ contains: ["protein"] }, search("abe"))).toEqual([]);
   });
@@ -109,11 +119,11 @@ describe("filterBundles", () => {
 });
 
 describe("bundleFacets", () => {
-  it("counts a group's choices without its own filter", () => {
+  it("counts a category together with the ones already ticked", () => {
     const facets = bundleFacets(all, all, { ...NO_BUNDLE_FILTERS, contains: ["protein"] });
     expect(facets.contains.map(({ id, count }) => [id, count])).toEqual([
       ["protein", 2],
-      ["pre-workout", 3],
+      ["pre-workout", 2],
     ]);
     expect(facets.brands.map(({ id, count }) => [id, count])).toEqual([["applied-nutrition", 2]]);
     expect(facets.shops).toEqual([{ id: "j-supps", label: "J Supps Malta", count: 2 }]);

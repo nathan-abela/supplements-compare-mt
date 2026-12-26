@@ -30,6 +30,7 @@ import { useIsClient } from "#/hooks/use-is-client";
 import { useMediaQuery } from "#/hooks/use-media-query";
 import { bundleByLink, priceBundles, searchBundles } from "#/lib/bundles";
 import type { Product } from "#/lib/catalogue";
+import { CATEGORIES } from "#/lib/categories";
 import { formatDate } from "#/lib/dates";
 import {
   activeFilters,
@@ -53,16 +54,10 @@ import {
   sortValue,
 } from "#/lib/list-search";
 import type { ListSearch } from "#/lib/list-search";
-import {
-  foldSizes,
-  lowestCostKey,
-  matchesSearch,
-  productsByLink,
-  sortRows,
-  toRows,
-} from "#/lib/product-list";
+import { foldSizes, lowestCostKey, productsByLink, sortRows, toRows } from "#/lib/product-list";
 import { shopByUrl } from "#/lib/shops";
 import { pageMeta } from "#/lib/site";
+import { mainCategory, searchProducts } from "#/lib/text-search";
 import { loadCatalogue } from "#/load-catalogue";
 
 export const Route = createFileRoute("/")({
@@ -79,6 +74,13 @@ export const Route = createFileRoute("/")({
 
 function plural(count: number, noun: string): string {
   return `${count.toLocaleString("en")} ${noun}${count === 1 ? "" : "s"}`;
+}
+
+/** Another category that has results for the search, and how many. */
+interface Elsewhere {
+  id: ListSearch["cat"];
+  label: string;
+  count: number;
 }
 
 const PENDING_ROWS = Array.from({ length: 12 }, (_, index) => index);
@@ -158,20 +160,32 @@ function ListPage(): React.ReactNode {
   const sort = resolveSort(search.sort, family);
   const view = isPhone ? "list" : (search.view ?? "list");
 
-  const searched = useMemo(
-    () => (q && !linked ? inCategory.filter((product) => matchesSearch(product, q)) : inCategory),
-    [inCategory, linked, q],
+  /** What the search finds in every category. Null without one, and for a link. */
+  const result = useMemo(
+    () => (q && !linked ? searchProducts(products, q) : null),
+    [products, linked, q],
   );
+  const searched = useMemo(() => {
+    if (!result) return inCategory;
+    const found = new Set(result.products);
+    return inCategory.filter((product) => found.has(product));
+  }, [inCategory, result]);
   const facets = useMemo(
     () => filterFacets(searched, filters, family),
     [searched, filters, family],
   );
-  /** How many rows the search has in every category, when that is more than this one has. */
-  const everywhere = useMemo(() => {
-    if (!q || linked || cat === ALL_CATEGORIES) return 0;
-    const matches = rowCount(products.filter((product) => matchesSearch(product, q)));
-    return matches > rowCount(searched) ? matches : 0;
-  }, [q, linked, cat, products, searched]);
+  /** Where the search has more rows than here: the category most of them are in, then every category. */
+  const elsewhere = useMemo((): Elsewhere[] => {
+    if (!result || cat === ALL_CATEGORIES) return [];
+    const matches = rowCount(result.products);
+    if (matches <= rowCount(searched)) return [];
+    const everywhere: Elsewhere = { id: ALL_CATEGORIES, label: "all categories", count: matches };
+    const main = mainCategory(result.products);
+    const category = CATEGORIES.find(({ id }) => id === main && id !== cat);
+    if (!category) return [everywhere];
+    const count = rowCount(result.products.filter((product) => product.category === main));
+    return count === matches ? [{ ...category, count }] : [{ ...category, count }, everywhere];
+  }, [result, cat, searched]);
   /** A whole category has too many bundles to be of use, so the list has to be about something first. */
   const showsBundles = !linked && (Boolean(q) || filters.brands.length > 0);
   const bundles = useMemo(
@@ -203,8 +217,8 @@ function ListPage(): React.ReactNode {
   const update = (changes: Partial<ListSearch>): void => {
     void navigate({ search: (previous) => ({ ...previous, ...changes }), replace: true });
   };
-  const searchEverywhere = (): void => {
-    void navigate({ search: { cat: ALL_CATEGORIES, q, view: search.view } });
+  const searchIn = (id: ListSearch["cat"]): void => {
+    void navigate({ search: { cat: id, q, view: search.view } });
   };
   const setFilters = (next: ListFilters): void => update(filtersToSearch(next));
   const clearFilters = (): void => setFilters(NO_FILTERS);
@@ -224,7 +238,8 @@ function ListPage(): React.ReactNode {
   if (linkedBundle) {
     return <Navigate to="/b/$id" params={{ id: linkedBundle.id }} replace />;
   }
-  const summary = `${found} · ${plural(offers, "offer")} · checked ${formatDate(checkedAt)}`;
+  const matches = result && !result.isExact ? `No exact match, ${found} close` : found;
+  const summary = `${matches} · ${plural(offers, "offer")} · checked ${formatDate(checkedAt)}`;
   const groups = (
     <FilterGroups facets={facets} filters={filters} family={family} onChange={setFilters} />
   );
@@ -264,14 +279,19 @@ function ListPage(): React.ReactNode {
         <FiltersButton count={active.length} onClick={() => setSheetCategory(cat)} />
       </ListToolbar>
       <ActiveFilters active={active} onChange={setFilters} />
-      {everywhere > 0 && (rows.length > 0 || active.length > 0) && (
-        <button
-          type="button"
-          className="mb-2 flex h-8 items-center rounded-sm font-medium text-link outline-none select-none focus-visible:ring-2 focus-visible:ring-ring touch:h-11"
-          onClick={searchEverywhere}
-        >
-          {plural(everywhere, "product")} in all categories
-        </button>
+      {elsewhere.length > 0 && (rows.length > 0 || active.length > 0) && (
+        <div className="mb-2 flex flex-wrap gap-x-5">
+          {elsewhere.map(({ id, label, count }) => (
+            <button
+              key={id}
+              type="button"
+              className="flex h-8 cursor-pointer items-center rounded-sm font-medium text-link outline-none select-none focus-visible:ring-2 focus-visible:ring-ring touch:h-11"
+              onClick={() => searchIn(id)}
+            >
+              {plural(count, "product")} in {label}
+            </button>
+          ))}
+        </div>
       )}
       {bundleMatches.length > 0 && <BundleMatches matches={bundleMatches} />}
       {rows.length > 0 && view === "list" && (
@@ -294,17 +314,30 @@ function ListPage(): React.ReactNode {
             {isUnknownLink && <EmptyDescription>{linkShop?.name}</EmptyDescription>}
           </EmptyHeader>
           <EmptyContent>
-            {active.length === 0 ? (
+            {active.length === 0 && elsewhere.length > 0 && (
+              <div className="flex flex-wrap justify-center gap-2">
+                {elsewhere.map(({ id, label, count }) => (
+                  <Button
+                    key={id}
+                    variant="outline"
+                    className="touch:h-11 touch:px-4"
+                    onClick={() => searchIn(id)}
+                  >
+                    Show {count.toLocaleString("en")} in {label}
+                  </Button>
+                ))}
+              </div>
+            )}
+            {active.length === 0 && elsewhere.length === 0 && (
               <Button
                 variant="outline"
                 className="touch:h-11 touch:px-4"
-                onClick={everywhere > 0 ? searchEverywhere : () => update({ q: undefined })}
+                onClick={() => update({ q: undefined })}
               >
-                {everywhere > 0
-                  ? `Show ${plural(everywhere, "product")} in all categories`
-                  : "Clear search"}
+                Clear search
               </Button>
-            ) : (
+            )}
+            {active.length > 0 && (
               <Button
                 variant="outline"
                 className="max-w-full touch:h-11 touch:px-4"

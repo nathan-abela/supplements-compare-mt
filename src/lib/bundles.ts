@@ -1,10 +1,20 @@
-import { unitPriceCents } from "./amount.ts";
+import { compareByCost, planFor, unitPriceCents } from "./amount.ts";
+import type { Plan } from "./amount.ts";
 import type { Catalogue, Product, ShopPrice } from "./catalogue.ts";
 import type { Bundle } from "./offer-schema.ts";
 import { sizeLabel } from "./product-list.ts";
 import { listingKey } from "./shops.ts";
 import type { ShopId } from "./shops.ts";
+import { matchesQuery, parseQuery, textHasWord } from "./text-search.ts";
+import type { SearchQuery } from "./text-search.ts";
 import type { PackSize } from "./units.ts";
+
+/** The same amount of an item bought in another pack size. */
+export interface OtherSize {
+  product: Product;
+  price: ShopPrice;
+  plan: Plan;
+}
 
 /** One line of a bundle's receipt. */
 export interface BundleLine {
@@ -19,8 +29,16 @@ export interface BundleLine {
   impliedCents: number | null;
   /** Quantity times the single price, in cents. */
   lineCents: number | null;
+  /** Whether the bundle's shop has the item in stock on its own. */
+  isSingleInStock: boolean;
   /** Another shop's listing that is in stock and asks less than the single price. Null when none does. */
   cheaper: ShopPrice | null;
+  /**
+   * Another pack size, at any shop with stock, that gives at least as much for
+   * less than the line costs at its cheapest shop, ex. one 1kg tub for four of
+   * 250g. Null when none does.
+   */
+  otherSize: OtherSize | null;
 }
 
 /** A bundle set against buying its items one by one at the same shop. */
@@ -35,8 +53,8 @@ export interface PricedBundle {
   /** The saving as a share of the singles total, in whole percent. */
   savingPercent: number | null;
   /**
-   * The singles total with each item bought at its cheapest shop, in cents.
-   * Equal to `singlesCents` when no other shop asks less for any item.
+   * The singles total with each item bought at its cheapest shop and in its
+   * cheapest pack size, in cents. Equal to `singlesCents` when nothing is cheaper.
    */
   anywhereCents: number | null;
 }
@@ -47,14 +65,44 @@ function nameOf(product: Product): string {
   return [product.name, !isSingle && sizeLabel(product)].filter(Boolean).join(" ");
 }
 
+/** Bars and drinks are left out: a box is the same item, and a 40g and an 85g bar are not. */
+const SIZED_FAMILIES: ReadonlySet<PackSize["family"]> = new Set(["weight", "count", "volume"]);
+
+/** What a product's pack sizes have in common. Null for a product whose sizes cannot stand in for each other. */
+function sizeGroup({ brand, name, packSize }: Product): string | null {
+  if (!brand || !packSize || !SIZED_FAMILIES.has(packSize.family)) return null;
+  return `${packSize.family} ${brand} ${name.toLowerCase()}`;
+}
+
+function cheapestSizeFor(
+  product: Product,
+  quantity: number,
+  sizes: Product[],
+  underCents: number,
+): OtherSize | null {
+  const wanted = quantity * (product.packSize?.amount ?? 0);
+  const [cheapest] = sizes
+    .flatMap((size) => {
+      const [price] = size.shops;
+      if (size.key === product.key || !size.packSize || !price.inStock) return [];
+      return [
+        { product: size, price, plan: planFor(size.packSize.amount, price.priceCents, wanted) },
+      ];
+    })
+    .sort((a, b) => compareByCost(a.plan, b.plan));
+  return cheapest && cheapest.plan.costCents < underCents ? cheapest : null;
+}
+
 function priceBundle(
   bundle: Bundle,
   products: Map<string, Product>,
+  sizes: Map<string | null, Product[]>,
   productKeys: Catalogue["productKeys"],
 ): PricedBundle {
   const found = bundle.items.map((item) => {
     const product = (item.offerId && products.get(productKeys[item.offerId])) || null;
-    const single = product?.shops.find((price) => price.shop === bundle.shop)?.priceCents ?? null;
+    const own = product?.shops.find((price) => price.shop === bundle.shop);
+    const single = own?.priceCents ?? null;
     const cheaper =
       (single !== null &&
         product?.shops
@@ -63,16 +111,35 @@ function priceBundle(
           )
           .toSorted((a, b) => a.priceCents - b.priceCents)[0]) ||
       null;
-    return { item, product: single === null ? null : product, single, cheaper };
+    const group = product && sizeGroup(product);
+    const otherSize =
+      product && group && single !== null
+        ? cheapestSizeFor(
+            product,
+            item.quantity,
+            sizes.get(group) ?? [],
+            item.quantity * (cheaper?.priceCents ?? single),
+          )
+        : null;
+    return {
+      item,
+      product: single === null ? null : product,
+      single,
+      isSingleInStock: own?.inStock ?? false,
+      cheaper,
+      otherSize,
+    };
   });
   const singles = found.reduce((sum, { item, single }) => sum + item.quantity * (single ?? 0), 0);
   const saving = singles - bundle.priceCents;
   const isCompared = saving > 0 || found.every(({ single }) => single !== null);
   const anywhere = found.reduce(
-    (sum, { item, single, cheaper }) => sum + item.quantity * (cheaper?.priceCents ?? single ?? 0),
+    (sum, { item, single, cheaper, otherSize }) =>
+      sum + (otherSize?.plan.costCents ?? item.quantity * (cheaper?.priceCents ?? single ?? 0)),
     0,
   );
-  const lines = found.map(({ item, product, single, cheaper }) => ({
+  const lines = found.map(({ item, product, single, ...rest }) => ({
+    ...rest,
     quantity: item.quantity,
     label: product ? nameOf(product) : item.label,
     product,
@@ -80,7 +147,6 @@ function priceBundle(
     impliedCents:
       single === null || !isCompared ? null : Math.round((single * bundle.priceCents) / singles),
     lineCents: single === null ? null : item.quantity * single,
-    cheaper,
   }));
   if (!isCompared || singles === 0) {
     return {
@@ -111,7 +177,8 @@ function priceBundle(
  */
 export function priceBundles({ bundles, products, productKeys }: Catalogue): PricedBundle[] {
   const byKey = new Map(products.map((product) => [product.key, product]));
-  return bundles.map((bundle) => priceBundle(bundle, byKey, productKeys));
+  const sizes = Map.groupBy(products, sizeGroup);
+  return bundles.map((bundle) => priceBundle(bundle, byKey, sizes, productKeys));
 }
 
 export const BUNDLE_SORT_KEYS = ["saving", "percent", "singles", "price", "name"] as const;
@@ -159,11 +226,41 @@ export function compareBundles({
 /** Buyable bundles first, then the biggest saving in euro, then bundles whose contents are not known, by title. */
 export const bySaving = compareBundles(DEFAULT_BUNDLE_SORT);
 
-/** The bundles that hold a product, the biggest saving first. */
-export function bundlesWith(priced: PricedBundle[], productKey: string): PricedBundle[] {
+/** The bundles that hold any of the products, ex. a tub in each of its sizes, the biggest saving first. */
+export function bundlesWith(
+  priced: PricedBundle[],
+  productKeys: ReadonlySet<string>,
+): PricedBundle[] {
   return priced
-    .filter(({ lines }) => lines.some((line) => line.product?.key === productKey))
+    .filter(({ lines }) => lines.some(({ product }) => product && productKeys.has(product.key)))
     .sort(bySaving);
+}
+
+/**
+ * The lines of a bundle a search is about, or null when it is not found. A
+ * title with every word keeps every line. Otherwise the lines that have every
+ * word on their own are kept, and failing that the words may be spread over the
+ * title and the lines, ex. "whey and creatine".
+ */
+export function linesFound(
+  { bundle, lines }: PricedBundle,
+  { words, amounts }: SearchQuery,
+): BundleLine[] | null {
+  const has = ({ product, label }: BundleLine, query: SearchQuery): boolean =>
+    product
+      ? matchesQuery(product, query)
+      : query.amounts.length === 0 && query.words.every((word) => textHasWord(label, word));
+  const parts = [
+    ...words.map((word) => ({ words: [word], amounts: [] })),
+    ...amounts.map((amount) => ({ words: [], amounts: [amount] })),
+  ];
+  const isInTitle = ({ words: [word] }: SearchQuery): boolean =>
+    word !== undefined && textHasWord(bundle.title, word);
+  if (parts.every(isInTitle)) return lines;
+  const whole = lines.filter((line) => has(line, { words, amounts }));
+  if (whole.length > 0) return whole;
+  const isSpread = parts.every((part) => isInTitle(part) || lines.some((line) => has(line, part)));
+  return isSpread ? lines.filter((line) => parts.some((part) => has(line, part))) : null;
 }
 
 /** The other bundles that hold any of a bundle's items, the biggest saving first. */
@@ -215,7 +312,7 @@ interface BundleSearch {
 
 /**
  * The buyable bundles that hold a product the search found, or that hold a
- * listed product and have every word in their title. Bundles that are mostly the
+ * listed product and have the words between them. Bundles that are mostly the
  * found items come first, since the price of one pack in a mixed bundle only
  * counts for who wants the rest too. Then the lowest unit price comes first.
  */
@@ -225,14 +322,10 @@ export function searchBundles(
 ): BundleMatch[] {
   const keys = new Set(found.map(({ key }) => key));
   const listedKeys = new Set(listed.map(({ key }) => key));
-  const words = text.toLowerCase().split(/\s+/);
-  const isNamed = ({ bundle, lines }: PricedBundle): boolean => {
-    const title = bundle.title.toLowerCase();
-    return (
-      words.every((word) => title.includes(word)) &&
-      lines.some(({ product }) => product && listedKeys.has(product.key))
-    );
-  };
+  const query = parseQuery(text);
+  const isNamed = (candidate: PricedBundle): boolean =>
+    candidate.lines.some(({ product }) => product && listedKeys.has(product.key)) &&
+    linesFound(candidate, query) !== null;
   return priced
     .filter(({ bundle }) => bundle.inStock && (shops.length === 0 || shops.includes(bundle.shop)))
     .flatMap((candidate) => {

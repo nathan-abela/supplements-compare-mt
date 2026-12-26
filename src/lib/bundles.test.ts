@@ -96,6 +96,20 @@ const priced = priceBundles(catalogue);
 const find = (handle: string) => priced.find(({ bundle: { id } }) => id === `j-supps:${handle}`);
 
 describe("priceBundles", () => {
+  it("says when the shop has an item out of stock on its own", () => {
+    const catalogueWithout = buildCatalogue([
+      {
+        shop: "j-supps",
+        checkedAt: "2026-12-23",
+        offers: [offer("creatine", 2000, { inStock: false })],
+        bundles: [
+          bundle("one", 1500, [{ offerId: "j-supps:creatine", label: "Creatine", quantity: 1 }]),
+        ],
+      },
+    ]);
+    expect(priceBundles(catalogueWithout)[0].lines[0].isSingleInStock).toBe(false);
+  });
+
   it("prices an item at the shop's cheapest listing of its product", () => {
     const twice = find("abe-twice");
     expect(twice?.singlesCents).toBe(5990);
@@ -115,6 +129,35 @@ describe("priceBundles", () => {
     expect(stack?.lines[1].cheaper).toBeNull();
     expect(stack?.singlesCents).toBe(4995);
     expect(stack?.anywhereCents).toBe(4500);
+  });
+
+  it("names another pack size that gives as much for less", () => {
+    const tub = (handle: string, priceCents: number, amount: number, inStock = true): Offer =>
+      offer(handle, priceCents, {
+        title: `Creatine Monohydrate ${amount}g`,
+        packSize: { family: "weight", amount },
+        productKey: `applied-nutrition-creatine-${amount}g`,
+        inStock,
+      });
+    const fourSmallTubs = (...others: Offer[]) =>
+      priceBundles(
+        buildCatalogue([
+          {
+            shop: "j-supps",
+            checkedAt: "2026-12-23",
+            offers: [tub("small", 1500, 200), ...others],
+            bundles: [
+              bundle("four", 4500, [{ offerId: "j-supps:small", label: "Creatine", quantity: 4 }]),
+            ],
+          },
+        ]),
+      )[0];
+    const beaten = fourSmallTubs(tub("big", 4000, 900));
+    expect(beaten.lines[0].otherSize?.plan).toMatchObject({ packs: 1, costCents: 4000 });
+    expect(beaten).toMatchObject({ singlesCents: 6000, savingCents: 1500, anywhereCents: 4000 });
+    // 700g is less than the bundle holds, so it takes two, and a tub out of stock is no way to buy it.
+    expect(fourSmallTubs(tub("less", 4000, 700)).lines[0].otherSize).toBeNull();
+    expect(fourSmallTubs(tub("gone", 100, 900, false)).lines[0].otherSize).toBeNull();
   });
 
   it("leaves an item the shop does not sell out of the singles total", () => {
@@ -211,10 +254,10 @@ describe("bundleByLink", () => {
 
 describe("bundlesWith", () => {
   it("finds the bundles that hold a product", () => {
-    expect(bundlesWith(priced, "j-supps:creatine").map(({ bundle: { title } }) => title)).toEqual([
-      "stack",
-    ]);
-    expect(bundlesWith(priced, ABE)).toHaveLength(5);
+    expect(
+      bundlesWith(priced, new Set(["j-supps:creatine"])).map(({ bundle: { title } }) => title),
+    ).toEqual(["stack"]);
+    expect(bundlesWith(priced, new Set([ABE]))).toHaveLength(5);
   });
 });
 
