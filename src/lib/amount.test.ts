@@ -3,6 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   AMOUNT_PRESETS,
   presetsFrom,
+  presetsIn,
   compareByCost,
   formatAmount,
   makeUp,
@@ -116,13 +117,21 @@ describe("makeUp", () => {
 
 describe("presetsFrom", () => {
   it("drops the amounts below the smallest pack, but for the nearest", () => {
-    expect(presetsFrom("weight", 1000)).toEqual([1000, 2000]);
-    expect(presetsFrom("weight", 900)).toEqual([500, 1000, 2000]);
-    expect(presetsFrom("weight", 2270)).toEqual([2000]);
+    expect(presetsFrom(AMOUNT_PRESETS.weight.presets, 1000)).toEqual([1000, 2000]);
+    expect(presetsFrom(AMOUNT_PRESETS.weight.presets, 900)).toEqual([500, 1000, 2000]);
+    expect(presetsFrom(AMOUNT_PRESETS.weight.presets, 2270)).toEqual([2000]);
   });
 
   it("keeps every amount for a pack smaller than all of them", () => {
-    expect(presetsFrom("weight", 150)).toEqual([250, 500, 1000, 2000]);
+    expect(presetsFrom(AMOUNT_PRESETS.weight.presets, 150)).toEqual([250, 500, 1000, 2000]);
+  });
+});
+
+describe("presetsIn", () => {
+  it("offers more than 2kg in protein only", () => {
+    expect(presetsIn("weight", "protein")).toEqual([250, 500, 1000, 2000, 4000, 6000]);
+    expect(presetsIn("weight", "creatine")).toEqual([250, 500, 1000, 2000]);
+    expect(presetsIn("bars", "protein")).toEqual([1, 12, 24]);
   });
 });
 

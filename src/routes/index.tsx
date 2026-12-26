@@ -28,6 +28,7 @@ import {
 import { Skeleton } from "#/components/ui/skeleton";
 import { useIsClient } from "#/hooks/use-is-client";
 import { useMediaQuery } from "#/hooks/use-media-query";
+import { presetsIn } from "#/lib/amount";
 import { bundleByLink, priceBundles, searchBundles } from "#/lib/bundles";
 import type { Product } from "#/lib/catalogue";
 import { CATEGORIES } from "#/lib/categories";
@@ -156,7 +157,8 @@ function ListPage(): React.ReactNode {
     () => (UNRANKED.has(cat) ? null : familyFor(inCategory, filters.forms)),
     [cat, inCategory, filters.forms],
   );
-  const amount = family ? resolveAmount(search.amount, family) : 0;
+  const presets = family ? presetsIn(family, cat) : [];
+  const amount = family ? resolveAmount(search.amount, family, presets) : 0;
   const sort = resolveSort(search.sort, family);
   const view = isPhone ? "list" : (search.view ?? "list");
 
@@ -269,6 +271,7 @@ function ListPage(): React.ReactNode {
         title={title}
         summary={summary}
         family={family}
+        presets={presets}
         amount={amount}
         sort={sort}
         view={view}

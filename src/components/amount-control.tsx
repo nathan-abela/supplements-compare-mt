@@ -1,5 +1,5 @@
 import { ToggleGroup, ToggleGroupItem } from "#/components/ui/toggle-group";
-import { AMOUNT_PRESETS, formatAmount } from "#/lib/amount";
+import { formatAmount } from "#/lib/amount";
 import type { UnitFamily } from "#/lib/units";
 
 /** Counts and drinks are bare numbers in the control. Their unit is named beside the figures. */
@@ -9,16 +9,16 @@ function presetLabel(preset: number, family: UnitFamily): string {
 
 interface AmountControlProps {
   family: UnitFamily;
-  /** The amounts to offer. The family's presets when left out. */
-  presets?: readonly number[];
+  /** The amounts to offer. */
+  presets: readonly number[];
   amount: number;
   onAmount: (amount: number) => void;
 }
 
-/** The amount every price on the screen is worked out for, as the family's presets. */
+/** The amount every price on the screen is worked out for. */
 export function AmountControl({
   family,
-  presets = AMOUNT_PRESETS[family].presets,
+  presets,
   amount,
   onAmount,
 }: AmountControlProps): React.ReactNode {

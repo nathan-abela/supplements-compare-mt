@@ -15,7 +15,7 @@ import { Empty, EmptyContent, EmptyHeader, EmptyTitle } from "#/components/ui/em
 import { Skeleton } from "#/components/ui/skeleton";
 import { useBackToList } from "#/hooks/use-back-to-list";
 import { useMediaQuery } from "#/hooks/use-media-query";
-import { presetsFrom } from "#/lib/amount";
+import { presetsFrom, presetsIn } from "#/lib/amount";
 import { bundlesWith, priceBundles } from "#/lib/bundles";
 import { CATEGORIES } from "#/lib/categories";
 import type { Catalogue, Product } from "#/lib/catalogue";
@@ -171,7 +171,7 @@ function ProductView({
   const presets = useMemo(() => {
     if (!packSize) return [];
     const smallest = sizesOf(catalogue.products, product)[0]?.packSize ?? packSize;
-    return presetsFrom(packSize.family, smallest.amount);
+    return presetsFrom(presetsIn(packSize.family, product.category), smallest.amount);
   }, [catalogue.products, product, packSize]);
   const amount = family ? resolveAmount(search.amount, family, presets) : 0;
   const shops = useMemo(() => shopRows(product, amount), [product, amount]);

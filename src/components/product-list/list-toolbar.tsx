@@ -15,6 +15,8 @@ interface ListToolbarProps {
   summary: string;
   /** Null for a list that is not ranked by amount, which then has no Amount control. */
   family: UnitFamily | null;
+  /** The amounts to offer. */
+  presets: readonly number[];
   amount: number;
   sort: Sort;
   view: View;
@@ -48,6 +50,7 @@ export function ListToolbar({
   title,
   summary,
   family,
+  presets,
   amount,
   sort,
   view,
@@ -64,7 +67,9 @@ export function ListToolbar({
       </div>
       <div className="flex flex-wrap items-center gap-3 max-md:w-full md:ml-auto">
         {children}
-        {family && <AmountControl family={family} amount={amount} onAmount={onAmount} />}
+        {family && (
+          <AmountControl family={family} presets={presets} amount={amount} onAmount={onAmount} />
+        )}
         <ToggleGroup
           aria-label="View"
           variant="segment"

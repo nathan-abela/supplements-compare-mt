@@ -1,3 +1,4 @@
+import type { CategoryId } from "./categories.ts";
 import type { Form, PackSize, UnitFamily } from "./units.ts";
 
 /** The amounts offered in the Amount control for one unit family, and how its unit price reads. */
@@ -27,19 +28,36 @@ const COUNT_NOUNS: Partial<Record<Form, string>> = {
   gummies: "gummies",
 };
 
-/** What it takes to reach a target amount with whole packs of one offer. */
+/** Protein alone is sold by the bag of 4kg and up. Nothing else comes in packs much over 2kg. */
+const LARGE_PROTEIN_AMOUNTS = [4000, 6000];
+
+/**
+ * The amounts to offer in a category.
+ *
+ * @param category Null, or "all", for products of no one category.
+ */
+export function presetsIn(
+  family: UnitFamily,
+  category: CategoryId | "all" | null,
+): readonly number[] {
+  const { presets } = AMOUNT_PRESETS[family];
+  return family === "weight" && category === "protein"
+    ? [...presets, ...LARGE_PROTEIN_AMOUNTS]
+    : presets;
+}
+
 /**
  * The presets worth offering for one product. Any amount below its smallest
  * pack costs the same one pack, so of those only the nearest preset is kept.
  *
  * @param smallestPack The smallest pack the product comes in, in the family's base unit.
  */
-export function presetsFrom(family: UnitFamily, smallestPack: number): readonly number[] {
-  const { presets } = AMOUNT_PRESETS[family];
+export function presetsFrom(presets: readonly number[], smallestPack: number): readonly number[] {
   const nearest = presets.findLastIndex((preset) => preset <= smallestPack);
   return presets.slice(Math.max(nearest, 0));
 }
 
+/** What it takes to reach a target amount with whole packs of one offer. */
 export interface Plan {
   /** Whole packs to buy. Never less than one. */
   packs: number;
