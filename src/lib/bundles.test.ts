@@ -9,6 +9,7 @@ import {
   packCount,
   priceBundles,
   relatedBundles,
+  searchBundles,
 } from "./bundles.ts";
 import type { BundleSort } from "./bundles.ts";
 import { buildCatalogue } from "./catalogue.ts";
@@ -214,6 +215,37 @@ describe("bundlesWith", () => {
       "stack",
     ]);
     expect(bundlesWith(priced, ABE)).toHaveLength(5);
+  });
+});
+
+describe("searchBundles", () => {
+  const listed = catalogue.products;
+  const found = listed.filter(({ key }) => key === ABE);
+  const ids = (text: string, products: typeof listed, shops: Offer["shop"][] = []) =>
+    searchBundles(priced, { text, listed, found: products, shops }).map(
+      ({ priced: { bundle: match } }) => match.id,
+    );
+
+  it("lists buyable bundles that hold the found product, lowest unit price first", () => {
+    const [first] = searchBundles(priced, { text: "abe", listed, found, shops: [] });
+    expect(first.priced.bundle.id).toBe("j-supps:abe-twice");
+    expect(first.item).toMatchObject({ impliedCents: 2500 });
+    expect(first.item?.unitCents).toBeCloseTo(666.67, 1);
+    expect(ids("abe", found)).not.toContain("j-supps:gone");
+  });
+
+  it("puts a mixed bundle after one that is mostly the found item", () => {
+    expect(ids("abe", found)).toEqual([
+      "j-supps:abe-twice",
+      "j-supps:dear",
+      "j-supps:stack",
+      "j-supps:unsure",
+    ]);
+  });
+
+  it("finds a bundle by its title, and respects the shop filter", () => {
+    expect(ids("stack", [])).toEqual(["j-supps:stack"]);
+    expect(ids("abe", found, ["boost"])).toEqual([]);
   });
 });
 

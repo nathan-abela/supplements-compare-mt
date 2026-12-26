@@ -1,7 +1,10 @@
+import { unitPriceCents } from "./amount.ts";
 import type { Catalogue, Product, ShopPrice } from "./catalogue.ts";
 import type { Bundle } from "./offer-schema.ts";
 import { sizeLabel } from "./product-list.ts";
 import { listingKey } from "./shops.ts";
+import type { ShopId } from "./shops.ts";
+import type { PackSize } from "./units.ts";
 
 /** One line of a bundle's receipt. */
 export interface BundleLine {
@@ -176,6 +179,81 @@ export function relatedBundles(
         other.lines.some(({ product }) => product && keys.has(product.key)),
     )
     .sort(bySaving);
+}
+
+/** What one pack of a found item costs inside a bundle. */
+export interface MatchedItem {
+  /** One pack's share of the bundle price, as on the bundle's receipt. */
+  impliedCents: number;
+  packSize: PackSize;
+  /** The share for the size's unit basis, ex. per 100g. May be a fraction of a cent. */
+  unitCents: number;
+}
+
+/** From this share of the singles total up, a bundle is a way to buy the found item in bulk. */
+const MOSTLY_FOUND = 0.75;
+
+/** A bundle a search found. */
+export interface BundleMatch {
+  priced: PricedBundle;
+  /** Whether nearly all of its worth is in the found items, ex. three tubs and a shaker. */
+  isMostlyFound: boolean;
+  /** The found item with the lowest unit price. Null when none has a size and a share. */
+  item: MatchedItem | null;
+}
+
+interface BundleSearch {
+  /** The words searched for. Empty when only filters narrow the list. */
+  text: string;
+  /** The products the filters left, before the search. */
+  listed: Product[];
+  /** The products the search found among them. */
+  found: Product[];
+  /** The shops filtered on. Empty for every shop. */
+  shops: ShopId[];
+}
+
+/**
+ * The buyable bundles that hold a product the search found, or that hold a
+ * listed product and have every word in their title. Bundles that are mostly the
+ * found items come first, since the price of one pack in a mixed bundle only
+ * counts for who wants the rest too. Then the lowest unit price comes first.
+ */
+export function searchBundles(
+  priced: PricedBundle[],
+  { text, listed, found, shops }: BundleSearch,
+): BundleMatch[] {
+  const keys = new Set(found.map(({ key }) => key));
+  const listedKeys = new Set(listed.map(({ key }) => key));
+  const words = text.toLowerCase().split(/\s+/);
+  const isNamed = ({ bundle, lines }: PricedBundle): boolean => {
+    const title = bundle.title.toLowerCase();
+    return (
+      words.every((word) => title.includes(word)) &&
+      lines.some(({ product }) => product && listedKeys.has(product.key))
+    );
+  };
+  return priced
+    .filter(({ bundle }) => bundle.inStock && (shops.length === 0 || shops.includes(bundle.shop)))
+    .flatMap((candidate) => {
+      const held = candidate.lines.filter(({ product }) => product && keys.has(product.key));
+      if (held.length === 0 && !isNamed(candidate)) return [];
+      const items = held.flatMap(({ product, impliedCents }) => {
+        if (!product?.packSize || impliedCents === null) return [];
+        const { packSize } = product;
+        return [{ impliedCents, packSize, unitCents: unitPriceCents(impliedCents, packSize) }];
+      });
+      const [item = null] = items.toSorted((a, b) => a.unitCents - b.unitCents);
+      const heldCents = held.reduce((sum, { lineCents }) => sum + (lineCents ?? 0), 0);
+      const isMostlyFound = heldCents >= (candidate.singlesCents ?? Infinity) * MOSTLY_FOUND;
+      return [{ priced: candidate, isMostlyFound, item }];
+    })
+    .sort(
+      (a, b) =>
+        Number(b.isMostlyFound) - Number(a.isMostlyFound) ||
+        (a.item?.unitCents ?? Infinity) - (b.item?.unitCents ?? Infinity) ||
+        bySaving(a.priced, b.priced),
+    );
 }
 
 /** A bundle's contents on one line, ex. "2 × Critical Whey 2kg, Shaker". */

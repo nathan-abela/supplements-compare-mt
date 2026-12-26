@@ -7,7 +7,9 @@ import {
 import { useMemo, useState } from "react";
 
 import { ActiveFilters } from "#/components/product-list/active-filters";
+import { BundleMatches } from "#/components/product-list/bundle-matches";
 import { FilterGroups } from "#/components/product-list/filter-groups";
+import { FilterPanel } from "#/components/product-list/filter-panel";
 import { FilterSheet, FiltersButton, FiltersPill } from "#/components/product-list/filter-sheet";
 import { ListToolbar } from "#/components/product-list/list-toolbar";
 import { ProductGrid } from "#/components/product-list/product-grid";
@@ -26,7 +28,7 @@ import {
 import { Skeleton } from "#/components/ui/skeleton";
 import { useIsClient } from "#/hooks/use-is-client";
 import { useMediaQuery } from "#/hooks/use-media-query";
-import { bundleByLink } from "#/lib/bundles";
+import { bundleByLink, priceBundles, searchBundles } from "#/lib/bundles";
 import type { Product } from "#/lib/catalogue";
 import { formatDate } from "#/lib/dates";
 import {
@@ -170,7 +172,13 @@ function ListPage(): React.ReactNode {
     const matches = rowCount(products.filter((product) => matchesSearch(product, q)));
     return matches > rowCount(searched) ? matches : 0;
   }, [q, linked, cat, products, searched]);
-  const { rows, lowestKey, offers } = useMemo(() => {
+  /** A whole category has too many bundles to be of use, so the list has to be about something first. */
+  const showsBundles = !linked && (Boolean(q) || filters.brands.length > 0);
+  const bundles = useMemo(
+    () => (showsBundles ? priceBundles(catalogue) : []),
+    [catalogue, showsBundles],
+  );
+  const { rows, lowestKey, offers, bundleMatches } = useMemo(() => {
     const found = filterProducts(searched, filters, family);
     const priced = foldSizes(toRows(found, family, amount));
     return {
@@ -179,8 +187,14 @@ function ListPage(): React.ReactNode {
       offers: found
         .flatMap((product) => product.shops)
         .reduce((total, shop) => total + shop.offerCount, 0),
+      bundleMatches: searchBundles(bundles, {
+        text: q ?? "",
+        listed: filterProducts(inCategory, filters, family),
+        found,
+        shops: filters.shops,
+      }),
     };
-  }, [searched, filters, family, amount, sort.key, sort.descending]);
+  }, [searched, inCategory, q, bundles, filters, family, amount, sort.key, sort.descending]);
   const active = useMemo(
     () => activeFilters(filters, family, brandNamesOf(inCategory)),
     [filters, family, inCategory],
@@ -231,21 +245,9 @@ function ListPage(): React.ReactNode {
         />
       }
       filters={
-        <div className="mx-5 border-t pt-4 pb-6">
-          <div className="mb-3 flex h-6 items-center justify-between">
-            <h2 className="type-name font-bold">Filters</h2>
-            {active.length > 0 && (
-              <button
-                type="button"
-                className="rounded-sm font-medium text-link outline-none select-none focus-visible:ring-2 focus-visible:ring-ring"
-                onClick={clearFilters}
-              >
-                Clear
-              </button>
-            )}
-          </div>
+        <FilterPanel count={active.length} onClear={clearFilters}>
           {groups}
-        </div>
+        </FilterPanel>
       }
     >
       <ListToolbar
@@ -271,6 +273,7 @@ function ListPage(): React.ReactNode {
           {plural(everywhere, "product")} in all categories
         </button>
       )}
+      {bundleMatches.length > 0 && <BundleMatches matches={bundleMatches} />}
       {rows.length > 0 && view === "list" && (
         <ProductTable
           rows={rows}

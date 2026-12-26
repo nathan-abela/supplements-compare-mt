@@ -18,8 +18,9 @@ import {
   TableHeader,
   TableRow,
 } from "#/components/ui/table";
+import { AMOUNT_PRESETS } from "#/lib/amount";
 import { contentsNote } from "#/lib/bundles";
-import type { BundleSort, PricedBundle } from "#/lib/bundles";
+import type { BundleSort, MatchedItem, PricedBundle } from "#/lib/bundles";
 import { formatEuro } from "#/lib/money";
 import { shopById } from "#/lib/shops";
 
@@ -36,6 +37,25 @@ interface BundleTableProps {
   sorting?: { sort: BundleSort; onSort: (sort: BundleSort) => void };
   /** For a narrow column: the singles total moves under the bundle price. */
   compact?: boolean;
+  /** The item the list is about, by bundle id. Adds what one pack of it costs in the bundle. */
+  matched?: Map<string, MatchedItem | null>;
+}
+
+/** What one pack costs inside a bundle, over its unit price. */
+function PackShare({ item }: { item: MatchedItem | null }): React.ReactNode {
+  if (!item) return <span className="text-muted-foreground">-</span>;
+  const { unitLabel } = AMOUNT_PRESETS[item.packSize.family];
+  return (
+    <>
+      <div>
+        {formatEuro(item.impliedCents)}
+        <span className="roomy:hidden"> each</span>
+      </div>
+      <div className="type-meta text-muted-foreground">
+        {formatEuro(Math.round(item.unitCents))}/{unitLabel}
+      </div>
+    </>
+  );
 }
 
 /**
@@ -43,7 +63,12 @@ interface BundleTableProps {
  * bundle's price. Short of room, on a phone or beside a pinned panel, a row is
  * the bundle and its price only.
  */
-export function BundleTable({ bundles, sorting, compact }: BundleTableProps): React.ReactNode {
+export function BundleTable({
+  bundles,
+  sorting,
+  compact,
+  matched,
+}: BundleTableProps): React.ReactNode {
   const savingKey = sorting?.sort.key === "percent" ? "percent" : "saving";
   const canHover = useCanHover();
   const fromList = sorting !== undefined;
@@ -74,6 +99,7 @@ export function BundleTable({ bundles, sorting, compact }: BundleTableProps): Re
               ) : (
                 <TableHead className={cn(HEAD, "w-36 text-right")}>Bought separately</TableHead>
               ))}
+            {matched && <TableHead className={cn(HEAD, "w-28 text-right")}>One pack</TableHead>}
             {sorting ? (
               <>
                 <SortHead
@@ -178,6 +204,11 @@ export function BundleTable({ bundles, sorting, compact }: BundleTableProps): Re
                     {singlesCents === null ? "-" : <s>{formatEuro(singlesCents)}</s>}
                   </TableCell>
                 )}
+                {matched && (
+                  <TableCell className="py-2 pr-0 pl-4 text-right tight:hidden">
+                    <PackShare item={matched.get(bundle.id) ?? null} />
+                  </TableCell>
+                )}
                 <TableCell className="py-2 pr-0 pl-4 text-right tight:hidden">
                   <Saving priced={priced} />
                 </TableCell>
@@ -195,7 +226,12 @@ export function BundleTable({ bundles, sorting, compact }: BundleTableProps): Re
                       {formatEuro(singlesCents)}
                     </s>
                   )}
-                  {priced.savingCents !== null && (
+                  {matched && (
+                    <div className="type-meta text-muted-foreground roomy:hidden">
+                      <PackShare item={matched.get(bundle.id) ?? null} />
+                    </div>
+                  )}
+                  {!matched && priced.savingCents !== null && (
                     <div className="type-meta roomy:hidden">
                       <Saving priced={priced} labelled />
                     </div>
