@@ -170,12 +170,14 @@ export function ProductSummary({
         </div>
 
         {packSize && presets.length > 1 && (
-          <AmountControl
-            family={packSize.family}
-            presets={presets}
-            amount={amount}
-            onAmount={onAmount}
-          />
+          <div className="@container w-full">
+            <AmountControl
+              family={packSize.family}
+              presets={presets}
+              amount={amount}
+              onAmount={onAmount}
+            />
+          </div>
         )}
 
         <div>

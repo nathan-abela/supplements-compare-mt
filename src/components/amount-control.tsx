@@ -1,3 +1,5 @@
+import { cn } from "cn";
+
 import { ToggleGroup, ToggleGroupItem } from "#/components/ui/toggle-group";
 import { formatAmount } from "#/lib/amount";
 import type { UnitFamily } from "#/lib/units";
@@ -15,7 +17,10 @@ interface AmountControlProps {
   onAmount: (amount: number) => void;
 }
 
-/** The amount every price on the screen is worked out for. */
+/**
+ * The amount every price on the screen is worked out for. In a narrow
+ * `@container` a long row of amounts becomes two rows of three.
+ */
 export function AmountControl({
   family,
   presets,
@@ -29,7 +34,11 @@ export function AmountControl({
         aria-label="Amount"
         variant="segment"
         spacing={0.5}
-        className="bg-muted p-0.5 max-md:w-full"
+        className={cn(
+          "bg-muted p-0.5 max-md:w-full",
+          presets.length > 4 &&
+            "md:@max-[18.25rem]:grid md:@max-[18.25rem]:w-full md:@max-[18.25rem]:grid-cols-3",
+        )}
         value={[String(amount)]}
         onValueChange={([picked]: string[]) => {
           if (picked) onAmount(Number(picked));
