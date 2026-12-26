@@ -312,7 +312,6 @@
 "boost:now-foods-zinc-picolinate-50mg":[{"date":"2026-12-23","priceCents":1199,"compareAtCents":null,"inStock":true}],
 "boost:now-foods-zma:180-capsules":[{"date":"2026-12-23","priceCents":5599,"compareAtCents":null,"inStock":true}],
 "boost:now-foods-zma:90-capsules":[{"date":"2026-12-23","priceCents":3299,"compareAtCents":null,"inStock":true}],
-"boost:radiant-beauty-joint-bundle":[{"date":"2026-12-23","priceCents":9626,"compareAtCents":10696,"inStock":true}],
 "boost:stacker2-4-fatburner":[{"date":"2026-12-23","priceCents":3399,"compareAtCents":null,"inStock":false}],
 "boost:stacker2-alpha-male-pre-workout":[{"date":"2026-12-23","priceCents":3799,"compareAtCents":null,"inStock":true}],
 "boost:stacker2-bcaa-ethyl-ester":[{"date":"2026-12-23","priceCents":3099,"compareAtCents":null,"inStock":true}],
@@ -326,11 +325,9 @@
 "boost:stacker2-testo-4hd":[{"date":"2026-12-23","priceCents":4399,"compareAtCents":null,"inStock":true}],
 "boost:stacker2-whey-isolate-15kg":[{"date":"2026-12-23","priceCents":9399,"compareAtCents":null,"inStock":true}],
 "boost:stacker2-whey-protein-bcaa-2kg":[{"date":"2026-12-23","priceCents":6099,"compareAtCents":null,"inStock":true}],
-"boost:stress-sleep-restore-bundle":[{"date":"2026-12-23","priceCents":8186,"compareAtCents":9095,"inStock":true}],
 "boost:triphala-500mg":[{"date":"2026-12-23","priceCents":1999,"compareAtCents":null,"inStock":true}],
 "boost:ubiquinol-100mg:120-softgels":[{"date":"2026-12-23","priceCents":9399,"compareAtCents":null,"inStock":true}],
 "boost:ubiquinol-100mg:60-softgels":[{"date":"2026-12-23","priceCents":5099,"compareAtCents":null,"inStock":false}],
-"boost:uni-essentials":[{"date":"2026-12-23","priceCents":7827,"compareAtCents":8697,"inStock":true}],
 "boost:vplab-100-platinum-whey-750g":[{"date":"2026-12-23","priceCents":3899,"compareAtCents":null,"inStock":true}],
 "boost:vplab-apple-cider-vinegar-gummies":[{"date":"2026-12-23","priceCents":1799,"compareAtCents":null,"inStock":true}],
 "boost:vplab-bcaa-2-1-1":[{"date":"2026-12-23","priceCents":2599,"compareAtCents":null,"inStock":true}],
@@ -363,7 +360,5 @@
 "boost:vplab-vitamin-c-1000":[{"date":"2026-12-23","priceCents":1099,"compareAtCents":null,"inStock":true}],
 "boost:vplab-vitamin-d-3-gummies":[{"date":"2026-12-23","priceCents":1399,"compareAtCents":null,"inStock":true}],
 "boost:vplab-zinc":[{"date":"2026-12-23","priceCents":999,"compareAtCents":null,"inStock":true}],
-"boost:vplab-zma":[{"date":"2026-12-23","priceCents":1999,"compareAtCents":null,"inStock":true}],
-"boost:women-30-essentials":[{"date":"2026-12-23","priceCents":7466,"compareAtCents":8296,"inStock":true}],
-"boost:women-s-menopause-support-bundle":[{"date":"2026-12-23","priceCents":12326,"compareAtCents":13695,"inStock":true}]
+"boost:vplab-zma":[{"date":"2026-12-23","priceCents":1999,"compareAtCents":null,"inStock":true}]
 }}

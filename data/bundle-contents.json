@@ -15,6 +15,13 @@
     { "offerId": "boost:boost-creatine-monohydrate-300g", "label": "+boost Creatine Monohydrate", "quantity": 1 },
     { "offerId": "boost:boost-shaker:300ml", "label": "+boost Shaker 300ml", "quantity": 1 }
   ],
+  "boost:energy-bundle": [
+    { "offerId": "boost:boost-iron-complex", "label": "+boost Iron Complex", "quantity": 1 },
+    { "offerId": "boost:boost-berberine-glucose-support", "label": "+boost Berberine", "quantity": 1 },
+    { "offerId": "boost:boost-vitamin-b-complex", "label": "+boost Vitamin B Complex", "quantity": 1 },
+    { "offerId": "boost:boost-magnesium-glycinate-b6", "label": "+boost Magnesium Glycinate", "quantity": 1 },
+    { "offerId": "boost:boost-zinc-25mg", "label": "+boost Zinc", "quantity": 1 }
+  ],
   "boost:heart-brain-bundle": [
     { "offerId": "boost:boost-magnesium-glycinate-b6", "label": "+boost Magnesium Glycinate", "quantity": 1 },
     { "offerId": "boost:boost-vitamin-b-complex", "label": "+boost Vitamin B Complex", "quantity": 1 },
@@ -47,6 +54,12 @@
     { "offerId": "boost:stacker2-inferno-black-pre-workout", "label": "Stacker2 Inferno Black Pre-Workout", "quantity": 1 },
     { "offerId": "boost:boost-creatine-monohydrate-300g", "label": "+boost Creatine Monohydrate", "quantity": 1 }
   ],
+  "boost:radiant-beauty-joint-bundle": [
+    { "offerId": "boost:boost-beauty-collagen", "label": "+boost Beauty Collagen", "quantity": 1 },
+    { "offerId": "boost:boost-360-greens-250g", "label": "+boost 360 Greens", "quantity": 1 },
+    { "offerId": "boost:boost-omega-3-1000mg-e", "label": "+boost Omega-3 Fish Oil", "quantity": 1 },
+    { "offerId": "boost:boost-vitamin-d-3-k-2-4-000iu-24mcg", "label": "+boost Vitamin D3 + K1 + K2", "quantity": 1 }
+  ],
   "boost:sachet-bundle": [
     { "offerId": "boost:boost-creatine-sachets", "label": "+boost Creatine Sachets", "quantity": 1 },
     { "offerId": "boost:boost-electrolyte-sachets", "label": "+boost Electrolyte Sachets", "quantity": 1 }
@@ -61,353 +74,754 @@
     { "offerId": "boost:boost-hydrabalance-electrolytes", "label": "+boost Electrolytes", "quantity": 1 },
     { "offerId": "boost:boost-creatine-monohydrate-300g", "label": "+boost Creatine Monohydrate", "quantity": 1 }
   ],
+  "boost:stress-sleep-restore-bundle": [
+    { "offerId": "boost:boost-magnesium-glycinate-b6", "label": "+boost Magnesium Glycinate", "quantity": 1 },
+    { "offerId": "boost:boost-omega-3-1000mg-e", "label": "+boost Omega-3 Fish Oil", "quantity": 1 },
+    { "offerId": "boost:boost-ashwagandha-500mg", "label": "+boost Ashwagandha", "quantity": 1 },
+    { "offerId": "boost:boost-probiotic-10-billion", "label": "+boost Probiotic 10 Billion", "quantity": 1 },
+    { "offerId": "boost:boost-vitamin-d-3-k-2-4-000iu-24mcg", "label": "+boost Vitamin D3 + K1 + K2", "quantity": 1 }
+  ],
+  "boost:uni-essentials": [
+    { "offerId": "boost:boost-electrolyte-sachets", "label": "+boost Electrolyte Sachets", "quantity": 1 },
+    { "offerId": "boost:boost-matcha-latte", "label": "+boost Matcha Latte", "quantity": 1 },
+    { "offerId": "boost:boost-magnesium-glycinate-b6", "label": "+boost Magnesium Glycinate", "quantity": 1 }
+  ],
   "boost:vplab-ultra-women-s-protein-and-boost-shaker": [
     { "offerId": "boost:vplab-ultra-womens-protein-500g", "label": "VPLAB Ultra Women's Protein 500g", "quantity": 1 },
     { "offerId": "boost:boost-shaker:300ml", "label": "+boost Shaker 300ml", "quantity": 1 }
+  ],
+  "boost:women-30-essentials": [
+    { "offerId": "boost:boost-super-multi-collagen-300g", "label": "+boost Super Multi Collagen", "quantity": 1 },
+    { "offerId": "boost:boost-magnesium-glycinate-b6", "label": "+boost Magnesium Glycinate", "quantity": 1 },
+    { "offerId": "boost:boost-omega-3-1000mg-e", "label": "+boost Omega-3 Fish Oil", "quantity": 1 },
+    { "offerId": "boost:boost-vitamin-d-3-k-2-4-000iu-24mcg", "label": "+boost Vitamin D3 + K1 + K2", "quantity": 1 }
   ],
   "boost:women-s-hormone-balance-bundle": [
     { "offerId": "boost:boost-hormone-balance-bloom", "label": "+boost Hormone Balance & Bloom", "quantity": 1 },
     { "offerId": "boost:boost-magnesium-glycinate-b6", "label": "+boost Magnesium Glycinate", "quantity": 1 },
     { "offerId": "boost:boost-probiotic-20-billion", "label": "+boost Probiotic 20 Billion", "quantity": 1 }
   ],
+  "boost:women-s-menopause-support-bundle": [
+    { "offerId": "boost:boost-hormone-balance-bloom", "label": "+boost Hormone Balance & Bloom", "quantity": 1 },
+    { "offerId": "boost:boost-magnesium-glycinate-b6", "label": "+boost Magnesium Glycinate", "quantity": 1 },
+    { "offerId": "boost:boost-berberine-glucose-support", "label": "+boost Berberine", "quantity": 1 },
+    { "offerId": "boost:boost-probiotic-20-billion", "label": "+boost Probiotic 20 Billion", "quantity": 1 },
+    { "offerId": "boost:boost-vitamin-d-3-k-2-4-000iu-24mcg", "label": "+boost Vitamin D3 + K1 + K2", "quantity": 1 }
+  ],
   "j-supps:2-x-5-nutrition-5150-pre-workout-bundle": [
     { "offerId": "j-supps:5-nutrition-5150-pre-workout-new", "label": "5% Nutrition 5150 Pre-Workout", "quantity": 2 },
-    { "offerId": null, "label": "Free sample", "quantity": 1 },
-    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1 }
+    { "offerId": null, "label": "Free sample", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Creatine + Electrolyte, 4 pack" },
+      { "productKey": "applied-nutrition-amino-fuel-eaas-91g", "label": "Applied Nutrition Amino Fuel EAAs 91g" }
+    ] },
+    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1, "choices": [
+      { "productKey": "applied-nutrition-1-2l-tumbler", "label": "Applied Nutrition Tumbler 1.2L" },
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:2-x-applied-nutrition-abe-pre-workout-bundle": [
     { "offerId": "j-supps:applied-nutrition-abe", "label": "ABE Pre-Workout 315g", "quantity": 2 },
-    { "offerId": null, "label": "Free sample", "quantity": 1 },
-    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1 }
+    { "offerId": null, "label": "Free sample", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Creatine + Electrolyte, 4 pack" },
+      { "productKey": "applied-nutrition-amino-fuel-eaas-91g", "label": "Applied Nutrition Amino Fuel EAAs 91g" }
+    ] },
+    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-1-2l-tumbler", "label": "Applied Nutrition Tumbler 1.2L" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:2-x-applied-nutrition-bcaa-amino-hydrate-bundle": [
     { "offerId": "j-supps:applied-nutrition-bcaa-amino-hydrate", "label": "Applied Nutrition BCAA Amino Hydrate", "quantity": 2 },
-    { "offerId": null, "label": "Free sample", "quantity": 1 },
-    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1 }
+    { "offerId": null, "label": "Free sample", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Creatine + Electrolyte, 4 pack" },
+      { "productKey": "applied-nutrition-amino-fuel-eaas-91g", "label": "Applied Nutrition Amino Fuel EAAs 91g" }
+    ] },
+    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-1-2l-tumbler", "label": "Applied Nutrition Tumbler 1.2L" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:2-x-applied-nutrition-creatine-250g-bundle": [
     { "offerId": "j-supps:applied-nutrition-creatine-monohydrate", "label": "Applied Nutrition Creatine 250g", "quantity": 2 },
     { "offerId": "j-supps:applied-nutrition-critical-greens-150g-and-250g", "label": "Applied Nutrition Critical Greens", "quantity": 1 },
-    { "offerId": null, "label": "Free shaker", "quantity": 1 }
+    { "offerId": null, "label": "Free shaker", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:2-x-applied-nutrition-critical-whey-2kg": [
     { "offerId": "j-supps:applied-nutrition-critical-whey-funky-flavour-2kg", "label": "Applied Nutrition Critical Whey 2kg", "quantity": 2 },
-    { "offerId": null, "label": "Free sample", "quantity": 1 },
-    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1 }
+    { "offerId": null, "label": "Free sample", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Creatine + Electrolyte, 4 pack" },
+      { "productKey": "applied-nutrition-amino-fuel-eaas-91g", "label": "Applied Nutrition Amino Fuel EAAs 91g" }
+    ] },
+    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-1-2l-tumbler", "label": "Applied Nutrition Tumbler 1.2L" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:2-x-applied-nutrition-critical-whey-825g": [
     { "offerId": "j-supps:applied-nutrition-critical-whey-825g-25-servings", "label": "Applied Nutrition Critical Whey 825g", "quantity": 2 },
-    { "offerId": null, "label": "Free sample", "quantity": 1 },
-    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1 }
+    { "offerId": null, "label": "Free sample", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Creatine + Electrolyte, 4 pack" },
+      { "productKey": "applied-nutrition-amino-fuel-eaas-91g", "label": "Applied Nutrition Amino Fuel EAAs 91g" }
+    ] },
+    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-1-2l-tumbler", "label": "Applied Nutrition Tumbler 1.2L" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:2-x-applied-nutrition-eaa-amino-fuel-bundle": [
     { "offerId": "j-supps:applied-nutrition-amino-fuel-eaa-390g", "label": "Applied Nutrition Amino Fuel EAA 390g", "quantity": 2 },
-    { "offerId": null, "label": "Free sample", "quantity": 1 },
-    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1 }
+    { "offerId": null, "label": "Free sample", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Creatine + Electrolyte, 4 pack" },
+      { "productKey": "applied-nutrition-amino-fuel-eaas-91g", "label": "Applied Nutrition Amino Fuel EAAs 91g" }
+    ] },
+    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-1-2l-tumbler", "label": "Applied Nutrition Tumbler 1.2L" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:2-x-applied-nutrition-essential-protein-1-6kg-bundle": [
     { "offerId": "j-supps:applied-nutrition-essential-protein-1-6kg", "label": "Applied Nutrition Essential Protein 1.6kg", "quantity": 2 },
-    { "offerId": null, "label": "Free sample", "quantity": 1 },
-    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1 }
+    { "offerId": null, "label": "Free sample", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Creatine + Electrolyte, 4 pack" },
+      { "productKey": "applied-nutrition-amino-fuel-eaas-91g", "label": "Applied Nutrition Amino Fuel EAAs 91g" }
+    ] },
+    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-1-2l-tumbler", "label": "Applied Nutrition Tumbler 1.2L" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:2-x-applied-nutrition-iso-xp-whey-850g": [
     { "offerId": "j-supps:applied-nutrition-whey-isolate-funky-flavour", "label": "Applied Nutrition ISO-XP Whey Isolate 850g", "quantity": 2 },
-    { "offerId": null, "label": "Free sample", "quantity": 1 },
-    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1 }
+    { "offerId": null, "label": "Free sample", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Creatine + Electrolyte, 4 pack" },
+      { "productKey": "applied-nutrition-amino-fuel-eaas-91g", "label": "Applied Nutrition Amino Fuel EAAs 91g" }
+    ] },
+    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-1-2l-tumbler", "label": "Applied Nutrition Tumbler 1.2L" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:2-x-ghost-legend-v5-pre-workout-bundle": [
     { "offerId": "j-supps:ghost-legend-pre-workout-v5-new", "label": "Ghost Legend V5 Pre-Workout", "quantity": 2 },
-    { "offerId": null, "label": "Free sample", "quantity": 1 },
-    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1 }
+    { "offerId": null, "label": "Free sample", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Creatine + Electrolyte, 4 pack" },
+      { "productKey": "applied-nutrition-amino-fuel-eaas-91g", "label": "Applied Nutrition Amino Fuel EAAs 91g" }
+    ] },
+    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1, "choices": [
+      { "productKey": "applied-nutrition-1-2l-tumbler", "label": "Applied Nutrition Tumbler 1.2L" },
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:2-x-ghost-whey-protein-bundle": [
     { "offerId": "j-supps:ghost-whey-protein", "label": "Ghost Whey Protein 900g", "quantity": 2 },
-    { "offerId": null, "label": "Free shaker", "quantity": 1 }
+    { "offerId": null, "label": "Free shaker", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:2-x-myprotein-clear-whey-collagen-500g-bundle": [
     { "offerId": "j-supps:myprotein-clear-whey-collagen-500g", "label": "MyProtein Clear Whey + Collagen 500g", "quantity": 2 },
-    { "offerId": null, "label": "Free shaker", "quantity": 1 }
+    { "offerId": null, "label": "Free shaker", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:2-x-myprotein-clear-whey-isolate-500g": [
     { "offerId": "j-supps:myprotein-clear-whey-isolate", "label": "MyProtein Clear Whey Isolate 500g", "quantity": 2 },
-    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1 }
+    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": null, "label": "Insulated tumbler" },
+      { "productKey": null, "label": "MyProtein shaker" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:2-x-myprotein-creatine-bundle-1kg": [
     { "offerId": "j-supps:myprotein-creatine-monohydrate:1kg-332-servings", "label": "MyProtein Creatine 1kg", "quantity": 2 },
     { "offerId": "j-supps:myprotein-creatine-monohydrate:250g-83-servings", "label": "MyProtein Creatine 250g", "quantity": 1 },
-    { "offerId": null, "label": "Free shaker", "quantity": 1 }
+    { "offerId": null, "label": "Free shaker", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:2-x-myprotein-creatine-bundle-250g": [
     { "offerId": "j-supps:myprotein-creatine-monohydrate:250g-83-servings", "label": "MyProtein Creatine 250g", "quantity": 3 },
-    { "offerId": null, "label": "Free shaker", "quantity": 1 }
+    { "offerId": null, "label": "Free shaker", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:2-x-myprotein-creatine-bundle-500g": [
     { "offerId": "j-supps:myprotein-creatine-monohydrate:500g-167-servings", "label": "MyProtein Creatine 500g", "quantity": 2 },
     { "offerId": "j-supps:myprotein-creatine-monohydrate:250g-83-servings", "label": "MyProtein Creatine 250g", "quantity": 1 },
-    { "offerId": null, "label": "Free shaker", "quantity": 1 }
+    { "offerId": null, "label": "Free shaker", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:2-x-myprotein-impact-milkshake-750g-bundle": [
     { "offerId": "j-supps:myprotein-impact-whey-protein-milkshake-750g", "label": "MyProtein Impact Milkshake 750g", "quantity": 2 },
-    { "offerId": null, "label": "Free sample", "quantity": 1 },
-    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1 }
+    { "offerId": null, "label": "Free sample", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Creatine + Electrolyte, 4 pack" },
+      { "productKey": "applied-nutrition-amino-fuel-eaas-91g", "label": "Applied Nutrition Amino Fuel EAAs 91g" }
+    ] },
+    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-1-2l-tumbler", "label": "Applied Nutrition Tumbler 1.2L" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:2-x-myprotein-origin-pre-workout-bundle": [
     { "offerId": "j-supps:myprotein-origin-pre-workout", "label": "MyProtein Origin Pre-Workout", "quantity": 2 },
-    { "offerId": null, "label": "Free shaker", "quantity": 1 }
+    { "offerId": null, "label": "Free shaker", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:2-x-optimum-nutrition-whey-30-servings": [
     { "offerId": "j-supps:optimum-nutrition-gold-standard-whey", "label": "Optimum Nutrition Gold Standard Whey 780g", "quantity": 2 },
-    { "offerId": null, "label": "Free shaker", "quantity": 1 }
+    { "offerId": null, "label": "Free shaker", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:2-x-per4m-advanced-whey-1kg-bundle": [
     { "offerId": "j-supps:per4m-advanced-whey-1kg", "label": "Per4M Advanced Whey 1kg", "quantity": 2 },
-    { "offerId": null, "label": "Free shaker", "quantity": 1 }
+    { "offerId": null, "label": "Free shaker", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:2-x-per4m-advanced-whey-2kg-bundle": [
     { "offerId": "j-supps:per4m-advanced-whey-2kg", "label": "Per4M Advanced Whey 2kg", "quantity": 2 },
-    { "offerId": null, "label": "Free shaker", "quantity": 1 }
+    { "offerId": null, "label": "Free shaker", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:2-x-raw-nutrition-raw-extreme-pre-workout": [
     { "offerId": null, "label": "Raw Nutrition Raw Extreme Pre-Workout", "quantity": 2 },
-    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1 }
+    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Water flask" },
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:2-x-tbjp-cream-of-rice-2kg-bundle": [
     { "offerId": "j-supps:tbjp-cream-of-rice-2kg", "label": "TBJP Cream of Rice 2kg", "quantity": 2 },
-    { "offerId": null, "label": "Free sample", "quantity": 1 },
-    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1 }
+    { "offerId": null, "label": "Free sample", "quantity": 1, "choices": [
+      { "productKey": "applied-nutrition-amino-fuel-eaas-91g", "label": "Applied Nutrition Amino Fuel EAAs 91g" }
+    ] },
+    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1, "choices": [
+      { "productKey": "applied-nutrition-1-2l-tumbler", "label": "Applied Nutrition Tumbler 1.2L" },
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:2-x-tbjp-dnfm-pre-workout-bundle": [
     { "offerId": "j-supps:tbjp-dnfm-pre-workout-high-stim", "label": "TBJP DNFM Pre-Workout", "quantity": 2 },
-    { "offerId": null, "label": "Free shaker", "quantity": 1 }
+    { "offerId": null, "label": "Free shaker", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:2-x-tbjp-eaa-hydration-bundle": [
     { "offerId": "j-supps:tbjp-eaa-hydration-30-servings", "label": "TBJP EAA + Hydration 30 servings", "quantity": 2 },
-    { "offerId": null, "label": "Free shaker", "quantity": 1 }
+    { "offerId": null, "label": "Free shaker", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:2-x-tbjp-performance-whey-1kg-bundle": [
     { "offerId": "j-supps:copy-of-trained-by-jp-nutrition-performance-protein-1kg-33-servings", "label": "TBJP Performance Whey 1kg", "quantity": 2 },
-    { "offerId": null, "label": "Free shaker", "quantity": 1 }
+    { "offerId": null, "label": "Free shaker", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": null, "label": "MyProtein shaker" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:2-x-tbjp-performance-whey-2kg-bundle": [
     { "offerId": "j-supps:trained-by-jp-nutrition-performance-protein-2kg-66-servings", "label": "TBJP Performance Whey 2kg", "quantity": 2 },
-    { "offerId": null, "label": "Free shaker", "quantity": 1 }
+    { "offerId": null, "label": "Free shaker", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": null, "label": "MyProtein shaker" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:2-x-tbjp-tri-blend-isolate-1kg": [
     { "offerId": "j-supps:tbjp-nutrition-performance-isolate-tri-blend-1kg", "label": "TBJP Tri-Blend Isolate 1kg", "quantity": 2 },
-    { "offerId": null, "label": "Free shaker", "quantity": 1 }
+    { "offerId": null, "label": "Free shaker", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": null, "label": "MyProtein shaker" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:2-x-tbjp-tri-blend-isolate-2kg": [
     { "offerId": "j-supps:tbjp-nutrition-performance-isolate-tri-blend-2kg", "label": "TBJP Tri-Blend Isolate 2kg", "quantity": 2 },
-    { "offerId": null, "label": "Free shaker", "quantity": 1 }
+    { "offerId": null, "label": "Free shaker", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:3-x-applied-nutrition-abe-pre-workout-bundle": [
     { "offerId": "j-supps:applied-nutrition-abe", "label": "ABE Pre-Workout 315g", "quantity": 3 },
-    { "offerId": null, "label": "Free sample", "quantity": 1 },
-    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1 }
+    { "offerId": null, "label": "Free sample", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Creatine + Electrolyte, 4 pack" },
+      { "productKey": "applied-nutrition-amino-fuel-eaas-91g", "label": "Applied Nutrition Amino Fuel EAAs 91g" }
+    ] },
+    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-1-2l-tumbler", "label": "Applied Nutrition Tumbler 1.2L" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:all-day-hydration-bundle": [
     { "offerId": "j-supps:applied-nutrition-hydration-stick-pack-7-x-8-g", "label": "Applied Nutrition Hydration+ 7 sticks", "quantity": 1 },
     { "offerId": "j-supps:applied-nutrition-creatine-hydration", "label": "Applied Nutrition Creatine + Hydration", "quantity": 1 },
-    { "offerId": null, "label": "Free shaker", "quantity": 1 }
+    { "offerId": null, "label": "Free shaker", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
+  ],
+  "j-supps:applied-nutrition-abe-creatine-250g-bundle": [
+    { "offerId": "j-supps:applied-nutrition-abe", "label": "ABE Pre-Workout 315g", "quantity": 1 },
+    { "offerId": "j-supps:myprotein-creatine-monohydrate:250g-83-servings", "label": "MyProtein Creatine 250g", "quantity": 1 },
+    { "offerId": null, "label": "Free item", "quantity": 1, "choices": [
+      { "productKey": null, "label": "500g of creatine instead of 250g" },
+      { "productKey": "myprotein-a-z-multivitamin-90-count", "label": "MyProtein A-Z Multivitamin 90 tablets" },
+      { "productKey": "myprotein-essential-omega3-90-count", "label": "MyProtein Omega-3 90 softgels" },
+      { "productKey": "myprotein-zinc-magnesium-zma-pills-90-count", "label": "MyProtein ZMA 90 tablets" }
+    ] },
+    { "offerId": null, "label": "Free sample", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Creatine + Electrolyte, 4 pack" },
+      { "productKey": "applied-nutrition-amino-fuel-eaas-91g", "label": "Applied Nutrition Amino Fuel EAAs 91g" }
+    ] }
   ],
   "j-supps:applied-nutrition-abe-stack-pre-workout-bundle": [
     { "offerId": "j-supps:applied-nutrition-abe", "label": "ABE Pre-Workout 315g", "quantity": 1 },
     { "offerId": "j-supps:applied-nutrition-abe-pump-zero-stim-pre-workout", "label": "ABE Pump Zero Stim Pre-Workout", "quantity": 1 },
-    { "offerId": null, "label": "Free shaker", "quantity": 1 }
+    { "offerId": null, "label": "Free shaker", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:applied-nutrition-critical-whey-2kg-abe-pre-workout": [
     { "offerId": "j-supps:applied-nutrition-critical-whey-funky-flavour-2kg", "label": "Applied Nutrition Critical Whey 2kg", "quantity": 1 },
     { "offerId": "j-supps:applied-nutrition-abe", "label": "ABE Pre-Workout 315g", "quantity": 1 },
-    { "offerId": null, "label": "Free sample", "quantity": 1 },
-    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1 }
+    { "offerId": null, "label": "Free sample", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Creatine + Electrolyte, 4 pack" },
+      { "productKey": "applied-nutrition-amino-fuel-eaas-91g", "label": "Applied Nutrition Amino Fuel EAAs 91g" }
+    ] },
+    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-1-2l-tumbler", "label": "Applied Nutrition Tumbler 1.2L" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:applied-nutrition-critical-whey-825g-creatine-250g-bundle": [
     { "offerId": "j-supps:applied-nutrition-critical-whey-825g-25-servings", "label": "Applied Nutrition Critical Whey 825g", "quantity": 1 },
     { "offerId": "j-supps:myprotein-creatine-monohydrate:250g-83-servings", "label": "MyProtein Creatine 250g", "quantity": 1 },
-    { "offerId": null, "label": "Free sample", "quantity": 1 },
-    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1 }
+    { "offerId": null, "label": "Free sample", "quantity": 1, "choices": [
+      { "productKey": "applied-nutrition-amino-fuel-eaas-91g", "label": "Applied Nutrition Amino Fuel EAAs 91g" }
+    ] },
+    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-1-2l-tumbler", "label": "Applied Nutrition Tumbler 1.2L" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:applied-nutrition-critical-whey-creatine-250g-bundle": [
     { "offerId": "j-supps:applied-nutrition-critical-whey-funky-flavour-2kg", "label": "Applied Nutrition Critical Whey 2kg", "quantity": 1 },
     { "offerId": "j-supps:myprotein-creatine-monohydrate:250g-83-servings", "label": "MyProtein Creatine 250g", "quantity": 1 },
-    { "offerId": null, "label": "Free sample", "quantity": 1 },
-    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1 }
+    { "offerId": null, "label": "Free sample", "quantity": 1, "choices": [
+      { "productKey": "applied-nutrition-amino-fuel-eaas-91g", "label": "Applied Nutrition Amino Fuel EAAs 91g" }
+    ] },
+    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-1-2l-tumbler", "label": "Applied Nutrition Tumbler 1.2L" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
+  ],
+  "j-supps:applied-nutrition-essential-protein-creatine-bundle": [
+    { "offerId": "j-supps:applied-nutrition-essential-protein-1-6kg", "label": "Applied Nutrition Essential Protein 1.6kg", "quantity": 1 },
+    { "offerId": "j-supps:myprotein-creatine-monohydrate:250g-83-servings", "label": "MyProtein Creatine 250g", "quantity": 1 },
+    { "offerId": null, "label": "Free sample", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Creatine + Electrolyte, 4 pack" },
+      { "productKey": "applied-nutrition-amino-fuel-eaas-91g", "label": "Applied Nutrition Amino Fuel EAAs 91g" }
+    ] },
+    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-1-2l-tumbler", "label": "Applied Nutrition Tumbler 1.2L" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:applied-nutrition-essential-whey-16kg-abe-pre-workout": [
     { "offerId": "j-supps:applied-nutrition-essential-protein-1-6kg", "label": "Applied Nutrition Essential Protein 1.6kg", "quantity": 1 },
     { "offerId": "j-supps:applied-nutrition-abe", "label": "ABE Pre-Workout 315g", "quantity": 1 },
-    { "offerId": null, "label": "Free sample", "quantity": 1 },
-    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1 }
+    { "offerId": null, "label": "Free sample", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Creatine + Electrolyte, 4 pack" },
+      { "productKey": "applied-nutrition-amino-fuel-eaas-91g", "label": "Applied Nutrition Amino Fuel EAAs 91g" }
+    ] },
+    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-1-2l-tumbler", "label": "Applied Nutrition Tumbler 1.2L" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:applied-nutrition-greens-multivitamin-bundle": [
     { "offerId": "j-supps:applied-nutrition-critical-greens-150g-and-250g", "label": "Applied Nutrition Critical Greens", "quantity": 1 },
     { "offerId": "j-supps:applied-nutrition-greens-multivitamins-60-caps", "label": "Applied Nutrition Greens + Multivitamins 60 capsules", "quantity": 1 },
     { "offerId": "j-supps:applied-nutrition-creatine-monohydrate", "label": "Applied Nutrition Creatine 250g", "quantity": 1 },
-    { "offerId": null, "label": "Free shaker", "quantity": 1 }
+    { "offerId": null, "label": "Free shaker", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:applied-nutrition-iso-xp-whey-isolate-850g-creatine-250g-bundle": [
     { "offerId": "j-supps:applied-nutrition-whey-isolate-funky-flavour", "label": "Applied Nutrition ISO-XP Whey Isolate 850g", "quantity": 1 },
     { "offerId": "j-supps:applied-nutrition-creatine-monohydrate", "label": "Applied Nutrition Creatine 250g", "quantity": 1 },
-    { "offerId": null, "label": "Free sample", "quantity": 1 },
-    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1 }
+    { "offerId": null, "label": "Free sample", "quantity": 1, "choices": [
+      { "productKey": "applied-nutrition-amino-fuel-eaas-91g", "label": "Applied Nutrition Amino Fuel EAAs 91g" }
+    ] },
+    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-1-2l-tumbler", "label": "Applied Nutrition Tumbler 1.2L" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:applied-nutrition-wellness-bundle": [
     { "offerId": "j-supps:applied-nutrition-multi-vitamin-complex-90-tabs", "label": "Applied Nutrition Multi-Vitamin 90 tablets", "quantity": 1 },
     { "offerId": "j-supps:applied-nutrition-tri-omega-369-100-softgels", "label": "Applied Nutrition Omega-3 100 softgels", "quantity": 1 },
-    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1 }
+    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Insulated tumbler" },
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:bcaa-pre-workout-bundle": [
     { "offerId": "j-supps:applied-nutrition-bcaa-amino-hydrate", "label": "Applied Nutrition BCAA Amino Hydrate", "quantity": 1 },
     { "offerId": "j-supps:applied-nutrition-abe", "label": "ABE Pre-Workout 315g", "quantity": 1 },
-    { "offerId": null, "label": "Free sample", "quantity": 1 },
-    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1 }
+    { "offerId": null, "label": "Free sample", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Creatine + Electrolyte, 4 pack" },
+      { "productKey": "applied-nutrition-amino-fuel-eaas-91g", "label": "Applied Nutrition Amino Fuel EAAs 91g" }
+    ] },
+    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-1-2l-tumbler", "label": "Applied Nutrition Tumbler 1.2L" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
+  ],
+  "j-supps:buy-2-ashwagandha-get-1-free": [
+    { "offerId": "j-supps:applied-nutrition-ashwagandha-60-caps", "label": "Applied Nutrition Ashwagandha 60 capsules", "quantity": 2 },
+    { "offerId": null, "label": "Free product", "quantity": 1, "choices": [
+      { "productKey": "applied-nutrition-ashwagandha-ksm-66-60-count", "label": "Applied Nutrition Ashwagandha 60 capsules" },
+      { "productKey": "applied-nutrition-omega3-100-count", "label": "Applied Nutrition Omega-3 100 softgels" }
+    ] }
+  ],
+  "j-supps:buy-2-myprotein-glutamine-250g-get-1-free": [
+    { "offerId": "j-supps:myprotein-glutamine-250g-50-servings", "label": "MyProtein Glutamine 250g", "quantity": 2 },
+    { "offerId": null, "label": "Free product", "quantity": 1, "choices": [
+      { "productKey": "myprotein-glutamine-250g", "label": "MyProtein Glutamine 250g" },
+      { "productKey": "myprotein-a-z-multivitamin-90-count", "label": "MyProtein A-Z Multivitamin 90 tablets" },
+      { "productKey": "myprotein-essential-omega3-90-count", "label": "MyProtein Omega-3 90 softgels" },
+      { "productKey": "applied-nutrition-ashwagandha-ksm-66-60-count", "label": "Applied Nutrition Ashwagandha 60 capsules" }
+    ] }
+  ],
+  "j-supps:buy-2-myprotein-multi-vitamin-get-1-free": [
+    { "offerId": "j-supps:myprotein-a-z-multivitamin-90-tablets", "label": "MyProtein A-Z Multivitamin 90 tablets", "quantity": 2 },
+    { "offerId": null, "label": "Free product", "quantity": 1, "choices": [
+      { "productKey": "myprotein-a-z-multivitamin-90-count", "label": "MyProtein A-Z Multivitamin 90 tablets" },
+      { "productKey": "myprotein-essential-omega3-90-count", "label": "MyProtein Omega-3 90 softgels" }
+    ] }
+  ],
+  "j-supps:buy-2-myprotein-omega-3-get-1-free": [
+    { "offerId": "j-supps:myprotein-essential-omega-3-90-softgels:90-softgels", "label": "MyProtein Omega-3 90 softgels", "quantity": 2 },
+    { "offerId": null, "label": "Free product", "quantity": 1, "choices": [
+      { "productKey": "myprotein-a-z-multivitamin-90-count", "label": "MyProtein A-Z Multivitamin 90 tablets" },
+      { "productKey": "myprotein-essential-omega3-90-count", "label": "MyProtein Omega-3 90 softgels" }
+    ] }
+  ],
+  "j-supps:buy-2-myprotein-zma-270-tabs-get-1-free": [
+    { "offerId": "j-supps:myprotein-zinc-magnesium-zma-pills:270-tabs", "label": "MyProtein ZMA 270 tablets", "quantity": 2 },
+    { "offerId": null, "label": "Free product", "quantity": 1, "choices": [
+      { "productKey": "myprotein-zinc-magnesium-zma-pills-270-count", "label": "MyProtein ZMA 270 tablets" },
+      { "productKey": "myprotein-a-z-multivitamin-90-count", "label": "MyProtein A-Z Multivitamin 90 tablets" },
+      { "productKey": "myprotein-essential-omega3-90-count", "label": "MyProtein Omega-3 90 softgels" },
+      { "productKey": "applied-nutrition-ashwagandha-ksm-66-60-count", "label": "Applied Nutrition Ashwagandha 60 capsules" }
+    ] }
   ],
   "j-supps:copy-of-tbjp-performance-whey-2kg-creatine-bundle": [
     { "offerId": "j-supps:tbjp-nutrition-performance-isolate-tri-blend-1kg", "label": "TBJP Tri-Blend Isolate 1kg", "quantity": 1 },
     { "offerId": "j-supps:tbjp-creatine-monohydrate-500g-unflavored", "label": "TBJP Creatine 500g", "quantity": 1 },
-    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1 }
+    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": null, "label": "Insulated tumbler" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:creatine-starter-bundle": [
     { "offerId": "j-supps:myprotein-creatine-monohydrate:250g-83-servings", "label": "MyProtein Creatine 250g", "quantity": 1 },
     { "offerId": "j-supps:optimum-nutrition-micronised-creatine-stick-pack", "label": "Optimum Nutrition Creatine Stick Pack", "quantity": 1 },
-    { "offerId": null, "label": "Free sample", "quantity": 1 },
-    { "offerId": null, "label": "Free shaker", "quantity": 1 }
+    { "offerId": null, "label": "Free sample", "quantity": 1, "choices": [
+      { "productKey": "applied-nutrition-amino-fuel-eaas-91g", "label": "Applied Nutrition Amino Fuel EAAs 91g" }
+    ] },
+    { "offerId": null, "label": "Free shaker", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:free-creatine-3-x-abe-bundle": [
     { "offerId": "j-supps:applied-nutrition-abe", "label": "ABE Pre-Workout 315g", "quantity": 3 },
     { "offerId": "j-supps:myprotein-creatine-monohydrate:250g-83-servings", "label": "MyProtein Creatine 250g", "quantity": 1 },
-    { "offerId": null, "label": "Free sample", "quantity": 1 }
+    { "offerId": null, "label": "Free sample", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Creatine + Electrolyte, 4 pack" },
+      { "productKey": "applied-nutrition-amino-fuel-eaas-91g", "label": "Applied Nutrition Amino Fuel EAAs 91g" }
+    ] }
   ],
   "j-supps:free-creatine-abe-bundle": [
     { "offerId": "j-supps:applied-nutrition-abe", "label": "ABE Pre-Workout 315g", "quantity": 2 },
     { "offerId": "j-supps:myprotein-creatine-monohydrate:250g-83-servings", "label": "MyProtein Creatine 250g", "quantity": 1 },
-    { "offerId": null, "label": "Free sample", "quantity": 1 }
+    { "offerId": null, "label": "Free sample", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Creatine + Electrolyte, 4 pack" },
+      { "productKey": "applied-nutrition-amino-fuel-eaas-91g", "label": "Applied Nutrition Amino Fuel EAAs 91g" }
+    ] }
   ],
   "j-supps:free-creatine-bcaa-amino-hydrate-bundle": [
     { "offerId": "j-supps:applied-nutrition-bcaa-amino-hydrate", "label": "Applied Nutrition BCAA Amino Hydrate", "quantity": 2 },
     { "offerId": "j-supps:myprotein-creatine-monohydrate:250g-83-servings", "label": "MyProtein Creatine 250g", "quantity": 1 },
-    { "offerId": null, "label": "Free sample", "quantity": 1 }
+    { "offerId": null, "label": "Free sample", "quantity": 1, "choices": [
+      { "productKey": "applied-nutrition-amino-fuel-eaas-91g", "label": "Applied Nutrition Amino Fuel EAAs 91g" }
+    ] }
   ],
   "j-supps:free-creatine-critical-whey-2kg-bundle": [
     { "offerId": "j-supps:applied-nutrition-critical-whey-funky-flavour-2kg", "label": "Applied Nutrition Critical Whey 2kg", "quantity": 2 },
     { "offerId": "j-supps:myprotein-creatine-monohydrate:250g-83-servings", "label": "MyProtein Creatine 250g", "quantity": 1 },
-    { "offerId": null, "label": "Free sample", "quantity": 1 }
+    { "offerId": null, "label": "Free sample", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Creatine + Electrolyte, 4 pack" },
+      { "productKey": "applied-nutrition-amino-fuel-eaas-91g", "label": "Applied Nutrition Amino Fuel EAAs 91g" }
+    ] }
   ],
   "j-supps:free-creatine-essential-protein-1-6kg-bundle": [
     { "offerId": "j-supps:applied-nutrition-essential-protein-1-6kg", "label": "Applied Nutrition Essential Protein 1.6kg", "quantity": 2 },
     { "offerId": "j-supps:myprotein-creatine-monohydrate:250g-83-servings", "label": "MyProtein Creatine 250g", "quantity": 1 },
-    { "offerId": null, "label": "Free sample", "quantity": 1 }
+    { "offerId": null, "label": "Free sample", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Creatine + Electrolyte, 4 pack" },
+      { "productKey": "applied-nutrition-amino-fuel-eaas-91g", "label": "Applied Nutrition Amino Fuel EAAs 91g" }
+    ] }
   ],
   "j-supps:ghost-greens-multivitamin-bundle": [
     { "offerId": "j-supps:ghost-greens", "label": "Ghost Greens", "quantity": 1 },
     { "offerId": "j-supps:applied-nutrition-greens-multivitamins-60-caps", "label": "Applied Nutrition Greens + Multivitamins 60 capsules", "quantity": 1 },
     { "offerId": "j-supps:applied-nutrition-creatine-monohydrate", "label": "Applied Nutrition Creatine 250g", "quantity": 1 },
-    { "offerId": null, "label": "Free shaker", "quantity": 1 }
+    { "offerId": null, "label": "Free shaker", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:ghost-legend-pre-creatine-250g-bundle": [
     { "offerId": "j-supps:ghost-legend-pre-workout", "label": "Ghost Legend V4 Pre-Workout", "quantity": 1 },
     { "offerId": "j-supps:myprotein-creatine-monohydrate:250g-83-servings", "label": "MyProtein Creatine 250g", "quantity": 1 },
-    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1 }
+    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Insulated tumbler" },
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:ghost-whey-creatine-250g-bundle": [
     { "offerId": "j-supps:ghost-whey-protein", "label": "Ghost Whey Protein 900g", "quantity": 1 },
     { "offerId": "j-supps:myprotein-creatine-monohydrate:250g-83-servings", "label": "MyProtein Creatine 250g", "quantity": 1 },
-    { "offerId": null, "label": "Free shaker", "quantity": 1 }
+    { "offerId": null, "label": "Free shaker", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:men-s-testosterone-booster-bundle-ashwagandha-zma": [
     { "offerId": "j-supps:bulk-ashwagandha-ksm-66-90-capsules", "label": "Bulk Ashwagandha KSM-66 90 capsules", "quantity": 1 },
     { "offerId": "j-supps:myprotein-zinc-magnesium-zma-pills:90-tabs", "label": "MyProtein ZMA 90 capsules", "quantity": 1 },
-    { "offerId": null, "label": "Free shaker", "quantity": 1 }
+    { "offerId": null, "label": "Free shaker", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:myprotein-clear-whey-collagen-creatine-bundle": [
     { "offerId": "j-supps:myprotein-clear-whey-collagen-500g", "label": "MyProtein Clear Whey + Collagen 500g", "quantity": 1 },
     { "offerId": "j-supps:myprotein-creatine-monohydrate:250g-83-servings", "label": "MyProtein Creatine 250g", "quantity": 1 },
-    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1 }
+    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Insulated tumbler" },
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:myprotein-crossfit-wod-bundle": [
     { "offerId": "j-supps:myprotein-pro-hyrox-the-electro", "label": "MyProtein Hyrox The Electro", "quantity": 1 },
     { "offerId": "j-supps:myprotein-pro-hyrox-electro-sticks-x-20", "label": "MyProtein Hyrox Electro Sticks x 20", "quantity": 1 },
     { "offerId": "j-supps:myprotein-pro-hyrox-pre-workout-gels-x-12", "label": "MyProtein Hyrox Pre-Workout Gels x 12", "quantity": 1 },
-    { "offerId": null, "label": "Free shaker", "quantity": 1 }
+    { "offerId": null, "label": "Free shaker", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:myprotein-health-and-wellness-bundle": [
     { "offerId": "j-supps:myprotein-a-z-multivitamin-90-tablets", "label": "MyProtein A-Z Multivitamin 90 tablets", "quantity": 1 },
     { "offerId": "j-supps:myprotein-essential-omega-3-90-softgels:90-softgels", "label": "MyProtein Omega-3 90 softgels", "quantity": 1 },
-    { "offerId": null, "label": "Free sample", "quantity": 1 },
-    { "offerId": null, "label": "Free shaker", "quantity": 1 }
+    { "offerId": null, "label": "Free sample", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Creatine + Electrolyte, 4 pack" },
+      { "productKey": "applied-nutrition-amino-fuel-eaas-91g", "label": "Applied Nutrition Amino Fuel EAAs 91g" }
+    ] },
+    { "offerId": null, "label": "Free shaker", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
+  ],
+  "j-supps:myprotein-hyrox-race-day-bundle": [
+    { "offerId": "j-supps:myprotein-pro-hyrox-electrofuel", "label": "MyProtein Hyrox Electrofuel", "quantity": 1 },
+    { "offerId": "j-supps:myprotein-pro-hyrox-electro-sticks-x-20", "label": "MyProtein Hyrox Electro Sticks x 20", "quantity": 1 },
+    { "offerId": "j-supps:myprotein-pro-hyrox-the-energy-gel-x-20", "label": "MyProtein Hyrox Energy Gels x 20", "quantity": 1 },
+    { "offerId": "j-supps:myprotein-pro-hyrox-pre-workout-gels-x-12", "label": "MyProtein Hyrox Pre-Workout Gels x 12", "quantity": 1 },
+    { "offerId": null, "label": "Free shaker", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:myprotein-hyrox-starter-bundle": [
     { "offerId": "j-supps:myprotein-pro-hyrox-the-electro", "label": "MyProtein Hyrox The Electro", "quantity": 1 },
     { "offerId": "j-supps:myprotein-pro-hyrox-electro-sticks-x-20", "label": "MyProtein Hyrox Electro Sticks x 20", "quantity": 1 },
-    { "offerId": null, "label": "Free shaker", "quantity": 1 }
+    { "offerId": null, "label": "Free shaker", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:myprotein-origin-pre-creatine-bundle": [
     { "offerId": "j-supps:myprotein-origin-pre-workout", "label": "MyProtein Origin Pre-Workout", "quantity": 1 },
     { "offerId": "j-supps:myprotein-creatine-monohydrate:250g-83-servings", "label": "MyProtein Creatine 250g", "quantity": 1 },
-    { "offerId": null, "label": "Free shaker", "quantity": 1 }
+    { "offerId": null, "label": "Free shaker", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
+  ],
+  "j-supps:myprotein-runners-bundle": [
+    { "offerId": "j-supps:myprotein-pro-hyrox-electrofuel", "label": "MyProtein Hyrox Electrofuel", "quantity": 1 },
+    { "offerId": "j-supps:myprotein-pro-hyrox-electro-sticks-x-20", "label": "MyProtein Hyrox Electro Sticks x 20", "quantity": 1 },
+    { "offerId": "j-supps:myprotein-pro-hyrox-the-energy-gel-x-20", "label": "MyProtein Hyrox Energy Gels x 20", "quantity": 1 },
+    { "offerId": null, "label": "Free shaker", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:optimum-nutrition-whey-900g-creatine-247g-bundle": [
     { "offerId": "j-supps:optimum-nutrition-gold-standard-whey", "label": "Optimum Nutrition Gold Standard Whey 780g", "quantity": 1 },
     { "offerId": "j-supps:optimum-nutrition-micronised-creatine:247-50g-55-servings", "label": "Optimum Nutrition Creatine 247.5g", "quantity": 1 },
-    { "offerId": null, "label": "Free shaker", "quantity": 1 }
+    { "offerId": null, "label": "Free shaker", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:per4m-advanced-whey-1kg-creatine-bundle": [
     { "offerId": "j-supps:per4m-advanced-whey-1kg", "label": "Per4M Advanced Whey 900g", "quantity": 1 },
     { "offerId": "j-supps:per4m-creatine-monohydrate-150g", "label": "Per4M Creatine 150g", "quantity": 1 },
-    { "offerId": null, "label": "Free shaker", "quantity": 1 }
+    { "offerId": null, "label": "Free shaker", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:per4m-advanced-whey-2kg-and-creatine-400g-bundle": [
     { "offerId": "j-supps:per4m-advanced-whey-2kg", "label": "Per4M Advanced Whey 2kg", "quantity": 1 },
     { "offerId": "j-supps:per4m-creatine-monohydrate-400g", "label": "Per4M Creatine 400g", "quantity": 1 },
-    { "offerId": null, "label": "Free shaker", "quantity": 1 }
+    { "offerId": null, "label": "Free shaker", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:per4m-advanced-whey-2kg-creatine-bundle": [
     { "offerId": "j-supps:per4m-advanced-whey-2kg", "label": "Per4M Advanced Whey 2kg", "quantity": 1 },
     { "offerId": "j-supps:per4m-creatine-monohydrate-150g", "label": "Per4M Creatine 150g", "quantity": 1 },
-    { "offerId": null, "label": "Free shaker", "quantity": 1 }
+    { "offerId": null, "label": "Free shaker", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:per4m-advanced-whey-900g-and-creatine-400g-bundle": [
     { "offerId": "j-supps:per4m-advanced-whey-1kg", "label": "Per4M Advanced Whey 900g", "quantity": 1 },
     { "offerId": "j-supps:per4m-creatine-monohydrate-400g", "label": "Per4M Creatine 400g", "quantity": 1 },
-    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1 }
+    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": null, "label": "Insulated tumbler" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:tbjp-isolate-complete-bundle": [
     { "offerId": "j-supps:tbjp-nutrition-performance-isolate-tri-blend-2kg", "label": "TBJP Tri-Blend Isolate 2kg", "quantity": 1 },
     { "offerId": "j-supps:tbjp-cream-of-rice-2kg", "label": "TBJP Cream of Rice 2kg", "quantity": 1 },
     { "offerId": "j-supps:tbjp-dnfm-pre-workout-high-stim", "label": "TBJP DNFM Pre-Workout", "quantity": 1 },
-    { "offerId": null, "label": "Free shaker", "quantity": 1 }
+    { "offerId": null, "label": "Free shaker", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:tbjp-performance-whey-1kg-creatine-bundle": [
     { "offerId": "j-supps:copy-of-trained-by-jp-nutrition-performance-protein-1kg-33-servings", "label": "TBJP Performance Whey 1kg", "quantity": 1 },
     { "offerId": "j-supps:tbjp-creatine-monohydrate-500g-unflavored", "label": "TBJP Creatine 500g", "quantity": 1 },
-    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1 }
+    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": null, "label": "Insulated tumbler" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:tbjp-performance-whey-2kg-amp-creatine-bundle": [
     { "offerId": "j-supps:trained-by-jp-nutrition-performance-protein-2kg-66-servings", "label": "TBJP Performance Whey 2kg", "quantity": 1 },
     { "offerId": "j-supps:tbjp-creatine-monohydrate-500g-unflavored", "label": "TBJP Creatine 500g", "quantity": 1 },
-    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1 }
+    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": null, "label": "Insulated tumbler" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:tbjp-performance-whey-creatine-bundle": [
     { "offerId": "j-supps:trained-by-jp-nutrition-performance-protein-2kg-66-servings", "label": "TBJP Performance Whey 2kg", "quantity": 1 },
     { "offerId": "j-supps:myprotein-creatine-monohydrate:250g-83-servings", "label": "MyProtein Creatine 250g", "quantity": 1 },
-    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1 }
+    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Insulated tumbler" },
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:tbjp-recovery-bundle": [
     { "offerId": "j-supps:tbjp-eaa-hydration-30-servings", "label": "TBJP EAA + Hydration 30 servings", "quantity": 1 },
     { "offerId": "j-supps:tbjp-dream-sleep-30-servings", "label": "TBJP Dream Sleep 30 servings", "quantity": 1 },
     { "offerId": "j-supps:tbjp-k2-d3-60-caps", "label": "TBJP K2 & D3 60 capsules", "quantity": 1 },
-    { "offerId": null, "label": "Free shaker", "quantity": 1 }
+    { "offerId": null, "label": "Free shaker", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:tbjp-tri-blend-whey-isolate-creatine-bundle": [
     { "offerId": "j-supps:tbjp-nutrition-performance-isolate-tri-blend-2kg", "label": "TBJP Tri-Blend Isolate 2kg", "quantity": 1 },
     { "offerId": "j-supps:myprotein-creatine-monohydrate:250g-83-servings", "label": "MyProtein Creatine 250g", "quantity": 1 },
-    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1 }
+    { "offerId": null, "label": "Free shaker or tumbler", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Insulated tumbler" },
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "j-supps:tbjp-whey-complete-bundle": [
     { "offerId": "j-supps:trained-by-jp-nutrition-performance-protein-2kg-66-servings", "label": "TBJP Performance Whey 2kg", "quantity": 1 },
     { "offerId": "j-supps:tbjp-cream-of-rice-2kg", "label": "TBJP Cream of Rice 2kg", "quantity": 1 },
     { "offerId": "j-supps:tbjp-dnfm-pre-workout-high-stim", "label": "TBJP DNFM Pre-Workout", "quantity": 1 },
-    { "offerId": null, "label": "Free shaker", "quantity": 1 }
+    { "offerId": null, "label": "Free shaker", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Custom JSupps shaker" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "malta-elite-supps:applied-nutrition-abe-pre-workout-2-tubs-special-offer": [
     { "offerId": "malta-elite-supps:applied-nutrition-abe-preworkout", "label": "ABE Pre-Workout 375g", "quantity": 2 },
@@ -527,6 +941,23 @@
   "malta-elite-supps:qnt-vegan-protein-wafer-hazulnut-4-boxes-offer": [
     { "offerId": "malta-elite-supps:qnt-vegan-protein-wafer-hazulnut:box-of-12", "label": "QNT Vegan Protein Wafer box of 12", "quantity": 4 }
   ],
+  "prime-health:applied-nutrition-protein-bundle": [
+    { "offerId": "prime-health:applied-nutrition-critical-whey-chocolate-milkshake-2kg", "label": "Applied Nutrition Critical Whey 2kg", "quantity": 1 },
+    { "offerId": "prime-health:applied-nutrition-beef-xp-cherry-apple", "label": "Applied Nutrition Beef-XP 150g", "quantity": 1 },
+    { "offerId": null, "label": "Free shaker", "quantity": 1 }
+  ],
+  "prime-health:magnesium-glycinate-ashwagandha-bundle": [
+    { "offerId": "prime-health:igennus-magnesium-glycinate-380mg-180-tabs", "label": "Igennus Magnesium Glycinate 180 capsules", "quantity": 1 },
+    { "offerId": "prime-health:applied-nutrition-ashwagandha-ksm-66-60-caps", "label": "Applied Nutrition Ashwagandha KSM-66 60 capsules", "quantity": 1 }
+  ],
+  "protein-malta:bundle100": [
+    { "offerId": null, "label": "Lestello Cakes 135g", "quantity": 3, "choices": [
+      { "productKey": "lestello-lentil-cakes-135g", "label": "Lentil cakes" },
+      { "productKey": "lestello-buckwheat-cakes-135g", "label": "Buckwheat cakes" },
+      { "productKey": "lestello-quinoa-cakes-135g", "label": "Quinoa cakes" }
+    ] },
+    { "offerId": null, "label": "Free chocolate-covered cakes", "quantity": 1 }
+  ],
   "protein-malta:bundle102": [
     { "offerId": "protein-malta:an-hydration-electrolyte-tablets-orange", "label": "Applied Nutrition Hydration Tablets", "quantity": 2 },
     { "offerId": "protein-malta:bodyfuel-creatine-sticks-10x5g-unflavoured", "label": "Applied Nutrition BodyFuel Creatine Stick 5g", "quantity": 10 },
@@ -615,6 +1046,18 @@
     { "offerId": "protein-malta:applied-nutrition-critical-whey-chocolate-2kg", "label": "Applied Nutrition Critical Whey 2kg", "quantity": 3 },
     { "offerId": "protein-malta:applied-nutritionnasal-strips", "label": "Applied Nutrition Nasal Strips", "quantity": 1 }
   ],
+  "protein-malta:bundle55": [
+    { "offerId": null, "label": "Protein 2kg", "quantity": 1, "choices": [
+      { "productKey": "leap-nutrition-whey-ahead-2kg", "label": "Leap Nutrition Whey Ahead 2kg" },
+      { "productKey": "leap-nutrition-pea-protein-2kg", "label": "Leap Nutrition Pea Protein 2kg" }
+    ] },
+    { "offerId": null, "label": "Performance supplement", "quantity": 1, "choices": [
+      { "productKey": "leap-nutrition-loaded-bcaa-4-1-1", "label": "Leap Nutrition Loaded BCAA 4:1:1" },
+      { "productKey": "leap-nutrition-zingg-supreme-preworkout-300g", "label": "Leap Nutrition ZINGG Pre-Workout 300g" },
+      { "productKey": "leap-nutrition-cre-ahead-300g", "label": "Leap Nutrition CreAhead Creatine 300g" }
+    ] },
+    { "offerId": "protein-malta:leap-nutrition-shaker-green-500ml", "label": "Leap Nutrition Shaker", "quantity": 1 }
+  ],
   "protein-malta:bundle59": [
     { "offerId": "protein-malta:qnt-protein-wafer-chocolate-35g", "label": "QNT Protein Wafer 35g", "quantity": 12 }
   ],
@@ -667,6 +1110,11 @@
   ],
   "protein-malta:bundle99": [
     { "offerId": "protein-malta:alasature-protein-doughnuts-cookies-n-cream", "label": "Alasature Protein Doughnut", "quantity": 4 }
+  ],
+  "supplemented-malta:abe-bundle-1": [
+    { "offerId": "supplemented-malta:applied-nutrition-a-b-e-pre-workout", "label": "ABE Pre-Workout 375g", "quantity": 1 },
+    { "offerId": "supplemented-malta:applied-nutrition-creatine-monohydrate", "label": "Applied Nutrition Creatine 250g", "quantity": 1 },
+    { "offerId": null, "label": "Free ABE shaker", "quantity": 1 }
   ],
   "supplemented-malta:pgp-performance-duo": [
     { "offerId": null, "label": "PGP Creatine Monohydrate", "quantity": 1 },
