@@ -3,13 +3,13 @@ import { useId } from "react";
 
 const TILE = "M16 2h16c10 0 14 4 14 14v16c0 10-4 14-14 14H16C6 46 2 42 2 32V16C2 6 6 2 16 2Z";
 
-const LID_RIBS = [13, 17, 21, 25, 29, 33];
+const LID_RIBS = [15, 19, 23, 27, 31];
 
 function Tub(props: React.SVGProps<SVGGElement>): React.ReactNode {
   return (
     <g {...props}>
-      <rect x="10" y="8" width="28" height="6" rx="2" />
-      <rect x="12" y="16" width="24" height="24" rx="4" />
+      <rect x="14" y="6" width="20" height="6" rx="2" />
+      <path d="M18 14h12a8 8 0 0 1 8 8v16a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4V22a8 8 0 0 1 8-8Z" />
     </g>
   );
 }
@@ -63,17 +63,17 @@ export function Logo({ className }: { className?: string }): React.ReactNode {
       <Tub fill={url("tint")} />
       <g className="fill-primary" opacity=".16">
         {LID_RIBS.map((x) => (
-          <rect key={x} x={x} y="8" width="2" height="6" />
+          <rect key={x} x={x} y="6" width="2" height="6" />
         ))}
       </g>
 
       <g className="fill-[color-mix(in_oklab,var(--primary),black_58%)]">
-        <rect x="18" y="20" width="4" height="8" rx="2" />
-        <rect x="26" y="20" width="4" height="8" rx="2" />
+        <rect x="18" y="22" width="4" height="8" rx="2" />
+        <rect x="26" y="22" width="4" height="8" rx="2" />
       </g>
       <g className="fill-primary-foreground" opacity=".9">
-        <circle cx="21" cy="22" r=".75" />
-        <circle cx="29" cy="22" r=".75" />
+        <circle cx="21" cy="24" r=".75" />
+        <circle cx="29" cy="24" r=".75" />
       </g>
     </svg>
   );

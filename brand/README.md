@@ -70,11 +70,11 @@ It needs Google Chrome.
 
 The mark sits on a 48 unit grid, centred on 24. Every edge is on an even number, so at 24px each one lands on a whole pixel.
 
-| Part | Left to right      | Top to bottom | Corner radius |
-| ---- | ------------------ | ------------- | ------------- |
-| Tile | 2 to 46            | 2 to 46       | 14            |
-| Lid  | 10 to 38           | 8 to 14       | 2             |
-| Body | 12 to 36           | 16 to 40      | 4             |
-| Eyes | 18 to 22, 26 to 30 | 20 to 28      | 2             |
+| Part | Left to right      | Top to bottom | Corner radius                 |
+| ---- | ------------------ | ------------- | ----------------------------- |
+| Tile | 2 to 46            | 2 to 46       | 14                            |
+| Lid  | 14 to 34           | 6 to 12       | 2                             |
+| Body | 10 to 38           | 14 to 42      | 8 at the top, 4 at the bottom |
+| Eyes | 18 to 22, 26 to 30 | 22 to 30      | 2                             |
 
-The lid has six ribs, 2 wide and 2 apart, three each side of the centre line. The tub's shadow is the tub moved down 2.
+The lid has five ribs, 2 wide and 2 apart, the middle one on the centre line. The tub's shadow is the tub moved down 2.

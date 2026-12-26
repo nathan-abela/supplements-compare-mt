@@ -8,11 +8,11 @@
 <symbol id="mark" viewBox="0 0 48 48">
 <path d="M16 2h16c10 0 14 4 14 14v16c0 10-4 14-14 14H16C6 46 2 42 2 32V16C2 6 6 2 16 2Z" fill="url(#tile)"/>
 <g clip-path="url(#clip)"><ellipse cx="24" cy="3" rx="31" ry="19" fill="url(#gloss)"/><path d="M16 2h16c10 0 14 4 14 14v16c0 10-4 14-14 14H16C6 46 2 42 2 32V16C2 6 6 2 16 2Z" fill="none" stroke="url(#rim)" stroke-width="1.6"/></g>
-<g fill="#042f9c" opacity=".45" transform="translate(0 2)"><rect x="10" y="8" width="28" height="6" rx="2"/><rect x="12" y="16" width="24" height="24" rx="4"/></g>
-<g fill="url(#tub)"><rect x="10" y="8" width="28" height="6" rx="2"/><rect x="12" y="16" width="24" height="24" rx="4"/></g>
-<g fill="#1667ff" opacity=".16"><rect x="13" y="8" width="2" height="6"/><rect x="17" y="8" width="2" height="6"/><rect x="21" y="8" width="2" height="6"/><rect x="25" y="8" width="2" height="6"/><rect x="29" y="8" width="2" height="6"/><rect x="33" y="8" width="2" height="6"/></g>
-<g fill="#0a2a78"><rect x="18" y="20" width="4" height="8" rx="2"/><rect x="26" y="20" width="4" height="8" rx="2"/></g>
-<g fill="#fff" opacity=".9"><circle cx="21" cy="22" r="0.75"/><circle cx="29" cy="22" r="0.75"/></g>
+<g fill="#042f9c" opacity=".45" transform="translate(0 2)"><rect x="14" y="6" width="20" height="6" rx="2"/><path d="M18 14h12a8 8 0 0 1 8 8v16a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4V22a8 8 0 0 1 8-8Z"/></g>
+<g fill="url(#tub)"><rect x="14" y="6" width="20" height="6" rx="2"/><path d="M18 14h12a8 8 0 0 1 8 8v16a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4V22a8 8 0 0 1 8-8Z"/></g>
+<g fill="#1667ff" opacity=".16"><rect x="15" y="6" width="2" height="6"/><rect x="19" y="6" width="2" height="6"/><rect x="23" y="6" width="2" height="6"/><rect x="27" y="6" width="2" height="6"/><rect x="31" y="6" width="2" height="6"/></g>
+<g fill="#0a2a78"><rect x="18" y="22" width="4" height="8" rx="2"/><rect x="26" y="22" width="4" height="8" rx="2"/></g>
+<g fill="#fff" opacity=".9"><circle cx="21" cy="24" r="0.75"/><circle cx="29" cy="24" r="0.75"/></g>
 </symbol>
 </defs>
 <rect x="0" y="0" width="720" height="372" fill="#ffffff"/>
@@ -37,9 +37,9 @@
 <use href="#mark" x="238.5" y="226" width="72" height="72"/>
 <text x="195" y="342" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#5b616e" text-anchor="start">Colour</text>
 <rect x="366" y="200" width="159" height="124" rx="6" fill="#ffffff" stroke="#e5e7eb"/>
-<path transform="translate(409.5 226) scale(1.5)" fill="#0f1115" fill-rule="evenodd" d="M16 2h16c10 0 14 4 14 14v16c0 10-4 14-14 14H16C6 46 2 42 2 32V16C2 6 6 2 16 2ZM12 8h24a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-24a2 2 0 0 1 -2 -2v-2a2 2 0 0 1 2 -2ZM16 16h16a4 4 0 0 1 4 4v16a4 4 0 0 1 -4 4h-16a4 4 0 0 1 -4 -4v-16a4 4 0 0 1 4 -4ZM20 20h0a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-0a2 2 0 0 1 -2 -2v-4a2 2 0 0 1 2 -2ZM28 20h0a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-0a2 2 0 0 1 -2 -2v-4a2 2 0 0 1 2 -2Z"/>
+<path transform="translate(409.5 226) scale(1.5)" fill="#0f1115" fill-rule="evenodd" d="M16 2h16c10 0 14 4 14 14v16c0 10-4 14-14 14H16C6 46 2 42 2 32V16C2 6 6 2 16 2ZM16 6h16a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-2a2 2 0 0 1 2 -2ZM18 14h12a8 8 0 0 1 8 8v16a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4V22a8 8 0 0 1 8-8ZM20 22h0a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-0a2 2 0 0 1 -2 -2v-4a2 2 0 0 1 2 -2ZM28 22h0a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-0a2 2 0 0 1 -2 -2v-4a2 2 0 0 1 2 -2Z"/>
 <text x="366" y="342" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#5b616e" text-anchor="start">One colour</text>
 <rect x="537" y="200" width="159" height="124" rx="6" fill="#0e0f12" stroke="#e5e7eb"/>
-<path transform="translate(580.5 226) scale(1.5)" fill="#f2f3f5" fill-rule="evenodd" d="M16 2h16c10 0 14 4 14 14v16c0 10-4 14-14 14H16C6 46 2 42 2 32V16C2 6 6 2 16 2ZM12 8h24a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-24a2 2 0 0 1 -2 -2v-2a2 2 0 0 1 2 -2ZM16 16h16a4 4 0 0 1 4 4v16a4 4 0 0 1 -4 4h-16a4 4 0 0 1 -4 -4v-16a4 4 0 0 1 4 -4ZM20 20h0a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-0a2 2 0 0 1 -2 -2v-4a2 2 0 0 1 2 -2ZM28 20h0a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-0a2 2 0 0 1 -2 -2v-4a2 2 0 0 1 2 -2Z"/>
+<path transform="translate(580.5 226) scale(1.5)" fill="#f2f3f5" fill-rule="evenodd" d="M16 2h16c10 0 14 4 14 14v16c0 10-4 14-14 14H16C6 46 2 42 2 32V16C2 6 6 2 16 2ZM16 6h16a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-2a2 2 0 0 1 2 -2ZM18 14h12a8 8 0 0 1 8 8v16a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4V22a8 8 0 0 1 8-8ZM20 22h0a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-0a2 2 0 0 1 -2 -2v-4a2 2 0 0 1 2 -2ZM28 22h0a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-0a2 2 0 0 1 -2 -2v-4a2 2 0 0 1 2 -2Z"/>
 <text x="537" y="342" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#5b616e" text-anchor="start">One colour</text>
 </svg>

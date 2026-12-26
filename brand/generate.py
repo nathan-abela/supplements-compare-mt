@@ -30,11 +30,12 @@ FONT = ROOT / "node_modules/@fontsource-variable/archivo/files/archivo-latin-wdt
 GRID = 48
 TILE = "M16 2h16c10 0 14 4 14 14v16c0 10-4 14-14 14H16C6 46 2 42 2 32V16C2 6 6 2 16 2Z"
 TILE_BOX = (2, 2, 44, 44)
-LID = (10, 8, 28, 6, 2)
-BODY = (12, 16, 24, 24, 4)
-EYES = [(18, 20, 4, 8, 2), (26, 20, 4, 8, 2)]
-GLINTS = [(21, 22, 0.75), (29, 22, 0.75)]
-RIBS = [13, 17, 21, 25, 29, 33]
+LID = (14, 6, 20, 6, 2)
+BODY = "M18 14h12a8 8 0 0 1 8 8v16a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4V22a8 8 0 0 1 8-8Z"
+BODY_BOX = (10, 14, 28, 28)
+EYES = [(18, 22, 4, 8, 2), (26, 22, 4, 8, 2)]
+GLINTS = [(21, 24, 0.75), (29, 24, 0.75)]
+RIBS = [15, 19, 23, 27, 31]
 RIB_WIDTH = 2
 SHADOW_DROP = 2
 
@@ -142,7 +143,7 @@ GLOSS = '<ellipse cx="24" cy="3" rx="31" ry="19" fill="url(#gloss)"/>'
 
 
 def tub() -> str:
-    shape = rect(*LID) + rect(*BODY)
+    shape = f'{rect(*LID)}<path d="{BODY}"/>'
     ribs = "".join(rect(x, LID[1], RIB_WIDTH, LID[3]) for x in RIBS)
     eyes = "".join(rect(*eye) for eye in EYES)
     glints = "".join(f'<circle cx="{n(x)}" cy="{n(y)}" r="{n(r)}"/>' for x, y, r in GLINTS)
@@ -174,7 +175,7 @@ def full_square_svg() -> str:
 
 def one_colour_path() -> str:
     """The tile with the tub punched out and the eyes left in. Fill it with the even-odd rule."""
-    return TILE + rect_path(*LID) + rect_path(*BODY) + "".join(rect_path(*eye) for eye in EYES)
+    return TILE + rect_path(*LID) + BODY + "".join(rect_path(*eye) for eye in EYES)
 
 
 def symbol() -> str:
@@ -270,9 +271,9 @@ def write_construction() -> None:
     total = side + 2 * margin
     start, end = margin - overhang, total - margin + overhang
     tile_x, tile_y, tile_w, tile_h = TILE_BOX
-    xs = sorted({tile_x, tile_x + tile_w, LID[0], LID[0] + LID[2], BODY[0], BODY[0] + BODY[2]}
+    xs = sorted({tile_x, tile_x + tile_w, LID[0], LID[0] + LID[2], BODY_BOX[0], BODY_BOX[0] + BODY_BOX[2]}
                 | {edge for eye in EYES for edge in (eye[0], eye[0] + eye[2])})
-    ys = sorted({tile_y, tile_y + tile_h, LID[1], LID[1] + LID[3], BODY[1], BODY[1] + BODY[3]}
+    ys = sorted({tile_y, tile_y + tile_h, LID[1], LID[1] + LID[3], BODY_BOX[1], BODY_BOX[1] + BODY_BOX[3]}
                 | {edge for eye in EYES for edge in (eye[1], eye[1] + eye[3])})
 
     parts = [rect(0, 0, total, total, fill=C["ground"])]
@@ -286,7 +287,7 @@ def write_construction() -> None:
     ribs = "".join(rect(x, LID[1], RIB_WIDTH, LID[3]) for x in RIBS)
     shapes = (
         f'<path d="{TILE}" fill="{blue}" fill-opacity=".1" stroke="{blue}" stroke-width=".25"/>'
-        f'<g fill="{blue}" fill-opacity=".22" stroke="{blue}" stroke-width=".25">{rect(*LID)}{rect(*BODY)}</g>'
+        f'<g fill="{blue}" fill-opacity=".22" stroke="{blue}" stroke-width=".25">{rect(*LID)}<path d="{BODY}"/></g>'
         f'<g fill="{blue}" fill-opacity=".5">{ribs}</g>'
         f'<g fill="{C["eyes"]}">{"".join(rect(*eye) for eye in EYES)}</g>'
     )
