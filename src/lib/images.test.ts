@@ -15,12 +15,12 @@ describe("thumbnailUrl", () => {
     ).toBe("https://static.wixstatic.com/media/a~mv2.png/v1/fit/w_168,h_168,q_90/file.png");
   });
 
-  it("asks a shop's own server only for the small copy it made", () => {
-    const small = "https://maltaelitesupps.com/wp-content/uploads/2024/11/ala-300x300.webp";
+  it("loads a shop's own small picture whether or not its name has a size", () => {
+    const resized = "https://maltaelitesupps.com/wp-content/uploads/2024/11/ala-300x300.webp";
+    const small = "https://supplementsmalta.com/wp-content/uploads/2022/01/IMG_7216.jpeg";
+    expect(thumbnailUrl(resized, 48)).toBe(resized);
     expect(thumbnailUrl(small, 48)).toBe(small);
-    expect(
-      thumbnailUrl("https://maltaelitesupps.com/wp-content/uploads/2024/11/ala.webp", 48),
-    ).toBeNull();
+    expect(largestSide(small, 480)).toBe(300);
   });
 
   it("knows the small copies of every shop that agreed", () => {

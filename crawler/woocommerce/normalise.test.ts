@@ -31,7 +31,7 @@ function item(patch: Record<string, unknown> = {}): Record<string, unknown> {
     permalink: `${SITE}/product/qnt-creatine-300g/`,
     prices: { price: "1999", regular_price: "1999", currency_minor_unit: 2 },
     is_in_stock: true,
-    images: [{ src: IMAGE }],
+    images: [{ src: `${SITE}/wp-content/uploads/pack-full.webp`, thumbnail: IMAGE }],
     categories: [CREATINE, QNT],
     attributes: [],
     ...patch,

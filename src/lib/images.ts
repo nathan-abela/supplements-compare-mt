@@ -6,12 +6,15 @@ const WIX_HOST = "static.wixstatic.com";
 const WIX_SIZE = /\/v1\/(fit|fill)\/w_\d+,h_\d+/;
 
 /**
- * Shops that serve pictures from their own server, loaded only at the small
- * size they made. By domain, whether or not the shop writes "www" before it.
+ * Shops that serve pictures from their own server. The crawler saves only the
+ * small copy the shop made, never the full-size file. By domain, whether or
+ * not the shop writes "www" before it.
  */
 const SHOP_HOSTS = new Set(["maltaelitesupps.com", "supplementsmalta.com", "maltanutrition.com"]);
 /** How WordPress and OpenCart name a resized copy, ex. "whey-300x300.webp". */
 const RESIZED_COPY = /-(\d+)x(\d+)\.\w+$/;
+/** The widest small copy a shop makes, in pixels, for one whose name has no size. */
+const COPY_SIDE = 300;
 
 /**
  * Who serves the pictures, as the privacy page names them. Keep it in step
@@ -38,8 +41,8 @@ export function isOnImageNetwork(imageUrl: string | null): boolean {
 /**
  * The address of a shop's picture at a small size, or null when it should not
  * be loaded. A platform's image network resizes on request. A shop's own
- * server is only asked for a resized copy it already made, never for the
- * full-size file, and only when the shop is in `SHOP_HOSTS`.
+ * server is asked for the small copy as saved, and only when the shop is in
+ * `SHOP_HOSTS`.
  *
  * @param px The side of the square it is shown in, in CSS pixels. Twice that is asked for.
  */
@@ -54,9 +57,7 @@ export function thumbnailUrl(imageUrl: string | null, px: number): string | null
   if (url.hostname === WIX_HOST) {
     return imageUrl.replace(WIX_SIZE, `/v1/$1/w_${side},h_${side}`);
   }
-  const domain = url.hostname.replace(/^www\./, "");
-  if (SHOP_HOSTS.has(domain) && RESIZED_COPY.test(url.pathname)) return imageUrl;
-  return null;
+  return SHOP_HOSTS.has(url.hostname.replace(/^www\./, "")) ? imageUrl : null;
 }
 
 /**
@@ -69,5 +70,5 @@ export function largestSide(imageUrl: string | null, wanted: number): number | n
   if (!imageUrl || thumbnailUrl(imageUrl, wanted) === null) return null;
   if (isOnImageNetwork(imageUrl)) return wanted;
   const copy = RESIZED_COPY.exec(new URL(imageUrl).pathname);
-  return copy ? Math.min(wanted, Number(copy[1]), Number(copy[2])) : null;
+  return Math.min(wanted, Number(copy?.[1] ?? COPY_SIDE), Number(copy?.[2] ?? COPY_SIDE));
 }

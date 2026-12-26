@@ -66,12 +66,12 @@ function packOptions(options: Map<string, string>[]): Set<string> {
 }
 
 /**
- * The small copy of an item's first picture. These files sit on the shop's own
- * server, so the site never asks it for the full-size one.
+ * The small copy of an item's first picture, or null without one. These files
+ * sit on the shop's own server, so the site never asks it for the full-size
+ * one. A picture that was small to begin with is its own small copy.
  */
 function pictureOf(item: WooItem): string | null {
-  const [picture] = item.images;
-  return picture?.thumbnail ?? picture?.src ?? null;
+  return item.images[0]?.thumbnail ?? null;
 }
 
 function toSellable(item: WooItem, label = "", flavour = ""): Sellable {
