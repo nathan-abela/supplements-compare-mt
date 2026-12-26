@@ -75,6 +75,28 @@ function FlavourPictures({
   );
 }
 
+interface FlavoursProps {
+  /** What the flavours have in common, when it needs saying. */
+  label?: string;
+  names: string[];
+  /** The flavour the large picture shows, if any. */
+  shown: string | null;
+}
+
+function Flavours({ label, names, shown }: FlavoursProps): React.ReactNode {
+  return (
+    <p className="type-meta text-pretty text-muted-foreground">
+      {label && `${label} `}
+      {names.map((name, index) => (
+        <span key={name}>
+          {index > 0 && "\u00a0· "}
+          <span className={cn(name === shown && "font-semibold text-foreground")}>{name}</span>
+        </span>
+      ))}
+    </p>
+  );
+}
+
 interface ProductSummaryProps {
   product: Product;
   /** A picture per flavour. Null when the product has none. */
@@ -99,7 +121,9 @@ export function ProductSummary({
   amount,
   onAmount,
 }: ProductSummaryProps): React.ReactNode {
-  const { packSize, form, flavours } = product;
+  const { packSize, form, flavours, soldOutFlavours = [] } = product;
+  const isSoldOut = !best.price.inStock;
+  const buyable = isSoldOut ? flavours : flavours.filter((name) => !soldOutFlavours.includes(name));
   const { price, plan, unitCents } = best;
   const shop = shopById(price.shop).name;
   const size = sizeLabel(product);
@@ -204,17 +228,9 @@ export function ProductSummary({
           View at {shop}
         </Button>
 
-        {flavours.length > 1 && (
-          <p className="type-meta text-pretty text-muted-foreground">
-            {flavours.map((name, index) => (
-              <span key={name}>
-                {index > 0 && "\u00a0· "}
-                <span className={cn(name === shown && "font-semibold text-foreground")}>
-                  {name}
-                </span>
-              </span>
-            ))}
-          </p>
+        {flavours.length > 1 && buyable.length > 0 && <Flavours names={buyable} shown={shown} />}
+        {!isSoldOut && soldOutFlavours.length > 0 && (
+          <Flavours label="Out of stock:" names={soldOutFlavours} shown={shown} />
         )}
       </div>
     </section>
