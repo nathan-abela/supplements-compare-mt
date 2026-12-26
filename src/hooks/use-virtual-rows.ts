@@ -34,7 +34,11 @@ export function useVirtualRows<T extends HTMLElement>(
   const ref = useRef<T>(null);
   const [top, setTop] = useState(0);
   useLayoutEffect(() => {
-    if (ref.current) setTop(Math.round(ref.current.getBoundingClientRect().top + window.scrollY));
+    const holder = ref.current;
+    if (!holder) return;
+    // The virtualizer keeps the reader's place. With the browser doing it too, the page runs away.
+    holder.style.overflowAnchor = "none";
+    setTop(Math.round(holder.getBoundingClientRect().top + window.scrollY));
   });
 
   const virtualizer = useWindowVirtualizer({
