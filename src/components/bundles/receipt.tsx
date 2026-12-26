@@ -17,6 +17,7 @@ import {
   TableHeader,
   TableRow,
 } from "#/components/ui/table";
+import { makeUp } from "#/lib/amount";
 import type { BundleLine, PricedBundle } from "#/lib/bundles";
 import { formatEuro } from "#/lib/money";
 import { sizeLabel } from "#/lib/product-list";
@@ -49,8 +50,17 @@ interface ItemProps {
 
 const SEPARATOR = " · ";
 
-/** Another shop that has the item in stock for less than the bundle's shop asks for one. */
-function Cheaper({ line: { cheaper } }: { line: BundleLine }): React.ReactNode {
+/** Another pack size that gives as much for less, or else another shop with the item in stock for less than the bundle's shop asks. */
+function Cheaper({ line: { cheaper, otherSize } }: { line: BundleLine }): React.ReactNode {
+  if (otherSize?.product.packSize) {
+    const { product, price, plan } = otherSize;
+    return (
+      <div className="type-meta text-muted-foreground">
+        <span className="font-semibold text-foreground">{formatEuro(plan.costCents)}</span> as{" "}
+        {makeUp(plan, otherSize.product.packSize, product.form)} at {shopById(price.shop).name}
+      </div>
+    );
+  }
   if (!cheaper) return null;
   return (
     <div className="truncate type-meta text-muted-foreground">
@@ -110,6 +120,7 @@ function Item({ line, counted }: ItemProps): React.ReactNode {
               {(product?.brand ? SEPARATOR : "") + size}
             </span>
           )}
+          {product && !line.isSingleInStock && `${SEPARATOR}Single out of stock`}
         </div>
         <Cheaper line={line} />
       </div>
@@ -139,7 +150,7 @@ function Totals({ priced, row }: TotalsProps): React.ReactNode {
         `${saves ? "-" : "+"}${Math.abs(savingPercent)}%`,
       )}
       {isCheaperElsewhere &&
-        row("Singles at their cheapest shops", formatEuro(anywhereCents), "text-muted-foreground")}
+        row("Cheapest without the bundle", formatEuro(anywhereCents), "text-muted-foreground")}
     </>
   );
 }

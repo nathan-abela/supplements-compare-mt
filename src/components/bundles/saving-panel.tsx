@@ -71,7 +71,7 @@ export function SavingPanel({ priced, checkedAt }: SavingPanelProps): React.Reac
           {unpriced.length > 0 && ` Not counted: ${contentsNote(unpriced)}.`}
           {anywhereCents !== null &&
             anywhereCents < singlesCents &&
-            ` With each item from its cheapest shop the singles come to ${formatEuro(anywhereCents)}, ${
+            ` In their cheapest shops and sizes the same items come to ${formatEuro(anywhereCents)}, ${
               gapCents === 0
                 ? "the same as the bundle"
                 : `${formatEuro(Math.abs(gapCents))} ${gapCents > 0 ? "more" : "less"} than the bundle`
