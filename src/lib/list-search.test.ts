@@ -7,6 +7,9 @@ import {
   ListSearchSchema,
   resolveAmount,
   resolveBundleSort,
+  bundleFiltersFromSearch,
+  bundleFiltersToSearch,
+  BundlesCarriedSearchSchema,
   bundleSortValue,
   BundlesSearchSchema,
   resolveSort,
@@ -74,6 +77,26 @@ describe("bundle sort in the URL", () => {
       key: "percent",
       descending: true,
     });
+  });
+
+  it("carries the words, shop, brand and stock over from a product list", () => {
+    const search = { cat: "protein", q: "abe", brand: "applied-nutrition", stock: 1, sort: "unit" };
+    expect(BundlesCarriedSearchSchema.parse(search)).toEqual({
+      q: "abe",
+      brand: "applied-nutrition",
+      stock: 1,
+    });
+  });
+
+  it("reads back the filters it writes, without categories it does not know", () => {
+    const filters = bundleFiltersFromSearch({ contains: "pre-workout,sauces", shop: "boost" });
+    expect(filters).toEqual({
+      contains: ["pre-workout"],
+      shops: ["boost"],
+      brands: [],
+      inStock: false,
+    });
+    expect(bundleFiltersFromSearch(bundleFiltersToSearch(filters))).toEqual(filters);
   });
 
   it("drops a sort it does not know", () => {

@@ -12,7 +12,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "#/components/ui/sidebar";
-import { CarriedSearchSchema } from "#/lib/list-search";
+import { BundlesCarriedSearchSchema, CarriedSearchSchema } from "#/lib/list-search";
 import type { ListSearch } from "#/lib/list-search";
 
 /** The nav entry that leads to the bundles list, which is not a category of the product list. */
@@ -50,7 +50,16 @@ function CategoryLink({
   ...props
 }: { id: NavId; isCurrent: boolean } & React.ComponentProps<"a">): React.ReactNode {
   const marked = { ...props, "aria-current": isCurrent ? ("page" as const) : undefined };
-  if (id === BUNDLES) return <Link {...marked} to="/b" activeOptions={ONLY_THIS_PAGE} />;
+  if (id === BUNDLES) {
+    return (
+      <Link
+        {...marked}
+        to="/b"
+        activeOptions={ONLY_THIS_PAGE}
+        search={(previous) => BundlesCarriedSearchSchema.parse(previous)}
+      />
+    );
+  }
   return (
     <Link
       {...marked}

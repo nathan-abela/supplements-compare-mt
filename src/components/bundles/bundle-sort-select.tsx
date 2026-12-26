@@ -22,5 +22,5 @@ interface BundleSortSelectProps {
 
 /** The bundles list's order as a menu, the only way to sort on a phone, where the table has no header. */
 export function BundleSortSelect({ sort, onSort }: BundleSortSelectProps): React.ReactNode {
-  return <SortSelect options={OPTIONS} sort={sort} onSort={onSort} />;
+  return <SortSelect options={OPTIONS} sort={sort} onSort={onSort} className="max-md:w-full" />;
 }

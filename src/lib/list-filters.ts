@@ -330,12 +330,12 @@ export function filterFacets(
 }
 
 /** One filter in force, as the removable chip under the toolbar. */
-export interface ActiveFilter {
+export interface ActiveFilter<Filters = ListFilters> {
   /** Unique among the active filters, ex. "shop:boost". */
   key: string;
   label: string;
   /** The filters with this one taken out. */
-  rest: ListFilters;
+  rest: Filters;
 }
 
 function priceLabel({ minCents, maxCents }: PriceRange, family: UnitFamily | null): string {

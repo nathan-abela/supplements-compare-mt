@@ -1,6 +1,7 @@
 import * as z from "zod";
 
 import { AMOUNT_PRESETS } from "./amount.ts";
+import type { BundleFilters } from "./bundle-filters.ts";
 import { BUNDLE_SORT_KEYS, DEFAULT_BUNDLE_SORT } from "./bundles.ts";
 import type { BundleSort, BundleSortKey } from "./bundles.ts";
 import { CATEGORY_IDS } from "./categories.ts";
@@ -86,7 +87,22 @@ const BUNDLE_SORT_VALUES = BUNDLE_SORT_KEYS.flatMap((key) => [key, `-${key}`] as
 export const BundlesSearchSchema = z.object({
   /** A bundle sort key, with a leading "-" for descending. */
   sort: z.enum(BUNDLE_SORT_VALUES).optional().catch(undefined),
+  /** Search text, see `searchedBundles`. */
+  q: ListSearchSchema.shape.q,
+  /** Categories of the items inside, ex. "protein,creatine". */
+  contains: text,
+  shop: text,
+  brand: text,
+  stock: flag,
 });
+
+/** What the link to the bundles carries over from a product list: the words and the filters both lists have. */
+export const BundlesCarriedSearchSchema = BundlesSearchSchema.pick({
+  q: true,
+  shop: true,
+  brand: true,
+  stock: true,
+}).transform(({ q, ...carried }) => (q && !shopByUrl(q) ? { q, ...carried } : carried));
 
 export type BundlesSearch = z.infer<typeof BundlesSearchSchema>;
 
@@ -201,6 +217,33 @@ export function filtersToSearch(filters: ListFilters): FilterSearchPatch {
     price: price ? `${euros(price.minCents) || "0"}-${euros(price.maxCents)}` : undefined,
     stock: inStock ? 1 : undefined,
     sale: onSale ? 1 : undefined,
+  };
+}
+
+/** The bundle filters a URL asks for. Categories and shops that do not exist are dropped. */
+export function bundleFiltersFromSearch(
+  search: Pick<BundlesSearch, "contains" | "shop" | "brand" | "stock">,
+): BundleFilters {
+  return {
+    contains: known(search.contains, CATEGORY_IDS),
+    shops: known(search.shop, SHOP_IDS),
+    brands: listOf(search.brand),
+    inStock: search.stock === 1,
+  };
+}
+
+/** Bundle filters as URL values. A filter that narrows nothing is undefined, which leaves its key out. */
+export function bundleFiltersToSearch({ contains, shops, brands, inStock }: BundleFilters): Record<
+  "contains" | "shop" | "brand",
+  string | undefined
+> & {
+  stock: 1 | undefined;
+} {
+  return {
+    contains: contains.join(",") || undefined,
+    shop: shops.join(",") || undefined,
+    brand: brands.join(",") || undefined,
+    stock: inStock ? 1 : undefined,
   };
 }
 

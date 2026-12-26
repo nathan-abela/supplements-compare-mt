@@ -23,7 +23,14 @@ function toggled<Value>(values: Value[], value: Value): Value[] {
   return values.includes(value) ? values.filter((other) => other !== value) : [...values, value];
 }
 
-function Group({ label, children }: { label: string; children: React.ReactNode }): React.ReactNode {
+/** One filter group under its name. */
+export function Group({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}): React.ReactNode {
   return (
     <fieldset className="min-w-0">
       <legend className="mb-2 type-meta font-semibold">{label}</legend>
@@ -65,7 +72,12 @@ interface ChecksProps<Id extends string> {
   onChange: (value: Id[]) => void;
 }
 
-function Checks<Id extends string>({ options, value, onChange }: ChecksProps<Id>): React.ReactNode {
+/** A group's choices as checkboxes, each with how many it would list. */
+export function Checks<Id extends string>({
+  options,
+  value,
+  onChange,
+}: ChecksProps<Id>): React.ReactNode {
   return options.map(({ id, label, count }) => (
     <label
       key={id}
@@ -87,7 +99,7 @@ function Checks<Id extends string>({ options, value, onChange }: ChecksProps<Id>
  * The brands to tick: the most common ones, then every brand from A to Z once
  * all are shown or a name is typed.
  */
-function Brands({ options, value, onChange }: ChecksProps<string>): React.ReactNode {
+export function Brands({ options, value, onChange }: ChecksProps<string>): React.ReactNode {
   const [showsAll, setShowsAll] = useState(false);
   const [text, setText] = useState("");
   const wanted = text.trim().toLowerCase();
@@ -153,7 +165,8 @@ interface SwitchRowProps {
   onChange: (checked: boolean) => void;
 }
 
-function SwitchRow({ label, checked, onChange }: SwitchRowProps): React.ReactNode {
+/** A filter that is on or off. */
+export function SwitchRow({ label, checked, onChange }: SwitchRowProps): React.ReactNode {
   return (
     <label className="flex h-9 items-center justify-between gap-2.5 max-pinned:h-11 touch:h-11">
       {label}

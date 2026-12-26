@@ -11,6 +11,8 @@ import {
 interface SearchFieldProps {
   /** The search text in the URL. */
   value: string;
+  /** What the box searches, as its name and placeholder. */
+  label?: string;
   /**
    * Left out while the page is loading, which makes the field read-only.
    * `isPasted` tells text that arrived in one piece from text typed key by key.
@@ -29,6 +31,7 @@ interface SearchFieldProps {
  */
 export function SearchField({
   value,
+  label = "Search products",
   onChange,
   onSubmit,
   takesFocus,
@@ -63,8 +66,8 @@ export function SearchField({
       <InputGroupInput
         ref={input}
         type="search"
-        aria-label="Search products"
-        placeholder="Search products"
+        aria-label={label}
+        placeholder={label}
         className="type-input md:text-base [&::-webkit-search-cancel-button]:hidden"
         enterKeyHint="search"
         autoCapitalize="none"

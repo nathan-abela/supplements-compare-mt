@@ -1,21 +1,45 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 
+import { BundleFilterGroups } from "#/components/bundles/bundle-filter-groups";
 import { BundleSortSelect } from "#/components/bundles/bundle-sort-select";
 import { BundleTable } from "#/components/bundles/bundle-table";
 import { BUNDLES } from "#/components/category-nav";
-import { ListSearchField } from "#/components/list-search-field";
+import { ActiveFilters } from "#/components/product-list/active-filters";
+import { FilterPanel } from "#/components/product-list/filter-panel";
+import { FilterSheet, FiltersButton, FiltersPill } from "#/components/product-list/filter-sheet";
 import { SearchField } from "#/components/search-field";
 import { categoryEntries, Shell } from "#/components/shell";
 import { SiteFooter } from "#/components/site-footer";
+import { Button } from "#/components/ui/button";
+import { Empty, EmptyContent, EmptyHeader, EmptyTitle } from "#/components/ui/empty";
 import { Skeleton } from "#/components/ui/skeleton";
+import { useMediaQuery } from "#/hooks/use-media-query";
+import {
+  activeBundleFilters,
+  bundleFacets,
+  filterBundles,
+  NO_BUNDLE_FILTERS,
+  searchedBundles,
+} from "#/lib/bundle-filters";
+import type { BundleFilters } from "#/lib/bundle-filters";
 import { compareBundles, priceBundles } from "#/lib/bundles";
 import type { BundleSort } from "#/lib/bundles";
-import { BundlesSearchSchema, bundleSortValue, resolveBundleSort } from "#/lib/list-search";
+import {
+  ALL_CATEGORIES,
+  bundleFiltersFromSearch,
+  bundleFiltersToSearch,
+  BundlesSearchSchema,
+  bundleSortValue,
+  resolveBundleSort,
+} from "#/lib/list-search";
+import type { BundlesSearch } from "#/lib/list-search";
+import { shopByUrl } from "#/lib/shops";
 import { pageMeta } from "#/lib/site";
 import { loadCatalogue } from "#/load-catalogue";
 
 const PENDING_ROWS = 12;
+const SEARCH_LABEL = "Search bundles";
 
 export const Route = createFileRoute("/b/")({
   ssr: false,
@@ -36,7 +60,11 @@ export const Route = createFileRoute("/b/")({
 
 function BundlesPending(): React.ReactNode {
   return (
-    <Shell categories={categoryEntries()} current={BUNDLES} search={<SearchField value="" />}>
+    <Shell
+      categories={categoryEntries()}
+      current={BUNDLES}
+      search={<SearchField label={SEARCH_LABEL} value="" />}
+    >
       <div aria-hidden="true">
         <div className="flex h-17 items-center justify-between">
           <Skeleton className="h-6 w-24" />
@@ -60,26 +88,113 @@ function BundlesPending(): React.ReactNode {
 
 function BundlesPage(): React.ReactNode {
   const catalogue = Route.useLoaderData();
-  const categories = useMemo(() => categoryEntries(catalogue), [catalogue]);
+  const search = Route.useSearch();
+  const { q, contains, shop, brand, stock } = search;
   const navigate = Route.useNavigate();
-  const sort = resolveBundleSort(Route.useSearch().sort);
-  const priced = useMemo(() => priceBundles(catalogue), [catalogue]);
-  const bundles = useMemo(() => priced.toSorted(compareBundles(sort)), [priced, sort]);
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const isPhone = useMediaQuery("(max-width: 47.99rem)");
 
-  function onSort(next: BundleSort): void {
-    void navigate({ search: { sort: bundleSortValue(next) }, replace: true });
-  }
+  const categories = useMemo(() => categoryEntries(catalogue), [catalogue]);
+  const all = useMemo(() => searchedBundles(priceBundles(catalogue)), [catalogue]);
+  const searched = useMemo(
+    () =>
+      q
+        ? searchedBundles(
+            all.map(({ priced }) => priced),
+            q,
+          )
+        : all,
+    [all, q],
+  );
+  const filters = useMemo(
+    () => bundleFiltersFromSearch({ contains, shop, brand, stock }),
+    [contains, shop, brand, stock],
+  );
+  const facets = useMemo(() => bundleFacets(all, searched, filters), [all, searched, filters]);
+  const active = activeBundleFilters(filters, facets.brands);
+  const sort = resolveBundleSort(search.sort);
+  const bundles = useMemo(
+    () =>
+      filterBundles(searched, filters)
+        .map(({ priced }) => priced)
+        .toSorted(compareBundles(sort)),
+    [searched, filters, sort.key, sort.descending],
+  );
+
+  const update = (changes: Partial<BundlesSearch>): void => {
+    void navigate({ search: (previous) => ({ ...previous, ...changes }), replace: true });
+  };
+  const setFilters = (next: BundleFilters): void => update(bundleFiltersToSearch(next));
+  const clearFilters = (): void => setFilters(NO_BUNDLE_FILTERS);
+  const onSort = (next: BundleSort): void => update({ sort: bundleSortValue(next) });
+  /** The product list knows what a pasted shop link leads to, bundles included. */
+  const onSearch = (text: string): void => {
+    const next = text.trim();
+    if (shopByUrl(next)) {
+      void navigate({
+        to: "/",
+        search: { cat: ALL_CATEGORIES, q: next },
+        state: { focusSearch: true },
+      });
+      return;
+    }
+    update({ q: next || undefined });
+  };
+  const found = `${bundles.length} ${bundles.length === 1 ? "bundle" : "bundles"}`;
+  const groups = <BundleFilterGroups facets={facets} filters={filters} onChange={setFilters} />;
 
   return (
-    <Shell categories={categories} current={BUNDLES} search={<ListSearchField />}>
-      <div>
-        <div className="flex min-h-17 flex-wrap items-center justify-between gap-x-4 gap-y-2">
+    <Shell
+      categories={categories}
+      current={BUNDLES}
+      search={<SearchField label={SEARCH_LABEL} value={q ?? ""} onChange={onSearch} />}
+      filters={
+        <FilterPanel count={active.length} onClear={clearFilters}>
+          {groups}
+        </FilterPanel>
+      }
+    >
+      <div className="flex min-h-17 flex-wrap items-center gap-x-4 gap-y-3 max-md:py-4">
+        <div className="flex flex-wrap items-baseline gap-x-3">
           <h1 className="type-heading">Bundles</h1>
+          <p className="type-meta text-muted-foreground">{found}</p>
+        </div>
+        <div className="flex items-center gap-3 max-md:w-full md:ml-auto">
+          <FiltersButton count={active.length} onClick={() => setIsSheetOpen(true)} />
           <BundleSortSelect sort={sort} onSort={onSort} />
         </div>
-        <BundleTable bundles={bundles} sorting={{ sort, onSort }} />
-        <SiteFooter checkedAt={catalogue.checkedAt} />
       </div>
+      <ActiveFilters active={active} onChange={setFilters} />
+      {bundles.length > 0 ? (
+        <BundleTable bundles={bundles} sorting={{ sort, onSort }} />
+      ) : (
+        <Empty className="py-16 max-md:py-6">
+          <EmptyHeader>
+            <EmptyTitle>No bundles match</EmptyTitle>
+          </EmptyHeader>
+          <EmptyContent>
+            <Button
+              variant="outline"
+              className="touch:h-11 touch:px-4"
+              onClick={active.length > 0 ? clearFilters : () => update({ q: undefined })}
+            >
+              {active.length > 0 ? "Clear filters" : "Clear search"}
+            </Button>
+          </EmptyContent>
+        </Empty>
+      )}
+      <SiteFooter checkedAt={catalogue.checkedAt} />
+      <FiltersPill count={active.length} onClick={() => setIsSheetOpen(true)} />
+      <FilterSheet
+        open={isSheetOpen}
+        onOpenChange={setIsSheetOpen}
+        side={isPhone ? "bottom" : "left"}
+        count={active.length}
+        onClear={clearFilters}
+        doneLabel={`Show ${found}`}
+      >
+        {groups}
+      </FilterSheet>
     </Shell>
   );
 }

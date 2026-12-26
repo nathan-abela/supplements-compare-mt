@@ -1,15 +1,18 @@
 import { IconX } from "@tabler/icons-react";
 
 import { Badge } from "#/components/ui/badge";
-import type { ActiveFilter, ListFilters } from "#/lib/list-filters";
+import type { ActiveFilter } from "#/lib/list-filters";
 
-interface ActiveFiltersProps {
-  active: ActiveFilter[];
-  onChange: (filters: ListFilters) => void;
+interface ActiveFiltersProps<Filters> {
+  active: ActiveFilter<Filters>[];
+  onChange: (filters: Filters) => void;
 }
 
 /** The filters in force as chips, each with a button that takes it out. */
-export function ActiveFilters({ active, onChange }: ActiveFiltersProps): React.ReactNode {
+export function ActiveFilters<Filters>({
+  active,
+  onChange,
+}: ActiveFiltersProps<Filters>): React.ReactNode {
   if (active.length === 0) return null;
   return (
     <ul aria-label="Filters in use" className="flex flex-wrap gap-1.5 pb-3 touch:gap-2.5">
