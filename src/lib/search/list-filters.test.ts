@@ -195,6 +195,37 @@ describe("price range and bar edges", () => {
   });
 });
 
+describe("protein types", () => {
+  const whey = product("whey", [price("boost", 3000)], { proteinType: "whey" });
+  const isolate = product("isolate", [price("boost", 4000)], { proteinType: "isolate" });
+  const vegan = product("vegan", [price("prime-health", 3500)], { proteinType: "plant" });
+  const proteins = [vegan, isolate, whey];
+
+  it("keeps every ticked type", () => {
+    const filters = { ...NO_FILTERS, types: ["whey" as const, "plant" as const] };
+    expect(keys(filterProducts(proteins, filters, "weight"))).toEqual(["vegan", "whey"]);
+  });
+
+  it("counts the types without their own filter, in a fixed order", () => {
+    const { types } = filterFacets(proteins, { ...NO_FILTERS, types: ["whey"] }, "weight");
+    expect(types.map(({ id, count }) => [id, count])).toEqual([
+      ["whey", 1],
+      ["isolate", 1],
+      ["plant", 1],
+    ]);
+  });
+
+  it("offers no type in a list that holds more than proteins", () => {
+    expect(filterFacets([...proteins, tub], NO_FILTERS, "weight").types).toEqual([]);
+  });
+
+  it("names a ticked type and takes it out again", () => {
+    const [chip] = activeFilters({ ...NO_FILTERS, types: ["whey"] }, "weight", new Map());
+    expect(chip.label).toBe("Type: Whey");
+    expect(chip.rest).toEqual(NO_FILTERS);
+  });
+});
+
 describe("filterFacets", () => {
   it("lists the shop with the most products first", () => {
     const counts = filterFacets(all, NO_FILTERS, "weight").shops.map(({ count }) => count);

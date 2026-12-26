@@ -193,7 +193,7 @@ export function FilterGroups({
   family,
   onChange,
 }: FilterGroupsProps): React.ReactNode {
-  const { forms, shops, brands, sizes, histogram } = facets;
+  const { types, forms, shops, brands, sizes, histogram } = facets;
   const offeredSizes = sizes.filter(({ id, count }) => count > 0 || filters.sizes.includes(id));
 
   return (
@@ -204,6 +204,15 @@ export function FilterGroups({
             histogram={histogram}
             value={filters.price}
             onChange={(price) => onChange({ ...filters, price })}
+          />
+        </Group>
+      )}
+      {(types.length > 1 || filters.types.length > 0) && (
+        <Group label="Type">
+          <Chips
+            options={types}
+            value={filters.types}
+            onChange={(picked) => onChange({ ...filters, types: picked })}
           />
         </Group>
       )}

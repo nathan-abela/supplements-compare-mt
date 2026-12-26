@@ -138,7 +138,7 @@ function ListPage(): React.ReactNode {
   const catalogue = Route.useLoaderData();
   const { products, checkedAt } = catalogue;
   const search = Route.useSearch();
-  const { cat, q, form, shop, brand, size, price, stock, sale } = search;
+  const { cat, q, type, form, shop, brand, size, price, stock, sale } = search;
   const navigate = Route.useNavigate();
   const [sheetCategory, setSheetCategory] = useState<string | null>(null);
   const [isTypingLink, setIsTypingLink] = useState(false);
@@ -156,8 +156,8 @@ function ListPage(): React.ReactNode {
     [linked, products, cat],
   );
   const filters = useMemo(
-    () => filtersFromSearch({ form, shop, brand, size, price, stock, sale }),
-    [form, shop, brand, size, price, stock, sale],
+    () => filtersFromSearch({ type, form, shop, brand, size, price, stock, sale }),
+    [type, form, shop, brand, size, price, stock, sale],
   );
   const family = useMemo(
     () => (UNRANKED.has(cat) ? null : familyFor(inCategory, filters.forms)),

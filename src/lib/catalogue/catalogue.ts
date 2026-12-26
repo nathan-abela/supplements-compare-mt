@@ -2,6 +2,8 @@ import { borrowSizes } from "./borrow-sizes.ts";
 import type { CategoryId } from "../model/categories.ts";
 import { flavourKey, flavourName } from "./flavours.ts";
 import { isOnImageNetwork, thumbnailUrl } from "./images.ts";
+import { proteinTypeOf } from "./protein-types.ts";
+import type { ProteinType } from "./protein-types.ts";
 import type { Bundle, Offer, ShopSnapshot } from "../model/offer-schema.ts";
 import { listingKey, SHOP_IDS, SHOPS_ALWAYS_REDUCED, SHOPS_WITH_POSTERS } from "../model/shops.ts";
 import type { ShopId } from "../model/shops.ts";
@@ -51,6 +53,8 @@ export interface Product {
   name: string;
   category: CategoryId | null;
   form: Form | null;
+  /** What a protein is made from. Left out in every other category. */
+  proteinType?: ProteinType;
   /** Null when no shop states a size that can be trusted. */
   packSize: PackSize | null;
   /** Every flavour any shop lists, in alphabetical order. */
@@ -379,12 +383,14 @@ function toProduct(
     offers.map((offer) => offer.title),
     [first.brand, name, ...flavours],
   );
+  const category = mostCommon(offers.map((offer) => offer.category));
   return {
     key,
     brand: first.brand,
     name,
-    category: mostCommon(offers.map((offer) => offer.category)),
+    category,
     form: mostCommon(offers.map((offer) => offer.form)),
+    ...(category === "protein" && { proteinType: proteinTypeOf(name, titles) }),
     packSize: isDoubtful(first) ? null : first.packSize,
     flavours,
     ...(soldOutFlavours.length > 0 && { soldOutFlavours }),

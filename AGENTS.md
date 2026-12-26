@@ -25,7 +25,7 @@ A pre-commit hook, `.vite-hooks/pre-commit`, formats, lints and typechecks the s
 
 - `src/lib` - the logic, without any UI. Money, dates, slugs and the site's details sit loose, the rest in folders:
   - `model` - what the site and the crawler share: `offer-schema.ts`, `shops.ts`, `categories.ts`, `units.ts` and the pack-size parser.
-  - `catalogue` - `catalogue.ts` groups the snapshots' offers into products, one per product and pack size. `flavours.ts` tells when two shops name the same flavour, with the names read off the packs. `images.ts` picks the picture address to load.
+  - `catalogue` - `catalogue.ts` groups the snapshots' offers into products, one per product and pack size. `flavours.ts` tells when two shops name the same flavour, with the names read off the packs. `protein-types.ts` tells whey, isolate, clear, plant and casein apart by name. `images.ts` picks the picture address to load.
   - `products` - `amount.ts` works out what an amount costs. `product-list.ts` prices and sorts products and shows a bar and its box as one row. `product-page.ts` prices one product per shop and per pack size. `shelf.ts` picks the footer's cheapest in each category.
   - `bundles` - `bundles.ts` sets each bundle against buying its items one by one at the same shop. `bundle-filters.ts` searches and filters them.
   - `search` - `text-search.ts` searches products, `list-filters.ts` filters them and counts each filter's options, and `list-search.ts` holds the URL keys of both lists.

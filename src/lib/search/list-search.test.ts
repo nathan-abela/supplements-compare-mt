@@ -120,6 +120,7 @@ describe("resolveAmount", () => {
 describe("filters in the URL", () => {
   it("reads lists, a price range and the two switches", () => {
     const search = ListSearchSchema.parse({
+      type: "isolate,nonsense",
       form: "powder,nonsense",
       shop: "boost,protein-malta",
       brand: 1883,
@@ -129,6 +130,7 @@ describe("filters in the URL", () => {
       sale: "yes",
     });
     expect(filtersFromSearch(search)).toEqual({
+      types: ["isolate"],
       forms: ["powder"],
       shops: ["protein-malta", "boost"],
       brands: ["1883"],
@@ -148,6 +150,7 @@ describe("filters in the URL", () => {
   it("writes filters back, leaving out what narrows nothing", () => {
     const filters = filtersFromSearch({ shop: "boost", price: "0-8", stock: 1 });
     expect(filtersToSearch(filters)).toEqual({
+      type: undefined,
       form: undefined,
       shop: "boost",
       brand: undefined,

@@ -4,6 +4,7 @@ import { AMOUNT_PRESETS } from "../products/amount.ts";
 import type { BundleFilters } from "../bundles/bundle-filters.ts";
 import { BUNDLE_SORT_KEYS, DEFAULT_BUNDLE_SORT } from "../bundles/bundles.ts";
 import type { BundleSort, BundleSortKey } from "../bundles/bundles.ts";
+import { PROTEIN_TYPE_IDS } from "../catalogue/protein-types.ts";
 import { CATEGORY_IDS } from "../model/categories.ts";
 import type { ListFilters, PriceRange } from "./list-filters.ts";
 import { SORT_KEYS } from "../products/product-list.ts";
@@ -46,6 +47,8 @@ export const ListSearchSchema = z.object({
   /** A sort key, with a leading "-" for descending. */
   sort: z.enum(SORT_VALUES).optional().catch(undefined),
   view: z.enum(VIEWS).optional().catch(undefined),
+  /** Protein types, ex. "whey,isolate". */
+  type: text,
   /** Forms, ex. "powder,capsules". */
   form: text,
   /** Shop ids, ex. "protein-malta,boost". */
@@ -158,7 +161,7 @@ export function resolveAmount(
 /** The URL keys that hold filters. Clearing these clears every filter. */
 export type FilterSearch = Pick<
   ListSearch,
-  "form" | "shop" | "brand" | "size" | "price" | "stock" | "sale"
+  "type" | "form" | "shop" | "brand" | "size" | "price" | "stock" | "sale"
 >;
 
 const PRICE_RANGE = /^(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)?$/;
@@ -181,9 +184,10 @@ function priceOf(value: string | undefined): PriceRange | null {
   };
 }
 
-/** The filters a URL asks for. Forms and shops that do not exist are dropped. */
+/** The filters a URL asks for. Types, forms and shops that do not exist are dropped. */
 export function filtersFromSearch(search: FilterSearch): ListFilters {
   return {
+    types: known(search.type, PROTEIN_TYPE_IDS),
     forms: known(search.form, FORMS),
     shops: known(search.shop, SHOP_IDS),
     brands: listOf(search.brand),
@@ -196,6 +200,7 @@ export function filtersFromSearch(search: FilterSearch): ListFilters {
 
 /** Every filter key, present even when undefined, so writing it to the URL removes what was there. */
 export interface FilterSearchPatch {
+  type: string | undefined;
   form: string | undefined;
   shop: string | undefined;
   brand: string | undefined;
@@ -207,9 +212,10 @@ export interface FilterSearchPatch {
 
 /** Filters as URL values. A filter that narrows nothing is undefined, which leaves its key out. */
 export function filtersToSearch(filters: ListFilters): FilterSearchPatch {
-  const { forms, shops, brands, sizes, price, inStock, onSale } = filters;
+  const { types, forms, shops, brands, sizes, price, inStock, onSale } = filters;
   const euros = (cents: number | null): string => (cents === null ? "" : String(cents / 100));
   return {
+    type: types.join(",") || undefined,
     form: forms.join(",") || undefined,
     shop: shops.join(",") || undefined,
     brand: brands.join(",") || undefined,

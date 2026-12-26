@@ -1,5 +1,7 @@
 import { AMOUNT_PRESETS, unitPriceCents } from "../products/amount.ts";
 import type { Product } from "../catalogue/catalogue.ts";
+import { PROTEIN_TYPES } from "../catalogue/protein-types.ts";
+import type { ProteinType } from "../catalogue/protein-types.ts";
 import { formatEuro } from "../money.ts";
 import { rankedFamily, rowKey, salePercent } from "../products/product-list.ts";
 import { SHOPS, shopById } from "../model/shops.ts";
@@ -17,6 +19,7 @@ export interface PriceRange {
 
 /** What the visitor narrowed a category down to. Empty lists and nulls filter nothing. */
 export interface ListFilters {
+  types: ProteinType[];
   forms: Form[];
   shops: ShopId[];
   /** Brand slugs, see `brandSlug`. */
@@ -29,6 +32,7 @@ export interface ListFilters {
 }
 
 export const NO_FILTERS: ListFilters = {
+  types: [],
   forms: [],
   shops: [],
   brands: [],
@@ -103,6 +107,10 @@ function hasForm({ form }: Product, forms: Form[]): boolean {
   return forms.length === 0 || (form !== null && forms.includes(form));
 }
 
+function hasType({ proteinType }: Product, types: ProteinType[]): boolean {
+  return types.length === 0 || (proteinType !== undefined && types.includes(proteinType));
+}
+
 function inBucket(amount: number, { min, max }: SizeBucket): boolean {
   return (min === null || amount >= min) && (max === null || amount < max);
 }
@@ -140,7 +148,7 @@ export function filterProducts(
   filters: ListFilters,
   family: UnitFamily | null,
 ): Product[] {
-  const { forms, shops, brands, sizes, price, inStock, onSale } = filters;
+  const { types, forms, shops, brands, sizes, price, inStock, onSale } = filters;
   return products
     .map((product) =>
       shops.length === 0
@@ -150,6 +158,7 @@ export function filterProducts(
     .filter(
       (product) =>
         product.shops.length > 0 &&
+        hasType(product, types) &&
         hasForm(product, forms) &&
         (brands.length === 0 || brands.includes(brandSlug(product) ?? "")) &&
         hasSize(product, sizes, family) &&
@@ -183,6 +192,8 @@ export interface PriceHistogram {
 
 /** Every group's choices for the sidebar, counted with the other groups' filters applied. */
 export interface FilterFacets {
+  /** Empty unless every product listed is a protein. */
+  types: FilterOption<ProteinType>[];
   forms: FilterOption<Form>[];
   /** Most products first, then in the order of `SHOPS`. */
   shops: FilterOption<ShopId>[];
@@ -289,6 +300,11 @@ export function filterFacets(
   const without = (patch: Partial<ListFilters>): Product[] =>
     filterProducts(products, { ...filters, ...patch }, family);
 
+  const isAllProtein = products.every(({ proteinType }) => proteinType !== undefined);
+  const typeCounts = countRowsBy(
+    isAllProtein ? without({ types: [] }) : [],
+    ({ proteinType }) => proteinType ?? null,
+  );
   const formCounts = countRowsBy(
     without({ forms: [], sizes: [], price: null }),
     ({ form }) => form,
@@ -303,6 +319,9 @@ export function filterFacets(
   const needsWiderBars = filters.price !== null && histogram.bars.length < 2;
 
   return {
+    types: PROTEIN_TYPES.filter(({ id }) => typeCounts.has(id) || filters.types.includes(id)).map(
+      ({ id, label }) => ({ id, label, count: typeCounts.get(id) ?? 0 }),
+    ),
     forms: FORMS.filter((id) => formCounts.has(id) || filters.forms.includes(id))
       .map((id) => ({ id, label: FORM_LABELS[id], count: formCounts.get(id) ?? 0 }))
       .sort((a, b) => b.count - a.count || FORMS.indexOf(a.id) - FORMS.indexOf(b.id)),
@@ -356,7 +375,7 @@ export function activeFilters(
   family: UnitFamily | null,
   brandNames: ReadonlyMap<string, string>,
 ): ActiveFilter[] {
-  const { forms, shops, brands, sizes, price, inStock, onSale } = filters;
+  const { types, forms, shops, brands, sizes, price, inStock, onSale } = filters;
   const drop = <Value>(values: Value[], value: Value): Value[] =>
     values.filter((other) => other !== value);
   const buckets = (family ? SIZE_BUCKETS[family] : []).filter(({ id }) => sizes.includes(id));
@@ -364,6 +383,11 @@ export function activeFilters(
     ...(price
       ? [{ key: "price", label: priceLabel(price, family), rest: { ...filters, price: null } }]
       : []),
+    ...PROTEIN_TYPES.filter(({ id }) => types.includes(id)).map(({ id, label }) => ({
+      key: `type:${id}`,
+      label: `Type: ${label}`,
+      rest: { ...filters, types: drop(types, id) },
+    })),
     ...forms.map((form) => ({
       key: `form:${form}`,
       label: `Form: ${FORM_LABELS[form]}`,
