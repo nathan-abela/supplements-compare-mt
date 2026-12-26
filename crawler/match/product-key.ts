@@ -1,7 +1,7 @@
-import type { Offer } from "../../src/lib/offer-schema.ts";
-import { BARE_COUNT } from "../../src/lib/pack-size.ts";
-import { packSizeSlug } from "../../src/lib/units.ts";
-import type { PackSize } from "../../src/lib/units.ts";
+import type { Offer } from "../../src/lib/model/offer-schema.ts";
+import { BARE_COUNT } from "../../src/lib/model/pack-size.ts";
+import { packSizeSlug } from "../../src/lib/model/units.ts";
+import type { PackSize } from "../../src/lib/model/units.ts";
 import { NAME_ALIASES } from "./aliases.ts";
 import { brandPrefixLength, resolveBrand } from "./brands.ts";
 import type { Brand } from "./brands.ts";

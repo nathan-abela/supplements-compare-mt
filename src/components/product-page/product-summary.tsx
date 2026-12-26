@@ -7,13 +7,13 @@ import { PictureZoom } from "#/components/picture-zoom";
 import { WasPrice } from "#/components/product-list/price-parts";
 import { ProductLink } from "#/components/product-link";
 import { Button } from "#/components/ui/button";
-import { AMOUNT_PRESETS, makeUp } from "#/lib/amount";
-import type { Product } from "#/lib/catalogue";
-import { amountValue } from "#/lib/list-search";
+import { AMOUNT_PRESETS, makeUp } from "#/lib/products/amount";
+import type { Product } from "#/lib/catalogue/catalogue";
+import { amountValue } from "#/lib/search/list-search";
 import { formatEuro } from "#/lib/money";
-import { flavourNote, sizeLabel } from "#/lib/product-list";
-import type { ShopRow, SizeRow } from "#/lib/product-page";
-import { shopById } from "#/lib/shops";
+import { flavourNote, sizeLabel } from "#/lib/products/product-list";
+import type { ShopRow, SizeRow } from "#/lib/products/product-page";
+import { shopById } from "#/lib/model/shops";
 
 function standing(product: Product, { price }: ShopRow): string {
   const stocked = product.shops.filter((shop) => shop.inStock).length;

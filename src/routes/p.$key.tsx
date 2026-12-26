@@ -15,14 +15,19 @@ import { Empty, EmptyContent, EmptyHeader, EmptyTitle } from "#/components/ui/em
 import { Skeleton } from "#/components/ui/skeleton";
 import { useBackToList } from "#/hooks/use-back-to-list";
 import { useMediaQuery } from "#/hooks/use-media-query";
-import { presetsFrom, presetsIn } from "#/lib/amount";
-import { bundlesWith, priceBundles } from "#/lib/bundles";
-import { CATEGORIES } from "#/lib/categories";
-import type { Catalogue, Product } from "#/lib/catalogue";
+import { presetsFrom, presetsIn } from "#/lib/products/amount";
+import { bundlesWith, priceBundles } from "#/lib/bundles/bundles";
+import { CATEGORIES } from "#/lib/model/categories";
+import type { Catalogue, Product } from "#/lib/catalogue/catalogue";
 import { formatDate } from "#/lib/dates";
-import { ALL_CATEGORIES, amountValue, ProductSearchSchema, resolveAmount } from "#/lib/list-search";
-import { sizeLabel } from "#/lib/product-list";
-import { cheaperSize, firstSeen, shopRows, sizeRows, sizesOf } from "#/lib/product-page";
+import {
+  ALL_CATEGORIES,
+  amountValue,
+  ProductSearchSchema,
+  resolveAmount,
+} from "#/lib/search/list-search";
+import { sizeLabel } from "#/lib/products/product-list";
+import { cheaperSize, firstSeen, shopRows, sizeRows, sizesOf } from "#/lib/products/product-page";
 import { pageMeta } from "#/lib/site";
 import { loadCatalogue } from "#/load-catalogue";
 import { loadFlavourPictures } from "#/load-flavour-pictures";

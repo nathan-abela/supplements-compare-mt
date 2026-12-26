@@ -1,8 +1,8 @@
 import { cn } from "cn";
 
 import { ToggleGroup, ToggleGroupItem } from "#/components/ui/toggle-group";
-import { formatAmount } from "#/lib/amount";
-import type { UnitFamily } from "#/lib/units";
+import { formatAmount } from "#/lib/products/amount";
+import type { UnitFamily } from "#/lib/model/units";
 
 /** Counts and drinks are bare numbers in the control. Their unit is named beside the figures. */
 function presetLabel(preset: number, family: UnitFamily): string {

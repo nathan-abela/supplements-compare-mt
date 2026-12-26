@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import { borrowSizes } from "./borrow-sizes.ts";
-import type { Offer } from "./offer-schema.ts";
-import type { ShopId } from "./shops.ts";
+import type { Offer } from "../model/offer-schema.ts";
+import type { ShopId } from "../model/shops.ts";
 
 const CAPSULES_60: Offer["packSize"] = { family: "count", amount: 60 };
 

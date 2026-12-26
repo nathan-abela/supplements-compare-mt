@@ -1,7 +1,7 @@
 import { planFor, unitPriceCents } from "./amount.ts";
 import type { Plan } from "./amount.ts";
-import type { Product, ShopPrice } from "./catalogue.ts";
-import type { PricePoint } from "./offer-schema.ts";
+import type { Product, ShopPrice } from "../catalogue/catalogue.ts";
+import type { PricePoint } from "../model/offer-schema.ts";
 
 /** What a product costs at one shop, as a target amount or, without a pack size, as one pack. */
 export interface Quote {

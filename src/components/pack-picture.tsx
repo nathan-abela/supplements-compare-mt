@@ -2,9 +2,9 @@ import { cn } from "cn";
 import { useState } from "react";
 
 import { Skeleton } from "#/components/ui/skeleton";
-import type { Product } from "#/lib/catalogue";
-import { thumbnailUrl } from "#/lib/images";
-import type { Form } from "#/lib/units";
+import type { Product } from "#/lib/catalogue/catalogue";
+import { thumbnailUrl } from "#/lib/catalogue/images";
+import type { Form } from "#/lib/model/units";
 
 /** What a picture is drawn from. A bundle passes its own picture and title. */
 export type Pictured = Pick<Product, "imageUrl" | "brand" | "name" | "form">;

@@ -1,4 +1,4 @@
-import type { ShopId } from "../src/lib/shops.ts";
+import type { ShopId } from "../src/lib/model/shops.ts";
 
 /** Brands a shop names only in its words and not in a brand field, the first match winning. */
 const BRANDS_IN_TEXT: Partial<Record<ShopId, [pattern: RegExp, brand: string][]>> = {

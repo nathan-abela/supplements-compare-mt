@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import type { Product } from "./catalogue.ts";
+import type { Product } from "../catalogue/catalogue.ts";
 import { shelfPicks, shopHomes } from "./shelf.ts";
 
 const PICTURE = "https://cdn.shopify.com/s/files/1/0001/tub.jpg";

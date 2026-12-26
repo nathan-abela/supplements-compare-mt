@@ -10,14 +10,14 @@ import {
   TableHeader,
   TableRow,
 } from "#/components/ui/table";
-import { AMOUNT_PRESETS, formatAmount, makeUp } from "#/lib/amount";
-import { amountValue } from "#/lib/list-search";
+import { AMOUNT_PRESETS, formatAmount, makeUp } from "#/lib/products/amount";
+import { amountValue } from "#/lib/search/list-search";
 import { formatEuro } from "#/lib/money";
-import { sizeLabel } from "#/lib/product-list";
-import { cheapestSize } from "#/lib/product-page";
-import type { SizeRow } from "#/lib/product-page";
-import { shopById } from "#/lib/shops";
-import type { UnitFamily } from "#/lib/units";
+import { sizeLabel } from "#/lib/products/product-list";
+import { cheapestSize } from "#/lib/products/product-page";
+import type { SizeRow } from "#/lib/products/product-page";
+import { shopById } from "#/lib/model/shops";
+import type { UnitFamily } from "#/lib/model/units";
 
 const HEAD = "h-9 px-0 type-meta font-normal text-muted-foreground";
 

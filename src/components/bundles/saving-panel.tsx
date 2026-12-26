@@ -4,11 +4,11 @@ import { BundlePicture, posterOf } from "#/components/bundles/bundle-parts";
 import { PictureZoom } from "#/components/picture-zoom";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
-import { contentsNote } from "#/lib/bundles";
-import type { PricedBundle } from "#/lib/bundles";
+import { contentsNote } from "#/lib/bundles/bundles";
+import type { PricedBundle } from "#/lib/bundles/bundles";
 import { formatDate } from "#/lib/dates";
 import { formatEuro } from "#/lib/money";
-import { shopById } from "#/lib/shops";
+import { shopById } from "#/lib/model/shops";
 
 interface SavingPanelProps {
   priced: PricedBundle;

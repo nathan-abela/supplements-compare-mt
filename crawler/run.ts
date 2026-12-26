@@ -1,6 +1,6 @@
-import type { ShopSnapshot } from "../src/lib/offer-schema.ts";
-import { SHOPS } from "../src/lib/shops.ts";
-import type { Shop } from "../src/lib/shops.ts";
+import type { ShopSnapshot } from "../src/lib/model/offer-schema.ts";
+import { SHOPS } from "../src/lib/model/shops.ts";
+import type { Shop } from "../src/lib/model/shops.ts";
 import { openPacedBrowser } from "./browser.ts";
 import type { PacedBrowser } from "./browser.ts";
 import { applyBundleContents, readBundleContents } from "./bundle-contents.ts";

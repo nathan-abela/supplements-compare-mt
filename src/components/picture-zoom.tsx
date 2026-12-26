@@ -3,7 +3,7 @@ import { cn } from "cn";
 import { PackPicture } from "#/components/pack-picture";
 import type { Pictured } from "#/components/pack-picture";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "#/components/ui/dialog";
-import { largestSide } from "#/lib/images";
+import { largestSide } from "#/lib/catalogue/images";
 
 /** The side of the enlarged picture on a screen with room for it, in CSS pixels. */
 const ZOOM_SIZE = 560;

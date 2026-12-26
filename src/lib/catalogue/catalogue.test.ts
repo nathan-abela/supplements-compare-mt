@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import { buildCatalogue, buildFlavourPictures, displayName, spellingsOf } from "./catalogue.ts";
-import type { Offer, ShopSnapshot } from "./offer-schema.ts";
-import type { ShopId } from "./shops.ts";
+import type { Offer, ShopSnapshot } from "../model/offer-schema.ts";
+import type { ShopId } from "../model/shops.ts";
 
 function offer(shop: ShopId, priceCents: number, patch: Partial<Offer> = {}): Offer {
   return {

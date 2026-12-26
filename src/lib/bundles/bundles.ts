@@ -1,13 +1,13 @@
-import { compareByCost, planFor, unitPriceCents } from "./amount.ts";
-import type { Plan } from "./amount.ts";
-import type { Catalogue, Product, ShopPrice } from "./catalogue.ts";
-import type { Bundle, BundleItem } from "./offer-schema.ts";
-import { sizeLabel } from "./product-list.ts";
-import { listingKey } from "./shops.ts";
-import type { ShopId } from "./shops.ts";
-import { matchesQuery, parseQuery, textHasWord } from "./text-search.ts";
-import type { SearchQuery } from "./text-search.ts";
-import type { PackSize } from "./units.ts";
+import { compareByCost, planFor, unitPriceCents } from "../products/amount.ts";
+import type { Plan } from "../products/amount.ts";
+import type { Catalogue, Product, ShopPrice } from "../catalogue/catalogue.ts";
+import type { Bundle, BundleItem } from "../model/offer-schema.ts";
+import { sizeLabel } from "../products/product-list.ts";
+import { listingKey } from "../model/shops.ts";
+import type { ShopId } from "../model/shops.ts";
+import { matchesQuery, parseQuery, textHasWord } from "../search/text-search.ts";
+import type { SearchQuery } from "../search/text-search.ts";
+import type { PackSize } from "../model/units.ts";
 
 /** The same amount of an item bought in another pack size. */
 export interface OtherSize {

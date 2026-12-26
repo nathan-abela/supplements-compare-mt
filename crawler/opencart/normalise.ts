@@ -1,4 +1,4 @@
-import type { Shop } from "../../src/lib/shops.ts";
+import type { Shop } from "../../src/lib/model/shops.ts";
 import { assemble, tidyBrand } from "../offer-parts.ts";
 import type { NormaliseResult } from "../offer-parts.ts";
 import { OpenCartProductSchema, OUT_OF_STOCK } from "./feed.ts";

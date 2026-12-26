@@ -1,7 +1,7 @@
-import { borrowSizes } from "../../src/lib/borrow-sizes.ts";
+import { borrowSizes } from "../../src/lib/catalogue/borrow-sizes.ts";
 import { formatEuro } from "../../src/lib/money.ts";
-import type { Offer } from "../../src/lib/offer-schema.ts";
-import { shopById } from "../../src/lib/shops.ts";
+import type { Offer } from "../../src/lib/model/offer-schema.ts";
+import { shopById } from "../../src/lib/model/shops.ts";
 import { identifyProduct } from "./product-key.ts";
 import type { ProductIdentity } from "./product-key.ts";
 import { editDistance, squash } from "../text.ts";

@@ -4,7 +4,7 @@ import { PackPicture } from "#/components/pack-picture";
 import type { Pictured } from "#/components/pack-picture";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "#/components/ui/hover-card";
 import { useMediaQuery } from "#/hooks/use-media-query";
-import { thumbnailUrl } from "#/lib/images";
+import { thumbnailUrl } from "#/lib/catalogue/images";
 
 /** The side of the enlarged picture, in CSS pixels. */
 const PREVIEW_SIZE = 240;

@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import { BundleTable } from "#/components/bundles/bundle-table";
 import { useMediaQuery } from "#/hooks/use-media-query";
-import type { BundleMatch } from "#/lib/bundles";
+import type { BundleMatch } from "#/lib/bundles/bundles";
 
 /** How many bundles show before "Show all". One on a phone, so the products stay on the first screen. */
 const BUNDLES_SHOWN = { phone: 1, desktop: 3 };

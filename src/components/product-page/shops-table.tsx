@@ -12,13 +12,13 @@ import {
   TableHeader,
   TableRow,
 } from "#/components/ui/table";
-import { AMOUNT_PRESETS, formatAmount, makeUp } from "#/lib/amount";
-import type { Product, ShopPrice } from "#/lib/catalogue";
+import { AMOUNT_PRESETS, formatAmount, makeUp } from "#/lib/products/amount";
+import type { Product, ShopPrice } from "#/lib/catalogue/catalogue";
 import { formatDate } from "#/lib/dates";
 import { formatEuro } from "#/lib/money";
-import { salePercent } from "#/lib/product-list";
-import type { ShopRow } from "#/lib/product-page";
-import { shopById } from "#/lib/shops";
+import { salePercent } from "#/lib/products/product-list";
+import type { ShopRow } from "#/lib/products/product-page";
+import { shopById } from "#/lib/model/shops";
 
 const HEAD = "h-9 px-0 type-meta font-normal text-muted-foreground";
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import type { PackSize } from "../../src/lib/units.ts";
+import type { PackSize } from "../../src/lib/model/units.ts";
 import { identifyProduct } from "./product-key.ts";
 import type { ProductSource } from "./product-key.ts";
 

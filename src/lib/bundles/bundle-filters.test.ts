@@ -9,8 +9,8 @@ import {
 } from "./bundle-filters.ts";
 import type { BundleFilters } from "./bundle-filters.ts";
 import { priceBundles } from "./bundles.ts";
-import { buildCatalogue } from "./catalogue.ts";
-import type { Bundle, Offer } from "./offer-schema.ts";
+import { buildCatalogue } from "../catalogue/catalogue.ts";
+import type { Bundle, Offer } from "../model/offer-schema.ts";
 
 const offer = (handle: string, patch: Partial<Offer>): Offer => ({
   id: `j-supps:${handle}`,

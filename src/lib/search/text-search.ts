@@ -1,6 +1,6 @@
-import type { Product } from "./catalogue.ts";
-import type { CategoryId } from "./categories.ts";
-import type { Form, PackSize } from "./units.ts";
+import type { Product } from "../catalogue/catalogue.ts";
+import type { CategoryId } from "../model/categories.ts";
+import type { Form, PackSize } from "../model/units.ts";
 
 /** Words that say nothing about a product, ex. the "and" of "cookies and cream", or the "l" of "l-carnitine". */
 const IGNORED = new Set(["and", "n", "l", "the", "a", "of", "for", "with", "x"]);

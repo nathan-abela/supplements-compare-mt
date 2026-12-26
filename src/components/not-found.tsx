@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 
-import { ALL_CATEGORIES } from "#/lib/list-search";
+import { ALL_CATEGORIES } from "#/lib/search/list-search";
 
 export function NotFound(): React.ReactNode {
   return (

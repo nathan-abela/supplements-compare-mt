@@ -1,5 +1,5 @@
-import type { CategoryId } from "./categories.ts";
-import type { Form, PackSize, UnitFamily } from "./units.ts";
+import type { CategoryId } from "../model/categories.ts";
+import type { Form, PackSize, UnitFamily } from "../model/units.ts";
 
 /** The amounts offered in the Amount control for one unit family, and how its unit price reads. */
 export interface AmountPresets {

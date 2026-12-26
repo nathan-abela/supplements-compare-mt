@@ -4,11 +4,11 @@ import { AmountControl } from "#/components/amount-control";
 import { SortSelect } from "#/components/sort-select";
 import type { SortOption } from "#/components/sort-select";
 import { ToggleGroup, ToggleGroupItem } from "#/components/ui/toggle-group";
-import { AMOUNT_PRESETS, formatAmount } from "#/lib/amount";
-import { VIEWS } from "#/lib/list-search";
-import type { View } from "#/lib/list-search";
-import type { Sort, SortKey } from "#/lib/product-list";
-import type { UnitFamily } from "#/lib/units";
+import { AMOUNT_PRESETS, formatAmount } from "#/lib/products/amount";
+import { VIEWS } from "#/lib/search/list-search";
+import type { View } from "#/lib/search/list-search";
+import type { Sort, SortKey } from "#/lib/products/product-list";
+import type { UnitFamily } from "#/lib/model/units";
 
 interface ListToolbarProps {
   title: string;

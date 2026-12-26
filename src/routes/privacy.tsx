@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { TextPage, TextSection } from "#/components/text-page";
 import { formatDate } from "#/lib/dates";
-import { PICTURE_SOURCES } from "#/lib/images";
+import { PICTURE_SOURCES } from "#/lib/catalogue/images";
 import { pageMeta } from "#/lib/site";
 import { loadCatalogue } from "#/load-catalogue";
 

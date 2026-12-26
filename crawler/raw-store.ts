@@ -1,7 +1,7 @@
 import { appendFile, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import type { ShopId } from "../src/lib/shops.ts";
+import type { ShopId } from "../src/lib/model/shops.ts";
 import { DATA_DIR } from "./data-dir.ts";
 
 const RAW_DIR = path.join(DATA_DIR, "raw");

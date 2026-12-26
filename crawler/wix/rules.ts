@@ -1,4 +1,4 @@
-import type { ShopId } from "../../src/lib/shops.ts";
+import type { ShopId } from "../../src/lib/model/shops.ts";
 import { BUNDLE, offer } from "../offer-parts.ts";
 import type { Classification, Rule } from "../offer-parts.ts";
 

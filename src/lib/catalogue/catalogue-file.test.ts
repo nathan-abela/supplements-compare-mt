@@ -1,12 +1,12 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vite-plus/test";
 
-import { priceBundles } from "./bundles.ts";
+import { priceBundles } from "../bundles/bundles.ts";
 import { packCatalogue, unpackCatalogue } from "./catalogue-file.ts";
 import type { CatalogueFile } from "./catalogue-file.ts";
 import { buildCatalogue, buildFlavourPictures } from "./catalogue.ts";
 import type { Catalogue } from "./catalogue.ts";
-import type { Offer, ShopSnapshot } from "./offer-schema.ts";
+import type { Offer, ShopSnapshot } from "../model/offer-schema.ts";
 
 function send(catalogue: Catalogue): Catalogue {
   return unpackCatalogue(JSON.parse(JSON.stringify(packCatalogue(catalogue))) as CatalogueFile);
@@ -76,7 +76,7 @@ describe("packCatalogue", () => {
 });
 
 describe("the committed snapshots, packed and unpacked", () => {
-  const folder = new URL("../../data/snapshots/", import.meta.url);
+  const folder = new URL("../../../data/snapshots/", import.meta.url);
   const snapshots = readdirSync(folder).map(
     (name) => JSON.parse(readFileSync(new URL(name, folder), "utf8")) as ShopSnapshot,
   );

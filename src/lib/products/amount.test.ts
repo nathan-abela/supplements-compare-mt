@@ -10,7 +10,7 @@ import {
   planFor,
   unitPriceCents,
 } from "./amount.ts";
-import type { PackSize } from "./units.ts";
+import type { PackSize } from "../model/units.ts";
 
 const grams = (amount: number): PackSize => ({ family: "weight", amount });
 

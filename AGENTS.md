@@ -17,12 +17,16 @@ A static site that compares gym supplement prices across Maltese online shops, w
 
 Run `pnpm check`, `pnpm test run` and `pnpm build` before calling a change done.
 
-`pnpm crawl` and `pnpm normalise` take shop ids from `src/lib/shops.ts` and run on every shop when none is given, ex. `pnpm crawl j-supps boost`.
+`pnpm crawl` and `pnpm normalise` take shop ids from `src/lib/model/shops.ts` and run on every shop when none is given, ex. `pnpm crawl j-supps boost`.
 
 ## Layout
 
-- `src/lib` - the data model, shared by the site and the crawler: offer schema, pack-size parser, amount maths, shops, categories.
-- `src/lib/catalogue.ts` groups the snapshots' offers into products, one per product and pack size. `src/lib/flavours.ts` tells when two shops name the same flavour, with the names read off the packs. `src/lib/text-search.ts` searches them, `src/lib/product-list.ts` prices and sorts them and shows a bar and its box as one row, `src/lib/list-filters.ts` filters them and counts each filter's options, and `src/lib/list-search.ts` holds the URL keys of both lists. `src/lib/product-page.ts` prices one product per shop and per pack size. `src/lib/bundles.ts` sets each bundle against buying its items one by one at the same shop. `src/lib/bundle-filters.ts` searches and filters them.
+- `src/lib` - the logic, without any UI. Money, dates, slugs and the site's details sit loose, the rest in folders:
+  - `model` - what the site and the crawler share: `offer-schema.ts`, `shops.ts`, `categories.ts`, `units.ts` and the pack-size parser.
+  - `catalogue` - `catalogue.ts` groups the snapshots' offers into products, one per product and pack size. `flavours.ts` tells when two shops name the same flavour, with the names read off the packs. `images.ts` picks the picture address to load.
+  - `products` - `amount.ts` works out what an amount costs. `product-list.ts` prices and sorts products and shows a bar and its box as one row. `product-page.ts` prices one product per shop and per pack size. `shelf.ts` picks the footer's cheapest in each category.
+  - `bundles` - `bundles.ts` sets each bundle against buying its items one by one at the same shop. `bundle-filters.ts` searches and filters them.
+  - `search` - `text-search.ts` searches products, `list-filters.ts` filters them and counts each filter's options, and `list-search.ts` holds the URL keys of both lists.
 - `src/routes`, `src/components`, `src/hooks` - the site. TanStack Start, prerendered, with TanStack Router search params as filter state. `src/load-catalogue.ts` loads the catalogue in the browser, and `src/load-history.ts` loads one shop's history when a product page asks for it. `/` is the list, `/p/$key` is one product in one pack size, `/b` lists the bundles, `/b/$id` is one bundle, `/about` explains the comparison and `/privacy` says who sees a visit. All sit in `src/components/shell.tsx`.
 - `src/lib/site.ts` - the site's name, address and share tags. Every route builds its `head` with `pageMeta`. `brand/og-image.ts` draws `public/og.png`, the one share image. Product and bundle pages are served by `404.html`, so a shared link to one has no preview.
 - `crawler` - one folder per shop platform (`shopify`, `woocommerce`, `wix`, `opencart`), each with `feed.ts` (reads the shop), `rules.ts` (maps the shop's labels to categories) and `normalise.ts` (builds offers). Shared code sits next to `run.ts`.
@@ -31,7 +35,7 @@ Run `pnpm check`, `pnpm test run` and `pnpm build` before calling a change done.
 - `data/bundle-contents.json` - what each bundle holds, written by hand from the shop's own description. `pnpm normalise` copies it into the snapshots, and a bundle left out of it has no contents.
 - `data/raw` - the feeds as fetched, git-ignored. `pnpm normalise` reads them.
 - `data/review` - reports for a person to read, git-ignored. `pnpm review` writes them. `data/review/previous` holds each shop's snapshot from the crawl before the latest, which the changes report compares against.
-- `catalogue-plugin.ts` - builds the snapshots into one catalogue with the site, served as `virtual:catalogue`. It also serves `virtual:flavour-pictures`, the picture of each flavour, which `src/load-flavour-pictures.ts` loads for product pages only. `src/lib/catalogue-file.ts` leaves out what the browser can work out or never reads, and puts it back after loading. A new reader of `productKeys` must check `packCatalogue` first, since it keeps only the listings bundles hold.
+- `catalogue-plugin.ts` - builds the snapshots into one catalogue with the site, served as `virtual:catalogue`. It also serves `virtual:flavour-pictures`, the picture of each flavour, which `src/load-flavour-pictures.ts` loads for product pages only. `src/lib/catalogue/catalogue-file.ts` leaves out what the browser can work out or never reads, and puts it back after loading. A new reader of `productKeys` must check `packCatalogue` first, since it keeps only the listings bundles hold.
 
 ## Crawling rules
 
@@ -45,10 +49,10 @@ Run `pnpm check`, `pnpm test run` and `pnpm build` before calling a change done.
 
 - The site has no server at runtime. Anything that needs one does not fit.
 - A route whose content depends on the query string is client-only (`ssr: false`), because a static host serves the same HTML for every query string. Its `pendingComponent` is what gets prerendered.
-- Pictures load only from the hosts `thumbnailUrl` in `src/lib/images.ts` knows. A platform's image network comes first. A shop's own server is asked only for the small copy it already made, never the full-size file, and only when the owner has agreed to that shop.
+- Pictures load only from the hosts `thumbnailUrl` in `src/lib/catalogue/images.ts` knows. A platform's image network comes first. A shop's own server is asked only for the small copy it already made, never the full-size file, and only when the owner has agreed to that shop.
 - Files in `src/lib` and `crawler` import each other with relative paths ending in `.ts`, because Node runs the crawler without a build step. The `#/` alias is for the site only.
-- Money is whole cents. Pack sizes are grams, millilitres or item counts. See `src/lib/units.ts`.
-- Snapshots hold only what a shop states. A size taken from the same product at another listing is added after loading, by `borrowSizes` in `src/lib/borrow-sizes.ts`. Anything that compares offers runs them through it first.
+- Money is whole cents. Pack sizes are grams, millilitres or item counts. See `src/lib/model/units.ts`.
+- Snapshots hold only what a shop states. A size taken from the same product at another listing is added after loading, by `borrowSizes` in `src/lib/catalogue/borrow-sizes.ts`. Anything that compares offers runs them through it first.
 - Offer ids are `<shop>:<the shop's product handle>[:<pack label>]`. History is keyed on them, so changing how an id is built needs a migration of `data/history`.
 - Exported functions, types and constants get TSDoc when it says more than the name does, ex. units, what is skipped, why. No comments that repeat the code.
 - Tests sit next to the file they cover, as `<name>.test.ts`. `src/lib/scenarios.test.ts` replays what a shopper does on the committed snapshots. A wrong answer found by using the site gets a case there, one that names no price, so the next crawl does not break it.

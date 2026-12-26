@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 
-import type { Product } from "#/lib/catalogue";
+import type { Product } from "#/lib/catalogue/catalogue";
 
 interface ProductLinkProps extends Omit<React.ComponentProps<"a">, "href"> {
   product: Product;

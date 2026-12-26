@@ -1,9 +1,9 @@
 import { cn } from "cn";
 
 import { Badge } from "#/components/ui/badge";
-import type { ShopPrice } from "#/lib/catalogue";
+import type { ShopPrice } from "#/lib/catalogue/catalogue";
 import { formatEuro } from "#/lib/money";
-import { salePercent } from "#/lib/product-list";
+import { salePercent } from "#/lib/products/product-list";
 
 interface WasPriceProps {
   price: ShopPrice;

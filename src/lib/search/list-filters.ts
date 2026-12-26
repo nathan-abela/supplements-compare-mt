@@ -1,12 +1,12 @@
-import { AMOUNT_PRESETS, unitPriceCents } from "./amount.ts";
-import type { Product } from "./catalogue.ts";
-import { formatEuro } from "./money.ts";
-import { rankedFamily, rowKey, salePercent } from "./product-list.ts";
-import { SHOPS, shopById } from "./shops.ts";
-import type { ShopId } from "./shops.ts";
-import { slugify } from "./slug.ts";
-import { FORMS } from "./units.ts";
-import type { Form, UnitFamily } from "./units.ts";
+import { AMOUNT_PRESETS, unitPriceCents } from "../products/amount.ts";
+import type { Product } from "../catalogue/catalogue.ts";
+import { formatEuro } from "../money.ts";
+import { rankedFamily, rowKey, salePercent } from "../products/product-list.ts";
+import { SHOPS, shopById } from "../model/shops.ts";
+import type { ShopId } from "../model/shops.ts";
+import { slugify } from "../slug.ts";
+import { FORMS } from "../model/units.ts";
+import type { Form, UnitFamily } from "../model/units.ts";
 
 /** A unit price range in cents for the family's unit basis. A null end is open. */
 export interface PriceRange {

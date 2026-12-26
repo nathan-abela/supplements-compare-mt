@@ -12,8 +12,8 @@ import {
   searchBundles,
 } from "./bundles.ts";
 import type { BundleSort } from "./bundles.ts";
-import { buildCatalogue } from "./catalogue.ts";
-import type { Bundle, BundleItem, Offer } from "./offer-schema.ts";
+import { buildCatalogue } from "../catalogue/catalogue.ts";
+import type { Bundle, BundleItem, Offer } from "../model/offer-schema.ts";
 
 function offer(handle: string, priceCents: number, patch: Partial<Offer> = {}): Offer {
   return {

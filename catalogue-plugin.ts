@@ -2,9 +2,9 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Plugin } from "vite-plus";
 
-import { packCatalogue } from "./src/lib/catalogue-file.ts";
-import { buildCatalogue, buildFlavourPictures } from "./src/lib/catalogue.ts";
-import type { ShopSnapshot } from "./src/lib/offer-schema.ts";
+import { packCatalogue } from "./src/lib/catalogue/catalogue-file.ts";
+import { buildCatalogue, buildFlavourPictures } from "./src/lib/catalogue/catalogue.ts";
+import type { ShopSnapshot } from "./src/lib/model/offer-schema.ts";
 
 /** What each virtual module holds, by module id. */
 const MODULES = new Map<string, (snapshots: ShopSnapshot[]) => unknown>([

@@ -1,5 +1,5 @@
-import type { ShopHistory } from "#/lib/offer-schema";
-import type { ShopId } from "#/lib/shops";
+import type { ShopHistory } from "#/lib/model/offer-schema";
+import type { ShopId } from "#/lib/model/shops";
 
 const HISTORIES = import.meta.glob<ShopHistory>("../data/history/*.json", { import: "default" });
 const loaded = new Map<ShopId, Promise<ShopHistory>>();

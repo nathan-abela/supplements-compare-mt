@@ -6,13 +6,13 @@ import { hasPreview, PicturePreviewTrigger, useCanHover } from "#/components/pic
 import { ProductLink } from "#/components/product-link";
 import { LowestTag, WasPrice } from "#/components/product-list/price-parts";
 import { useVirtualRows } from "#/hooks/use-virtual-rows";
-import { AMOUNT_PRESETS, formatAmount, makeUp } from "#/lib/amount";
-import { amountValue } from "#/lib/list-search";
+import { AMOUNT_PRESETS, formatAmount, makeUp } from "#/lib/products/amount";
+import { amountValue } from "#/lib/search/list-search";
 import { formatEuro } from "#/lib/money";
-import { shopsNote, sizeLabel, sizesNote } from "#/lib/product-list";
-import type { ListRow } from "#/lib/product-list";
-import { shopById } from "#/lib/shops";
-import type { UnitFamily } from "#/lib/units";
+import { shopsNote, sizeLabel, sizesNote } from "#/lib/products/product-list";
+import type { ListRow } from "#/lib/products/product-list";
+import { shopById } from "#/lib/model/shops";
+import type { UnitFamily } from "#/lib/model/units";
 
 const CARD_MIN_WIDTH = 354;
 const CARD_HEIGHT = 124;

@@ -17,11 +17,11 @@ import {
   TableHeader,
   TableRow,
 } from "#/components/ui/table";
-import { makeUp } from "#/lib/amount";
-import type { BundleLine, PricedBundle } from "#/lib/bundles";
+import { makeUp } from "#/lib/products/amount";
+import type { BundleLine, PricedBundle } from "#/lib/bundles/bundles";
 import { formatEuro } from "#/lib/money";
-import { sizeLabel } from "#/lib/product-list";
-import { shopById } from "#/lib/shops";
+import { sizeLabel } from "#/lib/products/product-list";
+import { shopById } from "#/lib/model/shops";
 
 const HEAD = "h-9 px-0 type-meta font-normal text-muted-foreground";
 const FIGURE = "py-2.5 pr-0 pl-4 text-right";

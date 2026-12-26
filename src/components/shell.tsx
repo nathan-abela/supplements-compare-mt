@@ -3,10 +3,10 @@ import type { CategoryEntry, NavId } from "#/components/category-nav";
 import { PicturePreview } from "#/components/picture-preview";
 import { TopBar } from "#/components/top-bar";
 import { SidebarProvider } from "#/components/ui/sidebar";
-import { CATEGORIES } from "#/lib/categories";
-import type { Catalogue, Product } from "#/lib/catalogue";
-import { ALL_CATEGORIES } from "#/lib/list-search";
-import { rowKey } from "#/lib/product-list";
+import { CATEGORIES } from "#/lib/model/categories";
+import type { Catalogue, Product } from "#/lib/catalogue/catalogue";
+import { ALL_CATEGORIES } from "#/lib/search/list-search";
+import { rowKey } from "#/lib/products/product-list";
 
 export const ALL_LABEL = "All";
 const SIDEBAR_WIDTH = { "--sidebar-width": "16.5rem" } as React.CSSProperties;

@@ -3,9 +3,9 @@ import { cn } from "cn";
 
 import { PackPicture } from "#/components/pack-picture";
 import type { Pictured } from "#/components/pack-picture";
-import type { PricedBundle } from "#/lib/bundles";
+import type { PricedBundle } from "#/lib/bundles/bundles";
 import { formatEuro } from "#/lib/money";
-import type { Bundle } from "#/lib/offer-schema";
+import type { Bundle } from "#/lib/model/offer-schema";
 
 interface BundleLinkProps extends Omit<React.ComponentProps<"a">, "href"> {
   bundle: Bundle;

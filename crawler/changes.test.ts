@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import type { Bundle, Offer, ShopSnapshot } from "../src/lib/offer-schema.ts";
+import type { Bundle, Offer, ShopSnapshot } from "../src/lib/model/offer-schema.ts";
 import { buildChangesReport, diffSnapshots, summariseChanges } from "./changes.ts";
 
 function offer(handle: string, patch: Partial<Offer> = {}): Offer {

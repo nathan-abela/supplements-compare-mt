@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { ShopSnapshotSchema } from "../../src/lib/offer-schema.ts";
-import { shopById } from "../../src/lib/shops.ts";
-import type { ShopId } from "../../src/lib/shops.ts";
+import { ShopSnapshotSchema } from "../../src/lib/model/offer-schema.ts";
+import { shopById } from "../../src/lib/model/shops.ts";
+import type { ShopId } from "../../src/lib/model/shops.ts";
 import { normaliseWix } from "./normalise.ts";
 import type { NormaliseResult } from "../offer-parts.ts";
 import { extractWixProduct } from "./feed.ts";

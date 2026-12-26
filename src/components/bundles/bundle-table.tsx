@@ -18,11 +18,11 @@ import {
   TableHeader,
   TableRow,
 } from "#/components/ui/table";
-import { AMOUNT_PRESETS } from "#/lib/amount";
-import { contentsNote } from "#/lib/bundles";
-import type { BundleSort, MatchedItem, PricedBundle } from "#/lib/bundles";
+import { AMOUNT_PRESETS } from "#/lib/products/amount";
+import { contentsNote } from "#/lib/bundles/bundles";
+import type { BundleSort, MatchedItem, PricedBundle } from "#/lib/bundles/bundles";
 import { formatEuro } from "#/lib/money";
-import { shopById } from "#/lib/shops";
+import { shopById } from "#/lib/model/shops";
 
 const HEAD = "h-9 px-0 type-meta font-normal text-muted-foreground";
 /** How many items the contents column lists before it counts the rest. */

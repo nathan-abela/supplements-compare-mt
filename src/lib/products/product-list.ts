@@ -1,8 +1,8 @@
 import { compareByCost, formatAmount, formatPackSize, planFor, unitPriceCents } from "./amount.ts";
 import type { Plan } from "./amount.ts";
-import type { Catalogue, Product, ShopPrice } from "./catalogue.ts";
-import { listingKey } from "./shops.ts";
-import type { UnitFamily } from "./units.ts";
+import type { Catalogue, Product, ShopPrice } from "../catalogue/catalogue.ts";
+import { listingKey } from "../model/shops.ts";
+import type { UnitFamily } from "../model/units.ts";
 
 export const SORT_KEYS = ["cost", "unit", "pack", "name"] as const;
 export type SortKey = (typeof SORT_KEYS)[number];

@@ -1,11 +1,11 @@
 import { AMOUNT_PRESETS, compareByCost } from "./amount.ts";
-import type { Product } from "./catalogue.ts";
-import { CATEGORIES } from "./categories.ts";
-import type { Category } from "./categories.ts";
-import { thumbnailUrl } from "./images.ts";
+import type { Product } from "../catalogue/catalogue.ts";
+import { CATEGORIES } from "../model/categories.ts";
+import type { Category } from "../model/categories.ts";
+import { thumbnailUrl } from "../catalogue/images.ts";
 import { rankedFamily, toRows } from "./product-list.ts";
-import type { ShopId } from "./shops.ts";
-import type { UnitFamily } from "./units.ts";
+import type { ShopId } from "../model/shops.ts";
+import type { UnitFamily } from "../model/units.ts";
 
 /** One pack on the footer's shelf: the cheapest way to a category's default amount. */
 export interface ShelfPick {

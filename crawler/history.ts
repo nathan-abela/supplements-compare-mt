@@ -1,4 +1,9 @@
-import type { Offer, PricePoint, ShopHistory, ShopSnapshot } from "../src/lib/offer-schema.ts";
+import type {
+  Offer,
+  PricePoint,
+  ShopHistory,
+  ShopSnapshot,
+} from "../src/lib/model/offer-schema.ts";
 
 function pointOf(offer: Offer, date: string): PricePoint {
   return {

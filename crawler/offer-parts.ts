@@ -1,9 +1,9 @@
-import type { CategoryId } from "../src/lib/categories.ts";
-import type { Bundle, Flavour, Offer, ShopSnapshot } from "../src/lib/offer-schema.ts";
-import { itemFormOf, parsePackSize } from "../src/lib/pack-size.ts";
-import type { ParsedPackSize } from "../src/lib/pack-size.ts";
-import type { Shop } from "../src/lib/shops.ts";
-import type { Form, PackSize, PackSizeFlag, UnitFamily } from "../src/lib/units.ts";
+import type { CategoryId } from "../src/lib/model/categories.ts";
+import type { Bundle, Flavour, Offer, ShopSnapshot } from "../src/lib/model/offer-schema.ts";
+import { itemFormOf, parsePackSize } from "../src/lib/model/pack-size.ts";
+import type { ParsedPackSize } from "../src/lib/model/pack-size.ts";
+import type { Shop } from "../src/lib/model/shops.ts";
+import type { Form, PackSize, PackSizeFlag, UnitFamily } from "../src/lib/model/units.ts";
 import { identifyProduct } from "./match/product-key.ts";
 import { slugify } from "../src/lib/slug.ts";
 import { foldLookalikes, FREE_GIFT } from "./text.ts";

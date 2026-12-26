@@ -21,10 +21,10 @@ import {
   filterBundles,
   NO_BUNDLE_FILTERS,
   searchedBundles,
-} from "#/lib/bundle-filters";
-import type { BundleFilters } from "#/lib/bundle-filters";
-import { compareBundles, priceBundles } from "#/lib/bundles";
-import type { BundleSort } from "#/lib/bundles";
+} from "#/lib/bundles/bundle-filters";
+import type { BundleFilters } from "#/lib/bundles/bundle-filters";
+import { compareBundles, priceBundles } from "#/lib/bundles/bundles";
+import type { BundleSort } from "#/lib/bundles/bundles";
 import {
   ALL_CATEGORIES,
   bundleFiltersFromSearch,
@@ -32,9 +32,9 @@ import {
   BundlesSearchSchema,
   bundleSortValue,
   resolveBundleSort,
-} from "#/lib/list-search";
-import type { BundlesSearch } from "#/lib/list-search";
-import { shopByUrl } from "#/lib/shops";
+} from "#/lib/search/list-search";
+import type { BundlesSearch } from "#/lib/search/list-search";
+import { shopByUrl } from "#/lib/model/shops";
 import { pageMeta } from "#/lib/site";
 import { loadCatalogue } from "#/load-catalogue";
 

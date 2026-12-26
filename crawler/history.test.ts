@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import type { Offer, ShopSnapshot } from "../src/lib/offer-schema.ts";
+import type { Offer, ShopSnapshot } from "../src/lib/model/offer-schema.ts";
 import { recordSnapshot } from "./history.ts";
 
 const offer: Offer = {

@@ -1,5 +1,5 @@
 import type { Catalogue, Product } from "./catalogue.ts";
-import { listingKey } from "./shops.ts";
+import { listingKey } from "../model/shops.ts";
 
 /** A catalogue without what the browser can work out or never reads. Plain JSON. */
 export interface CatalogueFile extends Omit<Catalogue, "productKeysByListing"> {

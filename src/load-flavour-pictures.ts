@@ -1,4 +1,4 @@
-import type { FlavourPicturesByProduct } from "#/lib/catalogue";
+import type { FlavourPicturesByProduct } from "#/lib/catalogue/catalogue";
 
 let pictures: Promise<FlavourPicturesByProduct> | undefined;
 

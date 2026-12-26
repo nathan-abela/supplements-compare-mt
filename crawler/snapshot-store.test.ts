@@ -4,7 +4,7 @@ import path from "node:path";
 
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
-import type { ShopSnapshot } from "../src/lib/offer-schema.ts";
+import type { ShopSnapshot } from "../src/lib/model/offer-schema.ts";
 
 type Store = typeof import("./snapshot-store.ts");
 

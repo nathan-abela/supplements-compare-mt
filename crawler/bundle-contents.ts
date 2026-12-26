@@ -3,9 +3,9 @@ import path from "node:path";
 
 import * as z from "zod";
 
-import { BundleItemSchema } from "../src/lib/offer-schema.ts";
-import type { ShopSnapshot } from "../src/lib/offer-schema.ts";
-import { SHOP_IDS } from "../src/lib/shops.ts";
+import { BundleItemSchema } from "../src/lib/model/offer-schema.ts";
+import type { ShopSnapshot } from "../src/lib/model/offer-schema.ts";
+import { SHOP_IDS } from "../src/lib/model/shops.ts";
 import { DATA_DIR } from "./data-dir.ts";
 
 const FILE = path.join(DATA_DIR, "bundle-contents.json");

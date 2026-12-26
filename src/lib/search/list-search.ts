@@ -1,16 +1,16 @@
 import * as z from "zod";
 
-import { AMOUNT_PRESETS } from "./amount.ts";
-import type { BundleFilters } from "./bundle-filters.ts";
-import { BUNDLE_SORT_KEYS, DEFAULT_BUNDLE_SORT } from "./bundles.ts";
-import type { BundleSort, BundleSortKey } from "./bundles.ts";
-import { CATEGORY_IDS } from "./categories.ts";
+import { AMOUNT_PRESETS } from "../products/amount.ts";
+import type { BundleFilters } from "../bundles/bundle-filters.ts";
+import { BUNDLE_SORT_KEYS, DEFAULT_BUNDLE_SORT } from "../bundles/bundles.ts";
+import type { BundleSort, BundleSortKey } from "../bundles/bundles.ts";
+import { CATEGORY_IDS } from "../model/categories.ts";
 import type { ListFilters, PriceRange } from "./list-filters.ts";
-import { SORT_KEYS } from "./product-list.ts";
-import type { Sort, SortKey } from "./product-list.ts";
-import { SHOP_IDS, shopByUrl } from "./shops.ts";
-import { FORMS } from "./units.ts";
-import type { UnitFamily } from "./units.ts";
+import { SORT_KEYS } from "../products/product-list.ts";
+import type { Sort, SortKey } from "../products/product-list.ts";
+import { SHOP_IDS, shopByUrl } from "../model/shops.ts";
+import { FORMS } from "../model/units.ts";
+import type { UnitFamily } from "../model/units.ts";
 
 /** Every category at once. It mixes unit families, so nothing in it is ranked by amount. */
 export const ALL_CATEGORIES = "all";

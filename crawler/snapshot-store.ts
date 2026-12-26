@@ -1,9 +1,9 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import { ShopHistorySchema, ShopSnapshotSchema } from "../src/lib/offer-schema.ts";
-import type { ShopHistory, ShopSnapshot } from "../src/lib/offer-schema.ts";
-import type { ShopId } from "../src/lib/shops.ts";
+import { ShopHistorySchema, ShopSnapshotSchema } from "../src/lib/model/offer-schema.ts";
+import type { ShopHistory, ShopSnapshot } from "../src/lib/model/offer-schema.ts";
+import type { ShopId } from "../src/lib/model/shops.ts";
 import { DATA_DIR } from "./data-dir.ts";
 
 function lines(records: unknown[]): string {

@@ -1,5 +1,5 @@
-import { parsePackSize } from "../../src/lib/pack-size.ts";
-import type { Shop } from "../../src/lib/shops.ts";
+import { parsePackSize } from "../../src/lib/model/pack-size.ts";
+import type { Shop } from "../../src/lib/model/shops.ts";
 import { brandInText } from "../brand-in-text.ts";
 import { assemble, tidyBrand } from "../offer-parts.ts";
 import type { NormaliseResult, Sellable } from "../offer-parts.ts";

@@ -1,7 +1,7 @@
 import { IconX } from "@tabler/icons-react";
 
 import { Badge } from "#/components/ui/badge";
-import type { ActiveFilter } from "#/lib/list-filters";
+import type { ActiveFilter } from "#/lib/search/list-filters";
 
 interface ActiveFiltersProps<Filters> {
   active: ActiveFilter<Filters>[];

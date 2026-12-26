@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import type { Product, ShopPrice } from "./catalogue.ts";
+import type { Product, ShopPrice } from "../catalogue/catalogue.ts";
 import { cheaperSize, cheapestSize, firstSeen, quote, shopRows, sizeRows } from "./product-page.ts";
-import type { ShopId } from "./shops.ts";
+import type { ShopId } from "../model/shops.ts";
 
 function price(shop: ShopId, priceCents: number, inStock = true): ShopPrice {
   return {

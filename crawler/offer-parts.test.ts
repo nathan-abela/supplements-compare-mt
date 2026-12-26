@@ -2,8 +2,8 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { assemble, flagsOf, readPackSize } from "./offer-parts.ts";
 import type { Sellable } from "./offer-parts.ts";
-import type { CategoryId } from "../src/lib/categories.ts";
-import { SHOPS } from "../src/lib/shops.ts";
+import type { CategoryId } from "../src/lib/model/categories.ts";
+import { SHOPS } from "../src/lib/model/shops.ts";
 import type { OfferClassification } from "./offer-parts.ts";
 
 function rule(patch: Partial<OfferClassification> = {}): OfferClassification {

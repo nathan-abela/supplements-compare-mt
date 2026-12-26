@@ -1,6 +1,6 @@
 import { formatEuro, formatEuroChange } from "../src/lib/money.ts";
-import type { Bundle, Offer, ShopSnapshot } from "../src/lib/offer-schema.ts";
-import { shopById } from "../src/lib/shops.ts";
+import type { Bundle, Offer, ShopSnapshot } from "../src/lib/model/offer-schema.ts";
+import { shopById } from "../src/lib/model/shops.ts";
 
 /** Something a shop sells, as both offers and bundles carry it. */
 type Listing = Pick<Offer, "id" | "title" | "priceCents" | "compareAtCents" | "inStock" | "url">;

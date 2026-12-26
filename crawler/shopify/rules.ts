@@ -1,6 +1,6 @@
-import type { CategoryId } from "../../src/lib/categories.ts";
-import type { ShopId } from "../../src/lib/shops.ts";
-import type { Form } from "../../src/lib/units.ts";
+import type { CategoryId } from "../../src/lib/model/categories.ts";
+import type { ShopId } from "../../src/lib/model/shops.ts";
+import type { Form } from "../../src/lib/model/units.ts";
 import { BUNDLE, offer, SKIP } from "../offer-parts.ts";
 import type { Classification, Rule } from "../offer-parts.ts";
 import type { ShopifyProduct } from "./feed.ts";

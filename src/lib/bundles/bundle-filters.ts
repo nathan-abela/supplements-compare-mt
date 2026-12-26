@@ -1,13 +1,13 @@
 import { linesFound } from "./bundles.ts";
 import type { PricedBundle } from "./bundles.ts";
-import type { Product } from "./catalogue.ts";
-import { CATEGORIES } from "./categories.ts";
-import type { CategoryId } from "./categories.ts";
-import { brandSlug } from "./list-filters.ts";
-import type { ActiveFilter, FilterOption } from "./list-filters.ts";
-import { SHOPS, shopById } from "./shops.ts";
-import type { ShopId } from "./shops.ts";
-import { parseQuery } from "./text-search.ts";
+import type { Product } from "../catalogue/catalogue.ts";
+import { CATEGORIES } from "../model/categories.ts";
+import type { CategoryId } from "../model/categories.ts";
+import { brandSlug } from "../search/list-filters.ts";
+import type { ActiveFilter, FilterOption } from "../search/list-filters.ts";
+import { SHOPS, shopById } from "../model/shops.ts";
+import type { ShopId } from "../model/shops.ts";
+import { parseQuery } from "../search/text-search.ts";
 
 /** What the visitor narrowed the bundles down to. Empty lists filter nothing. */
 export interface BundleFilters {

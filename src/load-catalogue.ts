@@ -1,5 +1,5 @@
-import type { Catalogue } from "#/lib/catalogue";
-import { unpackCatalogue } from "#/lib/catalogue-file";
+import type { Catalogue } from "#/lib/catalogue/catalogue";
+import { unpackCatalogue } from "#/lib/catalogue/catalogue-file";
 
 let catalogue: Promise<Catalogue> | undefined;
 

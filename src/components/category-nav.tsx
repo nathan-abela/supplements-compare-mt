@@ -12,8 +12,8 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "#/components/ui/sidebar";
-import { BundlesCarriedSearchSchema, CarriedSearchSchema } from "#/lib/list-search";
-import type { ListSearch } from "#/lib/list-search";
+import { BundlesCarriedSearchSchema, CarriedSearchSchema } from "#/lib/search/list-search";
+import type { ListSearch } from "#/lib/search/list-search";
 
 /** The nav entry that leads to the bundles list, which is not a category of the product list. */
 export const BUNDLES = "bundles";

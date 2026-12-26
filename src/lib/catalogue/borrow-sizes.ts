@@ -1,6 +1,6 @@
-import type { Offer } from "./offer-schema.ts";
-import { packSizeSlug } from "./units.ts";
-import type { Form, PackSize, UnitFamily } from "./units.ts";
+import type { Offer } from "../model/offer-schema.ts";
+import { packSizeSlug } from "../model/units.ts";
+import type { Form, PackSize, UnitFamily } from "../model/units.ts";
 
 /** Shops price the same pack within this ratio of each other, ex. J Supps under the rest. */
 const MAX_PRICE_RATIO = 1.4;

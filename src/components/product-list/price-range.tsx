@@ -1,8 +1,8 @@
 import { cn } from "cn";
 
 import { Slider } from "#/components/ui/slider";
-import { edgesToRange, rangeToEdges } from "#/lib/list-filters";
-import type { PriceHistogram, PriceRange } from "#/lib/list-filters";
+import { edgesToRange, rangeToEdges } from "#/lib/search/list-filters";
+import type { PriceHistogram, PriceRange } from "#/lib/search/list-filters";
 import { formatEuro } from "#/lib/money";
 
 const THUMB_LABELS = ["Lowest unit price", "Highest unit price"] as const;

@@ -15,9 +15,9 @@ import { Button } from "#/components/ui/button";
 import { Empty, EmptyContent, EmptyHeader, EmptyTitle } from "#/components/ui/empty";
 import { Skeleton } from "#/components/ui/skeleton";
 import { useBackToList } from "#/hooks/use-back-to-list";
-import { packCount, priceBundles, relatedBundles } from "#/lib/bundles";
-import type { PricedBundle } from "#/lib/bundles";
-import { shopById } from "#/lib/shops";
+import { packCount, priceBundles, relatedBundles } from "#/lib/bundles/bundles";
+import type { PricedBundle } from "#/lib/bundles/bundles";
+import { shopById } from "#/lib/model/shops";
 import { pageMeta } from "#/lib/site";
 import { loadCatalogue } from "#/load-catalogue";
 

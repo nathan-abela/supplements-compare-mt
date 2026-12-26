@@ -28,10 +28,10 @@ import {
 import { Skeleton } from "#/components/ui/skeleton";
 import { useIsClient } from "#/hooks/use-is-client";
 import { useMediaQuery } from "#/hooks/use-media-query";
-import { presetsIn } from "#/lib/amount";
-import { bundleByLink, priceBundles, searchBundles } from "#/lib/bundles";
-import type { Product } from "#/lib/catalogue";
-import { CATEGORIES } from "#/lib/categories";
+import { presetsIn } from "#/lib/products/amount";
+import { bundleByLink, priceBundles, searchBundles } from "#/lib/bundles/bundles";
+import type { Product } from "#/lib/catalogue/catalogue";
+import { CATEGORIES } from "#/lib/model/categories";
 import { formatDate } from "#/lib/dates";
 import {
   activeFilters,
@@ -41,8 +41,8 @@ import {
   filterProducts,
   NO_FILTERS,
   rowCount,
-} from "#/lib/list-filters";
-import type { ListFilters } from "#/lib/list-filters";
+} from "#/lib/search/list-filters";
+import type { ListFilters } from "#/lib/search/list-filters";
 import {
   ALL_CATEGORIES,
   amountValue,
@@ -53,12 +53,18 @@ import {
   resolveAmount,
   resolveSort,
   sortValue,
-} from "#/lib/list-search";
-import type { ListSearch } from "#/lib/list-search";
-import { foldSizes, lowestCostKey, productsByLink, sortRows, toRows } from "#/lib/product-list";
-import { shopByUrl } from "#/lib/shops";
+} from "#/lib/search/list-search";
+import type { ListSearch } from "#/lib/search/list-search";
+import {
+  foldSizes,
+  lowestCostKey,
+  productsByLink,
+  sortRows,
+  toRows,
+} from "#/lib/products/product-list";
+import { shopByUrl } from "#/lib/model/shops";
 import { pageMeta } from "#/lib/site";
-import { mainCategory, searchProducts } from "#/lib/text-search";
+import { mainCategory, searchProducts } from "#/lib/search/text-search";
 import { loadCatalogue } from "#/load-catalogue";
 
 export const Route = createFileRoute("/")({

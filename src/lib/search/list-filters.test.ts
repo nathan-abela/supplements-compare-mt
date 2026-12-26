@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import type { Product, ShopPrice } from "./catalogue.ts";
+import type { Product, ShopPrice } from "../catalogue/catalogue.ts";
 import {
   activeFilters,
   edgesToRange,
@@ -11,7 +11,7 @@ import {
   priceHistogram,
   rangeToEdges,
 } from "./list-filters.ts";
-import type { ShopId } from "./shops.ts";
+import type { ShopId } from "../model/shops.ts";
 
 function price(shop: ShopId, priceCents: number, patch: Partial<ShopPrice> = {}): ShopPrice {
   return {

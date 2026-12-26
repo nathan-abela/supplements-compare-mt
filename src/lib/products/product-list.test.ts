@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import type { Product } from "./catalogue.ts";
+import type { Product } from "../catalogue/catalogue.ts";
 import {
   flavourNote,
   foldSizes,

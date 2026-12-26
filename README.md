@@ -101,7 +101,7 @@ The saved feeds live in `data/raw`, which is not committed. A fresh clone has to
 
 ## Where things are
 
-- `src/lib` - the data model: offers, pack sizes, amount maths, bundles
+- `src/lib` - the logic: offers, pack sizes, prices, bundles, search
 - `src/routes` and `src/components` - the site
 - `crawler` - reads the shops and builds the offers
 - `data/bundle-contents.json` - what each bundle holds

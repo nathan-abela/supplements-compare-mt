@@ -1,6 +1,6 @@
 import { SortSelect } from "#/components/sort-select";
 import type { SortOption } from "#/components/sort-select";
-import type { BundleSort, BundleSortKey } from "#/lib/bundles";
+import type { BundleSort, BundleSortKey } from "#/lib/bundles/bundles";
 
 const OPTIONS: SortOption<BundleSortKey>[] = [
   { key: "saving", descending: true, label: "Biggest saving" },

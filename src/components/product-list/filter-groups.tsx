@@ -12,9 +12,9 @@ import {
 } from "#/components/ui/input-group";
 import { Switch } from "#/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "#/components/ui/toggle-group";
-import { AMOUNT_PRESETS } from "#/lib/amount";
-import type { FilterFacets, FilterOption, ListFilters } from "#/lib/list-filters";
-import type { UnitFamily } from "#/lib/units";
+import { AMOUNT_PRESETS } from "#/lib/products/amount";
+import type { FilterFacets, FilterOption, ListFilters } from "#/lib/search/list-filters";
+import type { UnitFamily } from "#/lib/model/units";
 
 /** How many brands show before "Show all". Ticked ones always show. */
 const BRANDS_SHOWN = 6;

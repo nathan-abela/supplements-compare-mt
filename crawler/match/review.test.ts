@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import type { Offer } from "../../src/lib/offer-schema.ts";
-import type { ShopId } from "../../src/lib/shops.ts";
+import type { Offer } from "../../src/lib/model/offer-schema.ts";
+import type { ShopId } from "../../src/lib/model/shops.ts";
 import { buildMatchingReview } from "./review.ts";
 
 function offer(shop: ShopId, title: string, priceCents: number): Offer {

@@ -23,14 +23,14 @@ import {
 } from "#/components/ui/table";
 import { useMediaQuery } from "#/hooks/use-media-query";
 import { useVirtualRows } from "#/hooks/use-virtual-rows";
-import { AMOUNT_PRESETS, formatAmount, makeUp, planFor } from "#/lib/amount";
-import type { ShopPrice } from "#/lib/catalogue";
-import { amountValue } from "#/lib/list-search";
+import { AMOUNT_PRESETS, formatAmount, makeUp, planFor } from "#/lib/products/amount";
+import type { ShopPrice } from "#/lib/catalogue/catalogue";
+import { amountValue } from "#/lib/search/list-search";
 import { formatEuro } from "#/lib/money";
-import { flavourNote, shopsNote, sizeLabel, sizesNote } from "#/lib/product-list";
-import type { ListRow, Sort } from "#/lib/product-list";
-import { shopById } from "#/lib/shops";
-import type { UnitFamily } from "#/lib/units";
+import { flavourNote, shopsNote, sizeLabel, sizesNote } from "#/lib/products/product-list";
+import type { ListRow, Sort } from "#/lib/products/product-list";
+import { shopById } from "#/lib/model/shops";
+import type { UnitFamily } from "#/lib/model/units";
 
 /** A middle dot with spaces that survive at the edge of a flex item. */
 const SEPARATOR = "\u00a0·\u00a0";

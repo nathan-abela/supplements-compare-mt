@@ -1,5 +1,5 @@
 import { Brands, Checks, Group, SwitchRow } from "#/components/product-list/filter-groups";
-import type { BundleFacets, BundleFilters } from "#/lib/bundle-filters";
+import type { BundleFacets, BundleFilters } from "#/lib/bundles/bundle-filters";
 
 interface BundleFilterGroupsProps {
   facets: BundleFacets;

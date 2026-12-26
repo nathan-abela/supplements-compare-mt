@@ -1,14 +1,14 @@
 import { borrowSizes } from "./borrow-sizes.ts";
-import type { CategoryId } from "./categories.ts";
+import type { CategoryId } from "../model/categories.ts";
 import { flavourKey, flavourName } from "./flavours.ts";
 import { isOnImageNetwork, thumbnailUrl } from "./images.ts";
-import type { Bundle, Offer, ShopSnapshot } from "./offer-schema.ts";
-import { listingKey, SHOP_IDS, SHOPS_ALWAYS_REDUCED, SHOPS_WITH_POSTERS } from "./shops.ts";
-import type { ShopId } from "./shops.ts";
-import { slugify } from "./slug.ts";
-import { titleWordsOf } from "./text-search.ts";
-import { packSizeSlug } from "./units.ts";
-import type { Form, PackSize, PackSizeFlag } from "./units.ts";
+import type { Bundle, Offer, ShopSnapshot } from "../model/offer-schema.ts";
+import { listingKey, SHOP_IDS, SHOPS_ALWAYS_REDUCED, SHOPS_WITH_POSTERS } from "../model/shops.ts";
+import type { ShopId } from "../model/shops.ts";
+import { slugify } from "../slug.ts";
+import { titleWordsOf } from "../search/text-search.ts";
+import { packSizeSlug } from "../model/units.ts";
+import type { Form, PackSize, PackSizeFlag } from "../model/units.ts";
 
 /** A size with one of these flags is not trusted to rank an offer. */
 const DOUBTFUL_FLAGS: readonly PackSizeFlag[] = ["ambiguous", "out-of-range", "suspect-multipack"];

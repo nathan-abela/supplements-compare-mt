@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import type { ShopSnapshot } from "../../src/lib/offer-schema.ts";
-import type { Shop } from "../../src/lib/shops.ts";
+import type { ShopSnapshot } from "../../src/lib/model/offer-schema.ts";
+import type { Shop } from "../../src/lib/model/shops.ts";
 import type { PacedBrowser } from "../browser.ts";
 import type { NormaliseResult } from "../offer-parts.ts";
 import type { Checkpoint } from "../raw-store.ts";

@@ -3,17 +3,17 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vite-plus/test";
 
-import { AMOUNT_PRESETS } from "./amount.ts";
-import { filterBundles, NO_BUNDLE_FILTERS, searchedBundles } from "./bundle-filters.ts";
-import { bundlesWith, priceBundles, searchBundles } from "./bundles.ts";
-import { buildCatalogue } from "./catalogue.ts";
-import type { Product } from "./catalogue.ts";
-import { CATEGORIES } from "./categories.ts";
-import { flavourKey } from "./flavours.ts";
-import type { ShopSnapshot } from "./offer-schema.ts";
-import { lowestCostKey, rankedFamily, sortRows, toRows } from "./product-list.ts";
-import { sizesOf } from "./product-page.ts";
-import { searchProducts } from "./text-search.ts";
+import { AMOUNT_PRESETS } from "./products/amount.ts";
+import { filterBundles, NO_BUNDLE_FILTERS, searchedBundles } from "./bundles/bundle-filters.ts";
+import { bundlesWith, priceBundles, searchBundles } from "./bundles/bundles.ts";
+import { buildCatalogue } from "./catalogue/catalogue.ts";
+import type { Product } from "./catalogue/catalogue.ts";
+import { CATEGORIES } from "./model/categories.ts";
+import { flavourKey } from "./catalogue/flavours.ts";
+import type { ShopSnapshot } from "./model/offer-schema.ts";
+import { lowestCostKey, rankedFamily, sortRows, toRows } from "./products/product-list.ts";
+import { sizesOf } from "./products/product-page.ts";
+import { searchProducts } from "./search/text-search.ts";
 
 /*
  * What a shopper does, tried on the prices in `data/snapshots`. The checks hold

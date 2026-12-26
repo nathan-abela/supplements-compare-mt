@@ -4,13 +4,13 @@ import { useMemo } from "react";
 import { Logo } from "#/components/logo";
 import { PackPicture } from "#/components/pack-picture";
 import { AboutLinks, DISCLAIMER } from "#/components/site-footer";
-import { formatAmount } from "#/lib/amount";
-import type { Catalogue } from "#/lib/catalogue";
+import { formatAmount } from "#/lib/products/amount";
+import type { Catalogue } from "#/lib/catalogue/catalogue";
 import { formatDate } from "#/lib/dates";
 import { formatEuro } from "#/lib/money";
-import { shelfPicks, shopHomes } from "#/lib/shelf";
-import type { ShelfPick } from "#/lib/shelf";
-import { SHOPS } from "#/lib/shops";
+import { shelfPicks, shopHomes } from "#/lib/products/shelf";
+import type { ShelfPick } from "#/lib/products/shelf";
+import { SHOPS } from "#/lib/model/shops";
 
 const HEADING = "pb-1 type-meta font-semibold text-foreground";
 const LINK =

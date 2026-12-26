@@ -4,7 +4,7 @@ import { ListSearchField } from "#/components/list-search-field";
 import { SearchField } from "#/components/search-field";
 import { categoryEntries, Shell } from "#/components/shell";
 import { ShelfFooter } from "#/components/shelf-footer";
-import type { Catalogue } from "#/lib/catalogue";
+import type { Catalogue } from "#/lib/catalogue/catalogue";
 
 interface TextPageProps {
   title: string;
