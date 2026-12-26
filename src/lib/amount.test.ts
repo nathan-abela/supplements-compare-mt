@@ -36,11 +36,11 @@ describe("compareByCost", () => {
     expect(compareByCost(cheap, dear)).toBeLessThan(0);
   });
 
-  it("breaks a tie on less overshoot", () => {
+  it("breaks a tie on what gives the most", () => {
     const exact = planFor(500, 2000, 1000);
     const over = planFor(600, 2000, 1000);
-    expect(compareByCost(exact, over)).toBeLessThan(0);
-    expect(compareByCost(over, exact)).toBeGreaterThan(0);
+    expect(compareByCost(over, exact)).toBeLessThan(0);
+    expect(compareByCost(exact, over)).toBeGreaterThan(0);
   });
 
   it("sorts offers without a plan last", () => {

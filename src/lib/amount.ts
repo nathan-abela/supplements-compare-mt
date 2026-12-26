@@ -63,11 +63,11 @@ export function planFor(packAmount: number, priceCents: number, target: number):
 
 /**
  * Sort order for a results list: the cheapest way to reach the target first, and
- * on equal cost the one that overshoots least. Offers without a plan go last.
+ * on equal cost the one that gives the most. Offers without a plan go last.
  */
 export function compareByCost(a: Plan | null, b: Plan | null): number {
   if (!a || !b) return (a ? 0 : 1) - (b ? 0 : 1);
-  return a.costCents - b.costCents || a.over - b.over;
+  return a.costCents - b.costCents || b.got - a.got;
 }
 
 /** Price for the family's unit basis, ex. per 100g or per capsule. May be a fraction of a cent. */
