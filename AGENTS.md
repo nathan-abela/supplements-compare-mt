@@ -10,12 +10,13 @@ A static site that compares gym supplement prices across Maltese online shops, w
 | `pnpm build`         | Prerenders the site to `dist/client`                                                                                          |
 | `pnpm check`         | Format, lint and typecheck in one pass. `pnpm fix` applies the fixes                                                          |
 | `pnpm test run`      | Runs the tests once                                                                                                           |
+| `pnpm check:ui`      | Opens the site in Chrome, checks every layout from 320 to 3840px and tries the common tasks. Contacts no shop                 |
 | `pnpm clean`         | Deletes `node_modules`, build and test output. Keeps `data`                                                                   |
 | `pnpm normalise`     | Rebuilds snapshots and history from saved feeds. Contacts no shop                                                             |
 | `pnpm crawl [shops]` | Fetches the shops' feeds, then normalises. See the crawling rules                                                             |
 | `pnpm review`        | Writes `data/review/matching.md`, a report on how listings match, and `data/review/changes.md`, what the latest crawl changed |
 
-Run `pnpm check`, `pnpm test run` and `pnpm build` before calling a change done.
+Run `pnpm check`, `pnpm test run` and `pnpm build` before calling a change done, and `pnpm check:ui` too when it changes the site.
 
 A pre-commit hook, `.vite-hooks/pre-commit`, formats, lints and typechecks the staged files. `pnpm install` turns it on.
 
@@ -26,10 +27,11 @@ A pre-commit hook, `.vite-hooks/pre-commit`, formats, lints and typechecks the s
 - `src/lib` - the logic, without any UI. Money, dates, slugs and the site's details sit loose, the rest in folders:
   - `model` - what the site and the crawler share: `offer-schema.ts`, `shops.ts`, `categories.ts`, `units.ts` and the pack-size parser.
   - `catalogue` - `catalogue.ts` groups the snapshots' offers into products, one per product and pack size. `flavours.ts` tells when two shops name the same flavour, with the names read off the packs. `protein-types.ts` tells whey, isolate, clear, plant and casein apart by name. `images.ts` picks the picture address to load.
-  - `products` - `amount.ts` works out what an amount costs. `product-list.ts` prices and sorts products and shows a bar and its box as one row. `product-page.ts` prices one product per shop and per pack size. `shelf.ts` picks the footer's cheapest in each category.
+  - `products` - `amount.ts` works out what an amount costs. `product-list.ts` prices and sorts products and shows a bar and its box as one row. `product-page.ts` prices one product per shop and per pack size. `flavour-prices.ts` narrows a product to the shops that sell a flavour. `shelf.ts` picks the footer's cheapest in each category.
   - `bundles` - `bundles.ts` sets each bundle against buying its items one by one at the same shop. `bundle-filters.ts` searches and filters them.
   - `search` - `text-search.ts` searches products, `list-filters.ts` filters them and counts each filter's options, and `list-search.ts` holds the URL keys of both lists.
 - `src/routes`, `src/components`, `src/hooks` - the site. TanStack Start, prerendered, with TanStack Router search params as filter state. `src/load-catalogue.ts` loads the catalogue in the browser, and `src/load-history.ts` loads one shop's history when a product page asks for it. `/` is the list, `/p/$key` is one product in one pack size, `/b` lists the bundles, `/b/$id` is one bundle, `/about` explains the comparison and `/privacy` says who sees a visit. All sit in `src/components/shell.tsx`.
+- `e2e` - the checks `pnpm check:ui` runs with Playwright: `layout.e2e.ts` measures every page at each width, `tasks.e2e.ts` does what a shopper does. They pick products from the snapshots, so a crawl does not break them.
 - `src/lib/site.ts` - the site's name, address and share tags. Every route builds its `head` with `pageMeta`. `brand/og-image.ts` draws `public/og.png`, the one share image. Product and bundle pages are served by `404.html`, so a shared link to one has no preview.
 - `crawler` - one folder per shop platform (`shopify`, `woocommerce`, `wix`, `opencart`), each with `feed.ts` (reads the shop), `rules.ts` (maps the shop's labels to categories) and `normalise.ts` (builds offers). Shared code sits next to `run.ts`.
 - `crawler/match` - works out which product a listing sells, so the same product gets one key at every shop: `brands.ts` (brand spellings), `vocabulary.ts` (flavour and noise words), `aliases.ts` (names shops write differently) and `product-key.ts` (builds the key).

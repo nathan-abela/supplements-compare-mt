@@ -1,0 +1,175 @@
+import { formatEuro } from "../src/lib/money.ts";
+import { flavourOptions, inFlavours } from "../src/lib/products/flavour-prices.ts";
+import {
+  catalogue,
+  expect,
+  open,
+  openFilters,
+  productCount,
+  productLinks,
+  productWithMost,
+  test,
+} from "./site.ts";
+
+/** Each filter group, with a category that has more than one option in it. */
+const FILTER_GROUPS = {
+  Type: "protein",
+  Form: "creatine",
+  Shop: "protein",
+  Brand: "protein",
+  "Pack size": "protein",
+};
+
+/** A tub whose flavours differ most between shops. */
+const tub = productWithMost(({ category, packSize, shops, flavours }) =>
+  category === "protein" && packSize && flavours.length > 1
+    ? new Set(shops.map((shop) => shop.flavours?.length)).size * 100 + shops.length
+    : 0,
+);
+
+for (const [group, category] of Object.entries(FILTER_GROUPS)) {
+  test(`${group} narrows the list and can be taken off again`, async ({ page }) => {
+    await open(page, `./?cat=${category}`);
+    const all = await productCount(page);
+    const filters = await openFilters(page);
+    const options = filters.locator("fieldset").filter({ hasText: new RegExp(`^${group}`) });
+    await options.locator('button:not([aria-label]), [role="checkbox"]').first().click();
+    await expect.poll(() => productCount(page)).toBeLessThan(all);
+    expect(await productCount(page)).toBeGreaterThan(0);
+
+    const narrowed = await productCount(page);
+    await page.reload();
+    await expect.poll(() => productCount(page)).toBe(narrowed);
+    await page.getByRole("list", { name: "Filters in use" }).getByRole("button").first().click();
+    await expect.poll(() => productCount(page)).toBe(all);
+  });
+}
+
+for (const category of ["protein", "accessories"]) {
+  test(`${category} sorts by every order in the menu`, async ({ page }) => {
+    await open(page, `./?cat=${category}`);
+    const menu = page.getByRole("combobox", { name: "Sort" });
+    await menu.click();
+    const orders = await page.getByRole("option").allInnerTexts();
+    await page.keyboard.press("Escape");
+    for (const order of orders.filter((label) => label.startsWith("Lowest"))) {
+      expect(orders).toContain(order.replace("Lowest", "Highest"));
+    }
+    const firsts: (string | null)[] = [];
+    for (const order of orders) {
+      await menu.click();
+      await page.getByRole("option", { name: order, exact: true }).click();
+      await expect(menu).toContainText(order);
+      firsts.push(await productLinks(page).first().getAttribute("href"));
+    }
+    for (let index = 0; index < orders.length; index += 2) {
+      expect(firsts[index], `${orders[index]} against ${orders[index + 1]}`).not.toBe(
+        firsts[index + 1],
+      );
+    }
+  });
+}
+
+test("the grid lists the same products as the list", async ({ page }) => {
+  await open(page, "./");
+  const listed = await productLinks(page).first().getAttribute("title");
+  const count = await productCount(page);
+  await page.goto("./?view=grid");
+  await expect(productLinks(page).first()).toHaveAttribute("title", listed ?? "");
+  expect(await productCount(page)).toBe(count);
+});
+
+test("a flavour searched for keeps its price on the product page", async ({ page }) => {
+  const [option] = flavourOptions(tub);
+  const amount = tub.packSize ? `&amount=${tub.packSize.amount}` : "";
+  await open(
+    page,
+    `./?q=${encodeURIComponent(`${tub.brand} ${tub.name} ${option.name}`)}${amount}`,
+  );
+  const row = page.locator(`main tr:has(a[href*="/p/${tub.key}?"])`);
+  await expect(row).toContainText(option.name);
+  await expect(row).toContainText(formatEuro(option.priceCents));
+  await row.locator("a[title]").click();
+  await expect(page.getByRole("combobox", { name: "Flavour" })).toContainText(option.name);
+  await expect(page.locator("main").getByText(formatEuro(option.priceCents)).first()).toBeVisible();
+});
+
+test("picking a flavour lists only the shops that sell it", async ({ page }) => {
+  await open(page, `./p/${tub.key}`);
+  const fewest = flavourOptions(tub).toSorted(
+    (a, b) => inFlavours(tub, [a.name]).shops.length - inFlavours(tub, [b.name]).shops.length,
+  )[0];
+  const { shops } = inFlavours(tub, [fewest.name]);
+  await page.getByRole("combobox", { name: "Flavour" }).click();
+  await page.getByRole("option", { name: fewest.name }).first().click();
+  await expect(page.getByRole("heading", { name: `with ${fewest.name}` })).toHaveText(
+    `${shops.length} of ${tub.shops.length} shops with ${fewest.name}`,
+  );
+  await expect(page.locator("main table").first().locator('a[target="_blank"]')).toHaveCount(
+    shops.length,
+  );
+});
+
+test("an amount picked on a product page changes what it costs", async ({ page }) => {
+  await open(page, `./p/${tub.key}`);
+  const amounts = page.getByRole("group", { name: "Amount" }).getByRole("button");
+  const price = page.locator("main .type-verdict");
+  const first = await amounts
+    .first()
+    .click()
+    .then(() => price.innerText());
+  await amounts.last().click();
+  await expect(price).not.toHaveText(first);
+});
+
+for (const view of ["list", "grid"]) {
+  test(`going back returns to the same place in the ${view}`, async ({ page }) => {
+    await open(page, `./?cat=vitamins&view=${view}`);
+    const scrolled = (): Promise<number> => page.evaluate(() => scrollY);
+    await page.evaluate(() => scrollTo(0, 4000));
+    await page.waitForTimeout(500);
+    const before = await scrolled();
+    expect(Math.abs(before - 4000), "the page stays where it was scrolled to").toBeLessThan(400);
+
+    const href = await page.evaluate(() => {
+      const links = [...document.querySelectorAll('main a[href*="/p/"][title]')];
+      const seen = links.find((link) => {
+        const { top } = link.getBoundingClientRect();
+        return top > innerHeight / 3 && top < innerHeight;
+      });
+      return seen?.getAttribute("href");
+    });
+    const link = page.locator(`main a[title][href="${href}"]`);
+    await link.click();
+    await expect(page).toHaveURL(/\/p\//);
+    await page.getByRole("link", { name: "Back to list" }).click();
+    await expect(link).toBeInViewport();
+    await page.waitForTimeout(500);
+    expect(Math.abs((await scrolled()) - before)).toBeLessThan(100);
+  });
+}
+
+test("a search stays when the category changes and says where else it matches", async ({
+  page,
+}) => {
+  await open(page, "./");
+  await page.getByRole("searchbox").first().fill("creatine");
+  await expect(page.getByRole("button", { name: /in all categories/ })).toBeVisible();
+  await page
+    .getByRole("link", { name: /^Creatine/ })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/q=creatine/);
+  await expect(page.getByRole("searchbox").first()).toHaveValue("creatine");
+  expect(await productCount(page)).toBeGreaterThan(0);
+});
+
+test("the bundles list filters and opens a bundle", async ({ page }) => {
+  await open(page, "./b?contains=creatine");
+  const links = page.locator('main a[href*="/b/"]');
+  await expect(links.first()).toBeVisible();
+  await links.first().click();
+  await expect(page).toHaveURL(/\/b\/.+/);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  expect(catalogue.bundles.length).toBeGreaterThan(0);
+});

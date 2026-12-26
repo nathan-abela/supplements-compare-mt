@@ -13,6 +13,7 @@
     "check": "vp check",
     "fix": "vp check --fix",
     "test": "vp test",
+    "check:ui": "playwright test",
     "clean": "node -e \"for (const path of ['node_modules', 'dist', '.tanstack', 'coverage', 'test-results', 'playwright-report']) fs.rmSync(path, { recursive: true, force: true, maxRetries: 5 })\"",
     "crawl": "node crawler/run.ts crawl",
     "normalise": "node crawler/run.ts normalise",
@@ -37,6 +38,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@types/node": "^22.10.2",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
