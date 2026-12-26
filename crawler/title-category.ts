@@ -7,9 +7,11 @@ const JAM =
 /**
  * Gainers, which are mostly carbs, by the names shops sell them under. Some
  * shops label them and some file them with their proteins, so the name decides.
+ * XXL's Advanced Post Workout is one by what its page states: 42g of carbs to
+ * 19g of protein in a 70g serving.
  */
 const MASS_GAINER =
-  /\bmass\b|\bgainer\b|\bgain ?bolic\b|\bincredi ?bulk\b|\bmuscle (?:fuel|on)\b|\bbody ?builder\b|\bjumbo\b|\bvolumass\b|\bmyomax\b|\bbeef muscle\b/;
+  /\bmass\b|\bgainer\b|\bgain ?bolic\b|\bincredi ?bulk\b|\bmuscle (?:fuel|on)\b|\bbody ?builder\b|\bjumbo\b|\bvolumass\b|\bmyomax\b|\bbeef muscle\b|\badvanced post.?workout\b/;
 
 /** Titles that say more than the label of the shop, since shops file these products differently. */
 const OVERRIDES: [pattern: RegExp, rule: Rule][] = [

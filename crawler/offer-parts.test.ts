@@ -130,6 +130,7 @@ describe("assemble", () => {
     const { snapshot } = assemble(shop, "2026-12-24", [
       product("AN Critical Mass Original Banana 6Kg", "protein"),
       product("JUMBO HARDCORE! 3.06kg", "protein"),
+      product("Advanced Post Workout - 1050 gram", "protein"),
       product("AN Critical Whey Banana 2Kg", "protein"),
       product("Super Mass Gainer Protein Bar", "bars-snacks"),
     ]);
@@ -139,6 +140,7 @@ describe("assemble", () => {
     expect(categories).toEqual({
       "AN Critical Mass Original Banana 6Kg": "mass-gainers",
       "JUMBO HARDCORE! 3.06kg": "mass-gainers",
+      "Advanced Post Workout - 1050 gram": "mass-gainers",
       "AN Critical Whey Banana 2Kg": "protein",
       "Super Mass Gainer Protein Bar": "bars-snacks",
     });
