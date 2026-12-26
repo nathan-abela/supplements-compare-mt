@@ -1,5 +1,6 @@
 import { borrowSizes } from "./borrow-sizes.ts";
 import type { CategoryId } from "./categories.ts";
+import { flavourKey, flavourName } from "./flavours.ts";
 import { isOnImageNetwork, thumbnailUrl } from "./images.ts";
 import type { Bundle, Offer, ShopSnapshot } from "./offer-schema.ts";
 import { listingKey, SHOP_IDS, SHOPS_ALWAYS_REDUCED } from "./shops.ts";
@@ -263,24 +264,20 @@ function nameSlug(offer: Offer, key: string): string | null {
   return key.slice(brand.length, key.length - size.length) || null;
 }
 
-/** What the spellings of one flavour share, ex. "Cookies & Cream" and "Cookies Cream". */
-function flavourKey(name: string): string {
-  return name
-    .toLowerCase()
-    .replace(/&|\b(?:and|n)\b/g, "")
-    .replace(/[^\p{L}\p{N}]+/gu, "");
-}
-
 /**
  * What one shop asks for each flavour it names, at the cheapest listing that
  * sells it, a buyable one first. A listing that names no flavour adds nothing.
  */
-function flavourPricesOf(listings: Offer[], flavours: string[]): FlavourPrice[] {
-  const names = new Map(flavours.map((name) => [flavourKey(name), name]));
+function flavourPricesOf(
+  listings: Offer[],
+  flavours: string[],
+  productKey: string,
+): FlavourPrice[] {
+  const names = new Map(flavours.map((name) => [flavourKey(name, productKey), name]));
   const cheapest = new Map<string, FlavourPrice>();
   for (const { url, priceCents, flavours: sold } of listings) {
     for (const flavour of sold) {
-      const key = flavourKey(flavour.name);
+      const key = flavourKey(flavour.name, productKey);
       const price = {
         name: names.get(key) ?? flavour.name,
         priceCents: flavour.priceCents ?? priceCents,
@@ -297,14 +294,14 @@ function flavourPricesOf(listings: Offer[], flavours: string[]): FlavourPrice[] 
 }
 
 /** @param flavours the product's flavours, which give each one its spelling */
-function toShopPrices(offers: Offer[], flavours: string[]): ShopPrice[] {
+function toShopPrices(offers: Offer[], flavours: string[], productKey: string): ShopPrice[] {
   const perShop = Map.groupBy(offers, (offer) => offer.shop);
   return [...perShop.values()]
     .map((listings) => {
       const [cheapest] = listings.toSorted(byStockThenPrice);
       const { id, shop, url, priceCents, inStock } = cheapest;
       const compareAtCents = SHOPS_ALWAYS_REDUCED.has(shop) ? null : cheapest.compareAtCents;
-      const otherFlavours = flavourPricesOf(listings, flavours).filter(
+      const otherFlavours = flavourPricesOf(listings, flavours, productKey).filter(
         (flavour) => flavour.priceCents !== priceCents,
       );
       return {
@@ -321,23 +318,11 @@ function toShopPrices(offers: Offer[], flavours: string[]): ShopPrice[] {
     .sort(byStockThenPrice);
 }
 
-/**
- * Each flavour once, in alphabetical order. Of several spellings, the one
- * with "&" wins, since a flavour read from a title has lost it, then the one
- * most listings use.
- */
-function flavoursOf(offers: Offer[]): string[] {
+/** Each flavour once, in alphabetical order. */
+function flavoursOf(offers: Offer[], productKey: string): string[] {
   const names = offers.flatMap((offer) => offer.flavours.map((flavour) => flavour.name));
-  const spellings = Map.groupBy(names, flavourKey);
-  return [...spellings.values()]
-    .map((written) => {
-      const uses = Map.groupBy(written, (name) => name);
-      const rank = (name: string): number =>
-        (name.includes("&") ? written.length : 0) + (uses.get(name)?.length ?? 0);
-      return [...uses.keys()].sort(
-        (a, b) => rank(b) - rank(a) || b.length - a.length || a.localeCompare(b),
-      )[0];
-    })
+  return [...Map.groupBy(names, (name) => flavourKey(name, productKey)).values()]
+    .map((written) => flavourName(written, productKey))
     .sort((a, b) => a.localeCompare(b));
 }
 
@@ -346,11 +331,15 @@ function flavoursOf(offers: Offer[]): string[] {
  * Only a platform's image network is used: a product page shows a row of
  * these, and that row is not worth a request each to a shop's own server.
  */
-function flavourPicturesOf(offers: Offer[], flavours: string[]): Record<string, string> | null {
-  const names = new Map(flavours.map((name) => [flavourKey(name), name]));
+function flavourPicturesOf(
+  offers: Offer[],
+  flavours: string[],
+  productKey: string,
+): Record<string, string> | null {
+  const names = new Map(flavours.map((name) => [flavourKey(name, productKey), name]));
   const pictures: Record<string, string> = {};
   for (const { flavours: sold, imageUrl } of offers) {
-    const name = sold.length === 1 ? names.get(flavourKey(sold[0].name)) : undefined;
+    const name = sold.length === 1 ? names.get(flavourKey(sold[0].name, productKey)) : undefined;
     if (name && imageUrl && isOnImageNetwork(imageUrl)) pictures[name] ??= imageUrl;
   }
   return new Set(Object.values(pictures)).size > 1 ? pictures : null;
@@ -375,8 +364,8 @@ function toProduct(
   const [first] = offers;
   const slug = nameSlug(first, key);
   const titles = familyTitles.length > 0 ? familyTitles : offers.map((offer) => offer.title);
-  const flavours = flavoursOf(offers);
-  const soldOutFlavours = flavourPricesOf(offers, flavours)
+  const flavours = flavoursOf(offers, key);
+  const soldOutFlavours = flavourPricesOf(offers, flavours, key)
     .filter((flavour) => !flavour.inStock)
     .map((flavour) => flavour.name);
   const name = slug ? displayName(slug, titles, elsewhere) : first.title.trim();
@@ -395,7 +384,7 @@ function toProduct(
     ...(soldOutFlavours.length > 0 && { soldOutFlavours }),
     ...(titleWords && { titleWords }),
     imageUrl: pictureOf(offers),
-    shops: toShopPrices(offers, flavours),
+    shops: toShopPrices(offers, flavours, key),
     offerCount: offers.length,
   };
 }
@@ -422,7 +411,7 @@ function listingsByProduct(snapshots: ShopSnapshot[]): Map<string, Offer[]> {
 export function buildFlavourPictures(snapshots: ShopSnapshot[]): FlavourPicturesByProduct {
   const byProduct: FlavourPicturesByProduct = {};
   for (const [key, offers] of listingsByProduct(snapshots)) {
-    const pictures = flavourPicturesOf(offers, flavoursOf(offers));
+    const pictures = flavourPicturesOf(offers, flavoursOf(offers, key), key);
     if (pictures) byProduct[key] = pictures;
   }
   return byProduct;

@@ -63,7 +63,7 @@ describe("a shop's flavours at another price", () => {
       }),
     ]);
     expect(shop.otherFlavours?.map(({ name, priceCents }) => [name, priceCents])).toEqual([
-      ["Strawberry", 8200],
+      ["Strawberry Milkshake", 8200],
       ["Cola", 6990],
     ]);
   });
@@ -207,8 +207,8 @@ describe("buildCatalogue on flavours", () => {
       flavoured("Banana", null, 6500),
     );
     expect(pictures).toEqual({
-      Chocolate: `${CDN}/chocolate.jpg`,
-      Vanilla: `${CDN}/vanilla.jpg`,
+      "Chocolate Milkshake": `${CDN}/chocolate.jpg`,
+      "Vanilla Ice Cream": `${CDN}/vanilla.jpg`,
     });
   });
 
@@ -271,7 +271,7 @@ describe("buildCatalogue", () => {
     expect(whey).toMatchObject({
       brand: "Applied Nutrition",
       name: "Critical Whey",
-      flavours: ["Chocolate", "Vanilla"],
+      flavours: ["Chocolate Milkshake", "Vanilla Ice Cream"],
       offerCount: 4,
     });
   });

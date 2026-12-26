@@ -9,6 +9,7 @@ import { bundlesWith, priceBundles, searchBundles } from "./bundles.ts";
 import { buildCatalogue } from "./catalogue.ts";
 import type { Product } from "./catalogue.ts";
 import { CATEGORIES } from "./categories.ts";
+import { flavourKey } from "./flavours.ts";
 import type { ShopSnapshot } from "./offer-schema.ts";
 import { lowestCostKey, rankedFamily, sortRows, toRows } from "./product-list.ts";
 import { sizesOf } from "./product-page.ts";
@@ -141,5 +142,21 @@ describe("trusting the lowest price", () => {
     for (const { flavours, soldOutFlavours = [] } of products) {
       expect(flavours).toEqual(expect.arrayContaining(soldOutFlavours));
     }
+  });
+
+  it("keeps two flavours apart when one shop sells both", () => {
+    const seen = new Map<string, { id: string; asWritten: string }>();
+    const merged: string[] = [];
+    for (const { id, shop, flavours } of snapshots.flatMap(({ offers }) => offers)) {
+      const key = catalogue.productKeys[id];
+      for (const { name } of flavours) {
+        const flavour = `${shop} ${key} ${flavourKey(name, key)}`;
+        const asWritten = flavourKey(name, "");
+        const known = seen.get(flavour);
+        if (known && known.asWritten !== asWritten) merged.push(`${known.id} and ${id}: ${name}`);
+        seen.set(flavour, { id, asWritten });
+      }
+    }
+    expect(merged).toEqual([]);
   });
 });
