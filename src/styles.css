@@ -62,11 +62,17 @@
   --radius-4xl: 9999px;
 
   --breakpoint-pinned: 68.75rem;
-  --breakpoint-ultra: 150rem;
+  --breakpoint-ultra: 116rem;
+  /* The filters leave the sidebar for a column of their own. */
+  --breakpoint-wide: 137.5rem;
 
-  /* The page's whole width: the sidebar, the gutters and a main column of 1308px, or 2072px once the screen fits it. */
+  /*
+   * The page's whole width: the 264px sidebar, 64px of gutters, from `wide` the 320px filter column,
+   * and a list of at most 1308px, then 1512px, then 1616px.
+   */
   --container-frame: 102.25rem;
-  --container-frame-ultra: 150rem;
+  --container-frame-ultra: 115rem;
+  --container-frame-wide: 141.5rem;
 }
 
 @theme inline {

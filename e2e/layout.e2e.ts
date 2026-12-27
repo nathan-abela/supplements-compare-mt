@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test";
 import { catalogue, expect, open, productWithMost, test } from "./site.ts";
 
 const WIDTHS = {
-  desktop: [768, 1024, 1100, 1280, 1440, 1920, 2400, 3000, 3840],
+  desktop: [768, 1024, 1100, 1280, 1440, 1856, 1920, 2199, 2200, 3000, 3840],
   phone: [320, 375, 430, 768, 1024],
 };
 

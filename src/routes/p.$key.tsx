@@ -206,7 +206,7 @@ function ProductView({
     const keys = sizesOf(catalogue.products, product).map(({ key }) => key);
     return bundlesWith(priceBundles(catalogue), new Set([product.key, ...keys]));
   }, [catalogue, product]);
-  const isUltra = useMediaQuery("(min-width: 150rem)");
+  const isWide = useMediaQuery("(min-width: 137.5rem)");
   const update = (changes: Partial<ProductSearch>): void => {
     void navigate({
       search: (previous) => ({ ...previous, ...changes }),
@@ -218,7 +218,7 @@ function ProductView({
   return (
     <div className="max-w-190 pt-2 min-[1400px]:max-w-none">
       <BackLink product={product} />
-      <div className="mt-2 grid gap-x-14 gap-y-10 min-[1400px]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] ultra:grid-cols-[minmax(0,10fr)_minmax(0,11fr)_minmax(0,11fr)]">
+      <div className="mt-2 grid gap-x-14 gap-y-10 min-[1400px]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] ultra:grid-cols-2 wide:grid-cols-[minmax(0,10fr)_minmax(0,11fr)_minmax(0,11fr)]">
         <ProductSummary
           key={product.key}
           product={priced}
@@ -231,7 +231,7 @@ function ProductView({
           onAmount={(next) => update({ amount: amountValue(next, family) })}
           onFlavour={(next) => update({ flavour: next === null ? undefined : slugify(next) })}
         />
-        <div className="flex flex-col gap-10 ultra:contents">
+        <div className="flex flex-col gap-10 wide:contents">
           <ShopsTable
             product={product}
             rows={shops}
@@ -258,11 +258,11 @@ function ProductView({
             )}
           </div>
           {bundles.length > 0 && (
-            <section className="ultra:col-span-full">
+            <section className="wide:col-span-full">
               <h2 className="pb-2 type-name font-bold">
                 In {bundles.length} {bundles.length === 1 ? "bundle" : "bundles"}
               </h2>
-              <BundleTable bundles={bundles} compact={!isUltra} />
+              <BundleTable bundles={bundles} compact={!isWide} />
             </section>
           )}
         </div>

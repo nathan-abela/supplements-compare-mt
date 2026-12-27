@@ -36,8 +36,11 @@ import type { UnitFamily } from "#/lib/model/units";
 const SEPARATOR = "\u00a0·\u00a0";
 /** The same before a long text, which may start a new line. */
 const BREAKING_SEPARATOR = "\u00a0· ";
-/** How many shops a very wide screen lists beside the cheapest one. The product page lists them all. */
-const OTHER_SHOPS_SHOWN = 4;
+/**
+ * How many shops a very wide screen lists beside the cheapest one. Few products have more, and a list without
+ * the amount columns has room for another. The product page lists them all.
+ */
+const OTHER_SHOPS_SHOWN = { ranked: 2, unranked: 3 };
 const ROW_HEIGHT = { desktop: 64, phone: 80 };
 /**
  * Below the desktop width the table's parts become blocks and each row a flex
@@ -121,7 +124,7 @@ const ProductRow = memo(function ProductRow({
           <div className="min-w-0 flex-1">
             <div className="flex items-baseline gap-1.5">
               {product.brand && (
-                <span className="shrink-0 type-meta text-muted-foreground max-2xl:hidden">
+                <span className="shrink-0 type-meta text-muted-foreground max-2xl:hidden wide:hidden">
                   {product.brand}
                 </span>
               )}
@@ -130,7 +133,7 @@ const ProductRow = memo(function ProductRow({
                 amount={amountValue(amount, family)}
                 origin="list"
                 className={cn(
-                  "type-name outline-none max-2xl:line-clamp-2 max-2xl:[overflow-wrap:anywhere] 2xl:truncate after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset",
+                  "type-name outline-none max-2xl:line-clamp-2 max-2xl:[overflow-wrap:anywhere] 2xl:max-ultra:truncate ultra:line-clamp-2 after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset",
                   out && "text-muted-foreground",
                 )}
                 title={product.name}
@@ -160,6 +163,10 @@ const ProductRow = memo(function ProductRow({
         </div>
       </TableCell>
 
+      <TableCell className="hidden truncate py-0 pr-0 pl-4 text-muted-foreground wide:table-cell">
+        {product.brand}
+      </TableCell>
+
       <TableCell
         className={cn(
           "py-0 pr-0 pl-4 text-muted-foreground",
@@ -176,7 +183,7 @@ const ProductRow = memo(function ProductRow({
 
       {family && (
         <TableCell className="py-0 pr-0 pl-4 text-right text-muted-foreground max-md:hidden @max-4xl:py-2">
-          <div className="flex items-center justify-end gap-2">
+          <div className="flex items-center justify-end gap-2 ultra:flex-col-reverse ultra:items-end ultra:gap-0">
             <WasPrice price={best} />
             <span className={cn(!plan && "font-semibold text-foreground")}>
               {formatEuro(best.priceCents)}
@@ -257,22 +264,24 @@ const ProductRow = memo(function ProductRow({
       </TableCell>
 
       <TableCell className="hidden py-0 pr-0 pl-8 ultra:table-cell">
-        <div className="grid grid-cols-4 gap-x-4">
-          {others.slice(0, OTHER_SHOPS_SHOWN).map((price) => (
-            <a
-              key={price.shop}
-              href={price.url}
-              target="_blank"
-              rel="noreferrer"
-              className="relative min-w-0 rounded-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <span className="block truncate type-meta">{shopById(price.shop).name}</span>
-              <span className="block truncate">
-                {formatEuro(costAt(price))}
-                {!price.inStock && <span className="type-meta">{SEPARATOR}Out of stock</span>}
-              </span>
-            </a>
-          ))}
+        <div className={cn("grid gap-x-4", family ? "grid-cols-2" : "grid-cols-3")}>
+          {others
+            .slice(0, family ? OTHER_SHOPS_SHOWN.ranked : OTHER_SHOPS_SHOWN.unranked)
+            .map((price) => (
+              <a
+                key={price.shop}
+                href={price.url}
+                target="_blank"
+                rel="noreferrer"
+                className="relative min-w-0 rounded-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <span className="block truncate type-meta">{shopById(price.shop).name}</span>
+                <span className="block truncate">
+                  {formatEuro(costAt(price))}
+                  {!price.inStock && <span className="type-meta">{SEPARATOR}Out of stock</span>}
+                </span>
+              </a>
+            ))}
         </div>
       </TableCell>
     </TableRow>
@@ -294,7 +303,8 @@ interface ProductTableProps {
  * The results as a table, one product and pack size per row. Only rows near the
  * viewport are rendered. Its columns follow the table's own width, since the
  * sidebar takes its share of the screen: short of room, the unit price moves
- * under the pack price.
+ * under the pack price. On a very wide screen the name stops at the room it needs,
+ * the other shops take what is left, and beside the filter column the brand gets a column.
  */
 export function ProductTable({
   rows,
@@ -320,7 +330,14 @@ export function ProductTable({
       <Table className={cn("table-fixed", PHONE_BLOCK)}>
         <TableHeader className="max-md:hidden">
           <TableRow className="hover:bg-transparent">
-            <SortHead label="Product" sortKey="name" sort={sort} onSort={onSort} className={head} />
+            <SortHead
+              label="Product"
+              sortKey="name"
+              sort={sort}
+              onSort={onSort}
+              className={cn(head, "ultra:w-128 wide:w-112")}
+            />
+            <TableHead className={cn(head, "hidden w-36 pl-4 wide:table-cell")}>Brand</TableHead>
             <TableHead
               className={cn(head, "w-43 pl-4", family ? "max-2xl:hidden" : "max-md:hidden")}
             >
@@ -334,7 +351,7 @@ export function ProductTable({
                   sort={sort}
                   onSort={onSort}
                   align="end"
-                  className={cn(head, "w-50 pl-4 max-2xl:@4xl:w-60")}
+                  className={cn(head, "w-50 pl-4 max-2xl:@4xl:w-60 ultra:w-32")}
                 />
                 <SortHead
                   label={`Per ${AMOUNT_PRESETS[family].unitLabel}`}
@@ -350,7 +367,7 @@ export function ProductTable({
                   sort={sort}
                   onSort={onSort}
                   align="end"
-                  className={cn(head, "w-46 pr-3 2xl:w-50")}
+                  className={cn(head, "w-46 pr-3 2xl:w-50 wide:w-44")}
                 />
               </>
             ) : (
@@ -364,9 +381,7 @@ export function ProductTable({
               />
             )}
             <TableHead className={cn(head, "w-12")} />
-            <TableHead className={cn(head, "hidden w-168 pl-8 ultra:table-cell")}>
-              Other shops
-            </TableHead>
+            <TableHead className={cn(head, "hidden pl-8 ultra:table-cell")}>Other shops</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody ref={ref} className={PHONE_BLOCK}>

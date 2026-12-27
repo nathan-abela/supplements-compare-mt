@@ -101,6 +101,7 @@ function ListPending(): React.ReactNode {
       categories={categoryEntries()}
       current={isClient ? cat : null}
       search={<SearchField value="" />}
+      filters={<FilterPanel />}
     >
       <div aria-hidden="true">
         <div className="flex h-17 items-center">

@@ -66,6 +66,7 @@ function BundlesPending(): React.ReactNode {
       categories={categoryEntries()}
       current={BUNDLES}
       search={<SearchField label={SEARCH_LABEL} value="" />}
+      filters={<FilterPanel />}
     >
       <div aria-hidden="true">
         <div className="flex h-17 items-center justify-between">

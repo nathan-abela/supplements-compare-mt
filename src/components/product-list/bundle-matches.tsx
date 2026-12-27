@@ -15,7 +15,7 @@ interface BundleMatchesProps {
 /** The bundles that hold the listed products, above those products. */
 export function BundleMatches({ matches }: BundleMatchesProps): React.ReactNode {
   const [showsAll, setShowsAll] = useState(false);
-  const isUltra = useMediaQuery("(min-width: 150rem)");
+  const isWide = useMediaQuery("(min-width: 137.5rem)");
   const isPhone = useMediaQuery("(max-width: 47.99rem)");
   const limit = isPhone ? BUNDLES_SHOWN.phone : BUNDLES_SHOWN.desktop;
   const shown = showsAll ? matches : matches.slice(0, limit);
@@ -27,7 +27,7 @@ export function BundleMatches({ matches }: BundleMatchesProps): React.ReactNode 
       </h2>
       <BundleTable
         bundles={shown.map(({ priced }) => priced)}
-        compact={!isUltra}
+        compact={!isWide}
         matched={new Map(shown.map(({ priced, item }) => [priced.bundle.id, item]))}
       />
       {matches.length > limit && (

@@ -42,9 +42,10 @@ const BACK =
   "-ml-1 inline-flex h-9 items-center gap-1 rounded-sm font-medium text-link outline-none focus-visible:ring-2 focus-visible:ring-ring touch:h-11";
 const LAYOUT =
   "mt-4 grid grid-cols-[minmax(0,1fr)] items-start gap-x-10 gap-y-8 pinned:grid-cols-[minmax(0,1fr)_22.5rem]";
-/** With related bundles to show, a very wide screen gives them a column of their own. */
+/** With related bundles to show, a wide screen gives them a column of their own. */
 const WIDE = {
-  layout: "ultra:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_22.5rem]",
+  layout:
+    "ultra:grid-cols-[minmax(0,6fr)_minmax(0,5fr)_22.5rem] wide:grid-cols-[minmax(0,3fr)_minmax(0,4fr)_22.5rem]",
   column: "ultra:contents",
 };
 

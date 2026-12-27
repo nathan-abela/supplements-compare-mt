@@ -28,7 +28,7 @@ const HEAD = "h-9 px-0 type-meta font-normal text-muted-foreground";
 /** How many items the contents column lists before it counts the rest. */
 const LISTED_ITEMS = 4;
 /** An item, its single price and the shop that asks less. */
-const CONTENTS_LINE = "grid grid-cols-[minmax(0,1fr)_4.5rem_13rem] gap-x-3";
+const CONTENTS_LINE = "grid grid-cols-[minmax(0,18rem)_4.5rem_11rem] gap-x-3";
 
 interface BundleTableProps {
   /** In the order to show them. */
@@ -78,14 +78,17 @@ export function BundleTable({
         <TableHeader className="tight:hidden">
           <TableRow className="hover:bg-transparent">
             {sorting ? (
-              <SortHead label="Bundle" sortKey="name" {...sorting} className={HEAD} />
+              <SortHead
+                label="Bundle"
+                sortKey="name"
+                {...sorting}
+                className={cn(HEAD, !compact && "wide:w-140")}
+              />
             ) : (
-              <TableHead className={HEAD}>Bundle</TableHead>
+              <TableHead className={cn(HEAD, !compact && "wide:w-140")}>Bundle</TableHead>
             )}
             {!compact && (
-              <TableHead className={cn(HEAD, "hidden w-176 pl-8 ultra:table-cell")}>
-                Contents
-              </TableHead>
+              <TableHead className={cn(HEAD, "hidden pl-8 wide:table-cell")}>Contents</TableHead>
             )}
             {!compact &&
               (sorting ? (
@@ -170,7 +173,7 @@ export function BundleTable({
                           )}
                         </span>
                         {note && (
-                          <span className={cn("tight:line-clamp-2", !compact && "ultra:hidden")}>
+                          <span className={cn("tight:line-clamp-2", !compact && "wide:hidden")}>
                             <span className="tight:hidden"> · </span>
                             {note}
                           </span>
@@ -180,7 +183,7 @@ export function BundleTable({
                   </div>
                 </TableCell>
                 {!compact && (
-                  <TableCell className="hidden py-2 pr-0 pl-8 type-meta text-muted-foreground ultra:table-cell">
+                  <TableCell className="hidden py-2 pr-0 pl-8 type-meta text-muted-foreground wide:table-cell">
                     {lines.length === 0 && "-"}
                     {lines.slice(0, LISTED_ITEMS).map((line) => (
                       <div key={line.label} className={CONTENTS_LINE}>
