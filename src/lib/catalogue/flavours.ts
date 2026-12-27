@@ -84,12 +84,16 @@ const PACK_FLAVOURS: Record<string, Record<string, string[]>> = {
     "Chocolate Hazelnut": ["Chocolate Hazelnut (Choco Bueno)"],
   },
   "applied-nutrition-liquid-l-carnitine-3000": { "Slush Puppie Blue Raspberry": ["Slush"] },
+  "applied-nutrition-magnesium-effervescent-tablets": { Lemon: ["Lemon & Lime"] },
   "applied-nutrition-micellar-casein-protein": {
     "Chocolate Cream": ["Chocolate"],
     "Strawberry Cream": ["Strawberry"],
     "Vanilla Cream": ["Vanilla"],
   },
-  "applied-nutrition-protein": { "White Chocolate Pistachio": ["Pistachio"] },
+  "applied-nutrition-protein": {
+    "Choco Hazelnut": ["Cookie Dough Chocolate Hazelnut"],
+    "White Chocolate Pistachio": ["Pistachio"],
+  },
   "applied-nutrition-pump-3g-preworkout": { "Rainbow Unicorn": ["Rainbow"] },
   "applied-nutrition-shred-x": { "Sour Gummy Bear": ["Sour Gummy"] },
   "applied-nutrition-tri-magnesium": { "Lemon & Lime": ["Lemon"] },

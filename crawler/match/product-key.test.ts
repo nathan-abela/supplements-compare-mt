@@ -230,6 +230,25 @@ describe("identifyProduct", () => {
     ).toBe("leap-nutrition-cre-ahead-1kg");
   });
 
+  it("reads the flavour out of a name that an alias stands for", () => {
+    const read = (title: string, over: Partial<ProductSource>): object | null =>
+      identifyProduct(source(title, over));
+    const tablets = { form: "tablets" as const, packSize: capsules(20) };
+    expect(read("AN Hydration Tablets Berry 20Tabs", tablets)).toMatchObject({
+      key: "applied-nutrition-hydration-electrolyte-tablets-20-count",
+      flavour: "Berry",
+    });
+    const cups = { brand: "Nano Supps", category: "bars-snacks" as const, packSize: grams(42) };
+    expect(read("Nano Supps Protein Cups Peanut Butter 42g", cups)).toMatchObject({
+      name: "protein cups",
+      flavour: "Peanut Butter",
+    });
+    expect(read("Nano Supps Protein Cups Salted Caramel 42g", cups)).toMatchObject({
+      name: "protein cups",
+      flavour: "Salted Caramel",
+    });
+  });
+
   it("brings together names that shops write differently", () => {
     const pills = (brand: string): Partial<ProductSource> => ({
       brand,

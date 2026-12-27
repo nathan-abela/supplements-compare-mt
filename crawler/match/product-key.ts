@@ -3,6 +3,7 @@ import { BARE_COUNT } from "../../src/lib/model/pack-size.ts";
 import { packSizeSlug } from "../../src/lib/model/units.ts";
 import type { PackSize } from "../../src/lib/model/units.ts";
 import { NAME_ALIASES } from "./aliases.ts";
+import type { FlavouredName } from "./aliases.ts";
 import { brandPrefixLength, resolveBrand } from "./brands.ts";
 import type { Brand } from "./brands.ts";
 import { slugify } from "../../src/lib/slug.ts";
@@ -180,15 +181,20 @@ function titleCase(words: string[]): string {
 }
 
 /**
- * The name an alias gives, if any. An alias can be tied to one pack size or
- * one unit family, ex. "abe @drinks", for a name that means two products.
+ * The name an alias gives, if any, with the flavour it stands for. An alias can
+ * be tied to one pack size or one unit family, ex. "abe @drinks", for a name
+ * that means two products.
  */
-function resolveAlias(brand: Brand, written: string, packSize: PackSize | null): string {
-  const aliases = NAME_ALIASES[brand.slug];
-  if (!aliases) return written;
+function resolveAlias(
+  brand: Brand,
+  written: string,
+  packSize: PackSize | null,
+): { name: string; flavour: FlavouredName["flavour"] | null } {
+  const aliases = NAME_ALIASES[brand.slug] ?? {};
   const scopes = packSize ? [packSizeSlug(packSize), packSize.family] : ["unsized"];
   const scoped = scopes.map((scope) => aliases[`${written} @${scope}`]).find(Boolean);
-  return scoped ?? aliases[written] ?? written;
+  const alias = scoped ?? aliases[written] ?? written;
+  return typeof alias === "string" ? { name: alias, flavour: null } : alias;
 }
 
 /**
@@ -208,12 +214,12 @@ export function identifyProduct(source: ProductSource): ProductIdentity | null {
   if (!written) return null;
   const flavour = withoutTrailingJoiners(split.flavour);
 
-  const name = resolveAlias(brand, written, source.packSize);
+  const { name, flavour: aliasFlavour } = resolveAlias(brand, written, source.packSize);
   const size = source.packSize ? packSizeSlug(source.packSize) : "";
   return {
     key: [brand.slug, slugify(name), size].filter(Boolean).join("-"),
     brand: brand.name,
     name,
-    flavour: hasName && flavour.length > 0 ? titleCase(flavour) : null,
+    flavour: hasName && flavour.length > 0 ? titleCase(flavour) : aliasFlavour,
   };
 }
