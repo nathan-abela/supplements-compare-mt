@@ -3,6 +3,7 @@ import { cn } from "cn";
 import { useState } from "react";
 
 import { AmountControl } from "#/components/amount-control";
+import { FavouriteButton } from "#/components/favourite";
 import { PackPicture } from "#/components/pack-picture";
 import { PictureZoom } from "#/components/picture-zoom";
 import { WasPrice } from "#/components/product-list/price-parts";
@@ -124,16 +125,19 @@ export function ProductSummary({
   return (
     <section className="flex min-w-0 gap-7 max-md:flex-col max-md:gap-5">
       <div className="flex w-50 shrink-0 flex-col gap-2 max-md:w-full max-md:items-center">
-        <PictureZoom picture={picture} shownAt={PICTURE_SIZE} className="rounded-xl">
-          <PackPicture
-            key={picture.imageUrl}
-            product={picture}
-            size={PICTURE_SIZE}
-            placeholderSize={shown ? FLAVOUR_SIZE : undefined}
-            dimmed={!price.inStock}
-            className="rounded-xl"
-          />
-        </PictureZoom>
+        <div className="relative">
+          <PictureZoom picture={picture} shownAt={PICTURE_SIZE} className="rounded-xl">
+            <PackPicture
+              key={picture.imageUrl}
+              product={picture}
+              size={PICTURE_SIZE}
+              placeholderSize={shown ? FLAVOUR_SIZE : undefined}
+              dimmed={!price.inStock}
+              className="rounded-xl"
+            />
+          </PictureZoom>
+          <FavouriteButton productKey={product.key} />
+        </div>
         {pictures && (
           <FlavourPictures
             product={product}

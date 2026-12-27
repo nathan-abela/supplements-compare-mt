@@ -15,7 +15,7 @@ import { ListToolbar } from "#/components/product-list/list-toolbar";
 import { ProductGrid } from "#/components/product-list/product-grid";
 import { ProductTable } from "#/components/product-list/product-table";
 import { SearchField } from "#/components/search-field";
-import { ALL_LABEL, categoryEntries, Shell } from "#/components/shell";
+import { ALL_LABEL, FAVOURITES_LABEL, Shell, useCategoryEntries } from "#/components/shell";
 import { SiteFooter } from "#/components/site-footer";
 import { Button } from "#/components/ui/button";
 import {
@@ -26,6 +26,7 @@ import {
   EmptyTitle,
 } from "#/components/ui/empty";
 import { Skeleton } from "#/components/ui/skeleton";
+import { useFavourites } from "#/hooks/use-favourites";
 import { useIsClient } from "#/hooks/use-is-client";
 import { useMediaQuery } from "#/hooks/use-media-query";
 import { presetsIn } from "#/lib/products/amount";
@@ -47,6 +48,7 @@ import {
   ALL_CATEGORIES,
   amountValue,
   DEFAULT_CATEGORY,
+  FAVOURITES,
   filtersFromSearch,
   filtersToSearch,
   ListSearchSchema,
@@ -59,6 +61,7 @@ import {
   foldSizes,
   lowestCostKey,
   productsByLink,
+  rowKey,
   sortRows,
   toRows,
 } from "#/lib/products/product-list";
@@ -96,9 +99,10 @@ const PENDING_ROWS = Array.from({ length: 12 }, (_, index) => index);
 function ListPending(): React.ReactNode {
   const { cat } = Route.useSearch();
   const isClient = useIsClient();
+  const categories = useCategoryEntries();
   return (
     <Shell
-      categories={categoryEntries()}
+      categories={categories}
       current={isClient ? cat : null}
       search={<SearchField value="" />}
       filters={<FilterPanel />}
@@ -124,7 +128,18 @@ function ListPending(): React.ReactNode {
 }
 
 /** Lists that mix units, or hold things not bought by the amount, ex. shakers. They lead with the pack price. */
-const UNRANKED: ReadonlySet<string> = new Set([ALL_CATEGORIES, "accessories"]);
+const UNRANKED: ReadonlySet<string> = new Set([ALL_CATEGORIES, FAVOURITES, "accessories"]);
+
+/** The products of one entry of the category menu. */
+function productsIn(
+  products: Product[],
+  cat: ListSearch["cat"],
+  favourites: ReadonlySet<string>,
+): Product[] {
+  if (cat === ALL_CATEGORIES) return products;
+  if (cat === FAVOURITES) return products.filter(({ key }) => favourites.has(key));
+  return products.filter(({ category }) => category === cat);
+}
 
 function brandNamesOf(products: Product[]): Map<string, string> {
   const names = new Map<string, string>();
@@ -148,13 +163,16 @@ function ListPage(): React.ReactNode {
   if (sheetCategory !== null && sheetCategory !== cat) setSheetCategory(null);
   const isPhone = useMediaQuery("(max-width: 47.99rem)");
 
-  const categories = useMemo(() => categoryEntries(catalogue), [catalogue]);
+  const categories = useCategoryEntries(catalogue);
+  const favourites = useFavourites();
+  const favouriteRows = useMemo(
+    () => new Set(productsIn(products, FAVOURITES, favourites).map(rowKey)),
+    [products, favourites],
+  );
   const linked = useMemo(() => (q ? productsByLink(catalogue, q) : null), [catalogue, q]);
   const inCategory = useMemo(
-    () =>
-      linked ??
-      (cat === ALL_CATEGORIES ? products : products.filter((product) => product.category === cat)),
-    [linked, products, cat],
+    () => linked ?? productsIn(products, cat, favourites),
+    [linked, products, cat, favourites],
   );
   const filters = useMemo(
     () => filtersFromSearch({ type, form, shop, brand, size, cost, stock, sale }),
@@ -175,10 +193,8 @@ function ListPage(): React.ReactNode {
     [products, linked, q],
   );
   const searched = useMemo(() => {
-    if (!result) return inCategory;
-    if (cat === ALL_CATEGORIES) return result.products;
-    return result.products.filter((product) => product.category === cat);
-  }, [inCategory, result, cat]);
+    return result ? productsIn(result.products, cat, favourites) : inCategory;
+  }, [inCategory, result, cat, favourites]);
   const facets = useMemo(
     () => filterFacets(searched, filters, family, amount),
     [searched, filters, family, amount],
@@ -233,9 +249,14 @@ function ListPage(): React.ReactNode {
   const clearFilters = (): void => setFilters(NO_FILTERS);
   const linkShop = linked ? shopByUrl(q ?? "") : null;
   const title =
-    linkShop?.name ?? categories.find((category) => category.id === cat)?.label ?? ALL_LABEL;
+    linkShop?.name ??
+    (cat === FAVOURITES
+      ? FAVOURITES_LABEL
+      : (CATEGORIES.find((category) => category.id === cat)?.label ?? ALL_LABEL));
   const found = plural(rows.length, "product");
   const isUnknownLink = linked?.length === 0;
+  const hasNoFavourites = cat === FAVOURITES && inCategory.length === 0;
+  const emptyTitle = hasNoFavourites ? "No favourites yet" : "No products match";
   const linkedBundle = useMemo(
     () => (isUnknownLink && q ? bundleByLink(catalogue.bundles, q) : null),
     [catalogue.bundles, isUnknownLink, q],
@@ -318,16 +339,23 @@ function ListPage(): React.ReactNode {
           amount={amount}
           sort={sort}
           lowestKey={lowestKey}
+          favourites={favouriteRows}
           onSort={(next) => update({ sort: sortValue(next, family) })}
         />
       )}
       {rows.length > 0 && view === "grid" && (
-        <ProductGrid rows={rows} family={family} amount={amount} lowestKey={lowestKey} />
+        <ProductGrid
+          rows={rows}
+          family={family}
+          amount={amount}
+          lowestKey={lowestKey}
+          favourites={favouriteRows}
+        />
       )}
       {rows.length === 0 && (
         <Empty className="py-16 max-md:py-6">
           <EmptyHeader>
-            <EmptyTitle>{isUnknownLink ? "Not in the last check" : "No products match"}</EmptyTitle>
+            <EmptyTitle>{isUnknownLink ? "Not in the last check" : emptyTitle}</EmptyTitle>
             {isUnknownLink && <EmptyDescription>{linkShop?.name}</EmptyDescription>}
           </EmptyHeader>
           <EmptyContent>
@@ -345,7 +373,7 @@ function ListPage(): React.ReactNode {
                 ))}
               </div>
             )}
-            {active.length === 0 && elsewhere.length === 0 && (
+            {active.length === 0 && elsewhere.length === 0 && q && (
               <Button
                 variant="outline"
                 className="touch:h-11 touch:px-4"

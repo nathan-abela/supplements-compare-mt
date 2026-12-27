@@ -35,11 +35,11 @@ const LARGE_AMOUNTS = [4000, 6000];
 /**
  * The amounts to offer in a category.
  *
- * @param category Null, or "all", for products of no one category.
+ * @param category Null, or a list that mixes them, for products of no one category.
  */
 export function presetsIn(
   family: UnitFamily,
-  category: CategoryId | "all" | null,
+  category: CategoryId | "all" | "favourites" | null,
 ): readonly number[] {
   const { presets } = AMOUNT_PRESETS[family];
   return family === "weight" && LARGE_PACK_CATEGORIES.has(category)

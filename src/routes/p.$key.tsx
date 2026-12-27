@@ -8,7 +8,7 @@ import { ProductSummary } from "#/components/product-page/product-summary";
 import { ShopsTable } from "#/components/product-page/shops-table";
 import { SizesTable } from "#/components/product-page/sizes-table";
 import { SearchField } from "#/components/search-field";
-import { ALL_LABEL, categoryEntries, Shell } from "#/components/shell";
+import { ALL_LABEL, Shell, useCategoryEntries } from "#/components/shell";
 import { ShelfFooter } from "#/components/shelf-footer";
 import { Button } from "#/components/ui/button";
 import { Empty, EmptyContent, EmptyHeader, EmptyTitle } from "#/components/ui/empty";
@@ -75,8 +75,9 @@ export const Route = createFileRoute("/p/$key")({
 });
 
 function ProductPending(): React.ReactNode {
+  const categories = useCategoryEntries();
   return (
-    <Shell categories={categoryEntries()} current={null} search={<SearchField value="" />}>
+    <Shell categories={categories} current={null} search={<SearchField value="" />}>
       <div className="max-w-190 pt-2" aria-hidden="true">
         <Skeleton className="my-2.5 h-4 w-20 max-md:my-3.5" />
         <div className="mt-2 flex gap-7 max-md:flex-col max-md:gap-5">
@@ -103,7 +104,7 @@ function ProductPending(): React.ReactNode {
 function ProductPage(): React.ReactNode {
   const { catalogue, product, pictures, firstSeenAt } = Route.useLoaderData();
   const search = <ListSearchField />;
-  const categories = useMemo(() => categoryEntries(catalogue), [catalogue]);
+  const categories = useCategoryEntries(catalogue);
 
   if (!product) {
     return (

@@ -2,6 +2,7 @@ import { IconExternalLink } from "@tabler/icons-react";
 import { cn } from "cn";
 import { memo, useCallback } from "react";
 
+import { FavouriteMark } from "#/components/favourite";
 import { PackPicture } from "#/components/pack-picture";
 import { ProductLink } from "#/components/product-link";
 import {
@@ -27,7 +28,7 @@ import { AMOUNT_PRESETS, formatAmount, makeUp, planFor } from "#/lib/products/am
 import type { ShopPrice } from "#/lib/catalogue/catalogue";
 import { amountValue } from "#/lib/search/list-search";
 import { formatEuro } from "#/lib/money";
-import { flavourNote, shopsNote, sizeLabel, sizesNote } from "#/lib/products/product-list";
+import { flavourNote, rowKey, shopsNote, sizeLabel, sizesNote } from "#/lib/products/product-list";
 import type { ListRow, Sort } from "#/lib/products/product-list";
 import { shopById } from "#/lib/model/shops";
 import type { UnitFamily } from "#/lib/model/units";
@@ -56,6 +57,7 @@ interface ProductRowProps {
   family: UnitFamily | null;
   amount: number;
   isLowest: boolean;
+  isFavourite: boolean;
   /** Whether the pointer can hover, so the picture can open its enlarged copy. */
   canHover: boolean;
 }
@@ -67,6 +69,7 @@ const ProductRow = memo(function ProductRow({
   family,
   amount,
   isLowest,
+  isFavourite,
   canHover,
 }: ProductRowProps) {
   const { product, best, plan, unitCents } = row;
@@ -81,7 +84,11 @@ const ProductRow = memo(function ProductRow({
     plan && product.packSize
       ? planFor(product.packSize.amount, price.priceCents, amount).costCents
       : price.priceCents;
-  const picture = <PackPicture product={product} size={48} dimmed={out} />;
+  const picture = (
+    <FavouriteMark isFavourite={isFavourite}>
+      <PackPicture product={product} size={48} dimmed={out} />
+    </FavouriteMark>
+  );
   const unitPrice =
     family && unitCents !== null
       ? `${formatEuro(Math.round(unitCents))}/${AMOUNT_PRESETS[family].unitLabel}`
@@ -296,6 +303,8 @@ interface ProductTableProps {
   sort: Sort;
   /** Key of the product that carries the green tag, or null. */
   lowestKey: string | null;
+  /** The rows that hold a favourite, by `rowKey`. */
+  favourites: ReadonlySet<string>;
   onSort: (sort: Sort) => void;
 }
 
@@ -312,6 +321,7 @@ export function ProductTable({
   amount,
   sort,
   lowestKey,
+  favourites,
   onSort,
 }: ProductTableProps): React.ReactNode {
   const isDesktop = useMediaQuery("(min-width: 48rem)");
@@ -401,6 +411,7 @@ export function ProductTable({
                 family={family}
                 amount={amount}
                 isLowest={row.product.key === lowestKey}
+                isFavourite={favourites.has(rowKey(row.product))}
                 canHover={canHover}
               />
             );

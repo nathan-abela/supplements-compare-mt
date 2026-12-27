@@ -61,8 +61,8 @@ function PrivacyText(): React.ReactNode {
 
       <TextSection title="What stays in your browser">
         <p>
-          Your choice of light or dark theme is saved in your browser's local storage. It is not
-          sent anywhere.
+          Your choice of light or dark theme and your favourites are saved in your browser's local
+          storage. They are not sent anywhere.
         </p>
       </TextSection>
 

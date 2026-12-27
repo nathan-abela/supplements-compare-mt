@@ -198,6 +198,26 @@ test("the bundles list filters and opens a bundle", async ({ page }) => {
   expect(catalogue.bundles.length).toBeGreaterThan(0);
 });
 
+test("a favourite is kept, listed and marked until it is taken out", async ({ page }) => {
+  const favourites = page.getByRole("link", { name: /^Favourites/ }).filter({ visible: true });
+  await open(page, `./p/${tub.key}`);
+  await expect(favourites).toHaveCount(0);
+  await page.getByRole("button", { name: "Favourite" }).click();
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Favourite", pressed: true })).toBeVisible();
+
+  await favourites.click();
+  await expect(page.getByRole("heading", { level: 1, name: "Favourites" })).toBeVisible();
+  expect(await productCount(page)).toBe(1);
+  await expect(page.locator("main").getByText("Favourite", { exact: true })).toHaveCount(1);
+
+  await productLinks(page).first().click();
+  await page.getByRole("button", { name: "Favourite" }).click();
+  await expect(favourites).toHaveCount(0);
+  await open(page, "./?cat=favourites");
+  await expect(page.getByText("No favourites yet")).toBeVisible();
+});
+
 /** A flavour with a picture of its own, on a product that leads with another flavour's. */
 const pictured = catalogue.products
   .flatMap(({ key, imageUrl }) =>

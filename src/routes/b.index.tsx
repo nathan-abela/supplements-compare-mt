@@ -10,7 +10,7 @@ import { FilterPanel } from "#/components/product-list/filter-panel";
 import { FilterSheet, FiltersButton } from "#/components/product-list/filter-sheet";
 import { ListActions } from "#/components/product-list/list-actions";
 import { SearchField } from "#/components/search-field";
-import { categoryEntries, Shell } from "#/components/shell";
+import { Shell, useCategoryEntries } from "#/components/shell";
 import { formatDate } from "#/lib/dates";
 import { SiteFooter } from "#/components/site-footer";
 import { Button } from "#/components/ui/button";
@@ -61,9 +61,10 @@ export const Route = createFileRoute("/b/")({
 });
 
 function BundlesPending(): React.ReactNode {
+  const categories = useCategoryEntries();
   return (
     <Shell
-      categories={categoryEntries()}
+      categories={categories}
       current={BUNDLES}
       search={<SearchField label={SEARCH_LABEL} value="" />}
       filters={<FilterPanel />}
@@ -97,7 +98,7 @@ function BundlesPage(): React.ReactNode {
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const isPhone = useMediaQuery("(max-width: 47.99rem)");
 
-  const categories = useMemo(() => categoryEntries(catalogue), [catalogue]);
+  const categories = useCategoryEntries(catalogue);
   const all = useMemo(() => searchedBundles(priceBundles(catalogue)), [catalogue]);
   const searched = useMemo(
     () =>

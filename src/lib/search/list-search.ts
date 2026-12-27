@@ -15,6 +15,8 @@ import type { UnitFamily } from "../model/units.ts";
 
 /** Every category at once. It mixes unit families, so nothing in it is ranked by amount. */
 export const ALL_CATEGORIES = "all";
+/** The products saved in this browser, whatever their category. Only the visitor's own list, so a shared link shows theirs. */
+export const FAVOURITES = "favourites";
 export const DEFAULT_CATEGORY = "protein";
 export const VIEWS = ["list", "grid"] as const;
 export type View = (typeof VIEWS)[number];
@@ -37,7 +39,7 @@ const flag = z.literal(1).optional().catch(undefined);
  */
 export const ListSearchSchema = z.object({
   cat: z
-    .enum([ALL_CATEGORIES, ...CATEGORY_IDS])
+    .enum([ALL_CATEGORIES, FAVOURITES, ...CATEGORY_IDS])
     .default(DEFAULT_CATEGORY)
     .catch(DEFAULT_CATEGORY),
   /** Search text, see `matchesSearch`, or a link to a shop's product page. */

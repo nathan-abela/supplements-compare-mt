@@ -59,6 +59,7 @@ A pre-commit hook, `.vite-hooks/pre-commit`, formats, lints and typechecks the s
 - Snapshots hold only what a shop states. A size taken from the same product at another listing is added after loading, by `borrowSizes` in `src/lib/catalogue/borrow-sizes.ts`. Anything that compares offers runs them through it first.
 - Offer ids are `<shop>:<the shop's product handle>[:<pack label>]`. History is keyed on them, so changing how an id is built needs a migration of `data/history`.
 - Exported functions, types and constants get TSDoc when it says more than the name does, ex. units, what is skipped, why. No comments that repeat the code.
+- Favourites are product keys in the visitor's local storage, see `src/hooks/use-favourites.ts`. A product whose key changes drops out of them.
 - Tests sit next to the file they cover, as `<name>.test.ts`. `src/lib/scenarios.test.ts` replays what a shopper does on the committed snapshots. A wrong answer found by using the site gets a case there, one that names no price, so the next crawl does not break it.
 - UI: shadcn components on Base UI, added with `yes n | npx shadcn@latest add <name>`, which keeps the files already edited here. Icons from `@tabler/icons-react`. Colours, type and radius come from the tokens in `src/styles.css`. Tailwind's default palette is removed on purpose.
 - Writing, in code and docs: "-" in place of em dashes, "ex." in place of "e.g.", no semicolons in sentences.

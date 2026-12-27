@@ -1,6 +1,7 @@
 import { cn } from "cn";
 import { memo, useLayoutEffect, useState } from "react";
 
+import { FavouriteMark } from "#/components/favourite";
 import { PackPicture } from "#/components/pack-picture";
 import { hasPreview, PicturePreviewTrigger, useCanHover } from "#/components/picture-preview";
 import { ProductLink } from "#/components/product-link";
@@ -9,7 +10,7 @@ import { useVirtualRows } from "#/hooks/use-virtual-rows";
 import { AMOUNT_PRESETS, formatAmount, makeUp } from "#/lib/products/amount";
 import { amountValue } from "#/lib/search/list-search";
 import { formatEuro } from "#/lib/money";
-import { shopsNote, sizeLabel, sizesNote } from "#/lib/products/product-list";
+import { rowKey, shopsNote, sizeLabel, sizesNote } from "#/lib/products/product-list";
 import type { ListRow } from "#/lib/products/product-list";
 import { shopById } from "#/lib/model/shops";
 import type { UnitFamily } from "#/lib/model/units";
@@ -25,6 +26,7 @@ interface ProductCardProps {
   family: UnitFamily | null;
   amount: number;
   isLowest: boolean;
+  isFavourite: boolean;
   /** Whether a pointer can rest on the picture, see `useCanHover`. */
   canHover: boolean;
 }
@@ -34,6 +36,7 @@ const ProductCard = memo(function ProductCard({
   family,
   amount,
   isLowest,
+  isFavourite,
   canHover,
 }: ProductCardProps) {
   const { product, best, plan, unitCents } = row;
@@ -43,7 +46,11 @@ const ProductCard = memo(function ProductCard({
   const sizes = sizesNote(row);
   const others = out ? null : shopsNote(row);
   const lead = plan ? formatEuro(plan.costCents) : family ? "-" : formatEuro(best.priceCents);
-  const picture = <PackPicture product={product} size={84} dimmed={out} />;
+  const picture = (
+    <FavouriteMark isFavourite={isFavourite}>
+      <PackPicture product={product} size={84} dimmed={out} />
+    </FavouriteMark>
+  );
 
   return (
     <li>
@@ -127,6 +134,8 @@ interface ProductGridProps {
   amount: number;
   /** Key of the product that carries the green tag, or null. */
   lowestKey: string | null;
+  /** The rows that hold a favourite, by `rowKey`. */
+  favourites: ReadonlySet<string>;
 }
 
 /**
@@ -138,6 +147,7 @@ export function ProductGrid({
   family,
   amount,
   lowestKey,
+  favourites,
 }: ProductGridProps): React.ReactNode {
   const [columns, setColumns] = useState(1);
   const canHover = useCanHover();
@@ -176,6 +186,7 @@ export function ProductGrid({
                 family={family}
                 amount={amount}
                 isLowest={row.product.key === lowestKey}
+                isFavourite={favourites.has(rowKey(row.product))}
                 canHover={canHover}
               />
             )),

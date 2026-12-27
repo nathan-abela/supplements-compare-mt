@@ -1,8 +1,6 @@
-import { useMemo } from "react";
-
 import { ListSearchField } from "#/components/list-search-field";
 import { SearchField } from "#/components/search-field";
-import { categoryEntries, Shell } from "#/components/shell";
+import { Shell, useCategoryEntries } from "#/components/shell";
 import { ShelfFooter } from "#/components/shelf-footer";
 import type { Catalogue } from "#/lib/catalogue/catalogue";
 
@@ -20,7 +18,7 @@ interface TextPageProps {
  * Its sections follow each other down the page, a hairline between them.
  */
 export function TextPage({ title, note, catalogue, children }: TextPageProps): React.ReactNode {
-  const categories = useMemo(() => categoryEntries(catalogue), [catalogue]);
+  const categories = useCategoryEntries(catalogue);
   return (
     <Shell
       categories={categories}

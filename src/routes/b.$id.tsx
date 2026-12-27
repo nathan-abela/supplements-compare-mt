@@ -9,7 +9,7 @@ import { SavingPanel } from "#/components/bundles/saving-panel";
 import { BUNDLES } from "#/components/category-nav";
 import { ListSearchField } from "#/components/list-search-field";
 import { SearchField } from "#/components/search-field";
-import { categoryEntries, Shell } from "#/components/shell";
+import { Shell, useCategoryEntries } from "#/components/shell";
 import { ShelfFooter } from "#/components/shelf-footer";
 import { Button } from "#/components/ui/button";
 import { Empty, EmptyContent, EmptyHeader, EmptyTitle } from "#/components/ui/empty";
@@ -50,8 +50,9 @@ const WIDE = {
 };
 
 function BundlePending(): React.ReactNode {
+  const categories = useCategoryEntries();
   return (
-    <Shell categories={categoryEntries()} current={BUNDLES} search={<SearchField value="" />}>
+    <Shell categories={categories} current={BUNDLES} search={<SearchField value="" />}>
       <div className="max-w-327 pt-2" aria-hidden="true">
         <Skeleton className="my-2.5 h-4 w-20 max-md:my-3.5" />
         <div className="mt-2 flex flex-col gap-2 py-0.5">
@@ -78,7 +79,7 @@ function plural(count: number, noun: string): string {
 function BundlePage(): React.ReactNode {
   const { catalogue } = Route.useLoaderData();
   const { id } = Route.useParams();
-  const categories = useMemo(() => categoryEntries(catalogue), [catalogue]);
+  const categories = useCategoryEntries(catalogue);
   const all = useMemo(() => priceBundles(catalogue), [catalogue]);
   const priced = all.find(({ bundle }) => bundle.id === id);
 
