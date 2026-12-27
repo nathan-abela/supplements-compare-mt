@@ -249,6 +249,19 @@ describe("buildCatalogue on flavours", () => {
     });
   });
 
+  it("shows a listing that names no flavour for the unflavoured one only when no other does", () => {
+    const plain = offer("protein-malta", 6300, { imageUrl: `${CDN}/plain.jpg` });
+    const vanilla = flavoured("Vanilla", `${CDN}/vanilla.jpg`);
+    expect(picturesOf(plain, vanilla, flavoured("Unflavoured", null))).toEqual({
+      Unflavoured: `${CDN}/plain.jpg`,
+      "Vanilla Ice Cream": `${CDN}/vanilla.jpg`,
+    });
+    expect(picturesOf(plain, vanilla, flavoured("Unflavoured", `${CDN}/own.jpg`))).toEqual({
+      Unflavoured: `${CDN}/own.jpg`,
+      "Vanilla Ice Cream": `${CDN}/vanilla.jpg`,
+    });
+  });
+
   it("prefers an image network's picture to one on a shop's own server", () => {
     const own = "https://maltaelitesupps.com/wp-content/uploads";
     const pictures = picturesOf(

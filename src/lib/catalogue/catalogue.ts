@@ -337,7 +337,8 @@ function byPicture(offers: Offer[]): Offer[] {
 
 /**
  * The picture of each flavour: the one its shop shows for it, or that of a
- * listing that sells one flavour only. An image network's comes first.
+ * listing that sells one flavour only. An image network's comes first. A listing
+ * that names no flavour stands in for the unflavoured one when no other does.
  */
 function flavourPicturesOf(
   offers: Offer[],
@@ -352,9 +353,14 @@ function flavourPicturesOf(
       imageUrl: flavour.imageUrl ?? (sold.length === 1 ? imageUrl : null),
     })),
   );
-  const onNetwork = shown.filter(({ imageUrl }) => isOnImageNetwork(imageUrl));
-  for (const { name, imageUrl } of [...onNetwork, ...shown]) {
-    if (name && imageUrl && thumbnailUrl(imageUrl, 1)) pictures[name] ??= imageUrl;
+  const unnamed = byPicture(offers)
+    .filter((offer) => offer.flavours.length === 0)
+    .map(({ imageUrl }) => ({ name: names.get(flavourKey("Unflavoured", productKey)), imageUrl }));
+  for (const found of [shown, unnamed]) {
+    const onNetwork = found.filter(({ imageUrl }) => isOnImageNetwork(imageUrl));
+    for (const { name, imageUrl } of [...onNetwork, ...found]) {
+      if (name && imageUrl && thumbnailUrl(imageUrl, 1)) pictures[name] ??= imageUrl;
+    }
   }
   return new Set(Object.values(pictures)).size > 1 ? pictures : null;
 }
