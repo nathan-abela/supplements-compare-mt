@@ -9,7 +9,7 @@ import type { Form } from "#/lib/model/units";
 /** What a picture is drawn from. A bundle passes its own picture and title. */
 export type Pictured = Pick<Product, "imageUrl" | "brand" | "name" | "form">;
 
-type Shape = "tub" | "bottle" | "bar" | "can" | "box";
+type Shape = "tub" | "bottle" | "bar" | "can" | "shaker" | "box";
 
 const SHAPE_OF_FORM: Partial<Record<Form, Shape>> = {
   powder: "tub",
@@ -21,6 +21,14 @@ const SHAPE_OF_FORM: Partial<Record<Form, Shape>> = {
   drink: "can",
   liquid: "can",
 };
+
+/** What a shaker or a drinking bottle is called. Shops give it no form of its own. */
+const SHAKER_WORDS = /\b(?:shaker|bottle|flask|jug|tumbler)\b/i;
+
+function shapeOf({ name, form }: Pictured): Shape {
+  const shape = form && SHAPE_OF_FORM[form];
+  return shape ?? (SHAKER_WORDS.test(name) ? "shaker" : "box");
+}
 
 interface ShapeArt {
   body: React.ReactNode;
@@ -50,6 +58,11 @@ const SHAPES: Record<Shape, ShapeArt> = {
     body: <rect x="16" y="9" width="16" height="32" rx="3" />,
     label: { x: 16, y: 20, width: 16 },
   },
+  shaker: {
+    lid: <path d="M17 5h8v5h8q1 0 1 1v5H14v-5q0-1 1-1h2z" />,
+    body: <path d="M14.5 16h19l-2.4 23q-.3 2-2.3 2h-9.6q-2 0-2.3-2z" />,
+    label: { x: 16, y: 21, width: 16 },
+  },
   box: {
     lid: <rect x="10" y="11" width="28" height="5" rx="1" />,
     body: <rect x="11" y="16" width="26" height="24" rx="1.5" />,
@@ -69,11 +82,11 @@ function initialsOf(text: string): string {
   return letters.slice(0, 3).toUpperCase();
 }
 
-/** A pack drawn from the product's brand and form, for when no picture can be shown. */
+/** A pack drawn from the product's brand, name and form, for when no picture can be shown. */
 function PackArt({ product }: { product: Pictured }): React.ReactNode {
   const label = product.brand ?? product.name;
   const hue = hueOf(label);
-  const { body, lid, label: band } = SHAPES[(product.form && SHAPE_OF_FORM[product.form]) ?? "box"];
+  const { body, lid, label: band } = SHAPES[shapeOf(product)];
   return (
     <svg viewBox="0 0 48 48" aria-hidden="true" className="size-full">
       <g fill={`hsl(${hue} 50% 38%)`}>{body}</g>
