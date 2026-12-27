@@ -337,8 +337,7 @@ function byPicture(offers: Offer[]): Offer[] {
 
 /**
  * The picture of each flavour: the one its shop shows for it, or that of a
- * listing that sells one flavour only. An image network's comes first. A listing
- * that names no flavour stands in for the unflavoured one when no other does.
+ * listing that sells one flavour only. An image network's comes first.
  */
 function flavourPicturesOf(
   offers: Offer[],
@@ -353,14 +352,9 @@ function flavourPicturesOf(
       imageUrl: flavour.imageUrl ?? (sold.length === 1 ? imageUrl : null),
     })),
   );
-  const unnamed = byPicture(offers)
-    .filter((offer) => offer.flavours.length === 0)
-    .map(({ imageUrl }) => ({ name: names.get(flavourKey("Unflavoured", productKey)), imageUrl }));
-  for (const found of [shown, unnamed]) {
-    const onNetwork = found.filter(({ imageUrl }) => isOnImageNetwork(imageUrl));
-    for (const { name, imageUrl } of [...onNetwork, ...found]) {
-      if (name && imageUrl && thumbnailUrl(imageUrl, 1)) pictures[name] ??= imageUrl;
-    }
+  const onNetwork = shown.filter(({ imageUrl }) => isOnImageNetwork(imageUrl));
+  for (const { name, imageUrl } of [...onNetwork, ...shown]) {
+    if (name && imageUrl && thumbnailUrl(imageUrl, 1)) pictures[name] ??= imageUrl;
   }
   return new Set(Object.values(pictures)).size > 1 ? pictures : null;
 }
@@ -417,12 +411,33 @@ function pictureOf(offers: Offer[]): string | null {
   );
 }
 
+const UNFLAVOURED = "Unflavoured";
+
+/**
+ * Names the plain listings of a product that also comes "Unflavoured", since
+ * most shops leave that word out of a plain tub's title. A product without an
+ * unflavoured one is left as it is, its plain listings may be any flavour.
+ */
+function namePlainListings(offers: Offer[], productKey: string): Offer[] {
+  const unflavoured = flavourKey(UNFLAVOURED, productKey);
+  const comesPlain = offers.some((offer) =>
+    offer.flavours.some(({ name }) => flavourKey(name, productKey) === unflavoured),
+  );
+  if (!comesPlain) return offers;
+  return offers.map((offer) =>
+    offer.flavours.length > 0
+      ? offer
+      : { ...offer, flavours: [{ name: UNFLAVOURED, inStock: offer.inStock }] },
+  );
+}
+
 /** Every shop's listings by the key of the product they are folded into. */
 function listingsByProduct(snapshots: ShopSnapshot[]): Map<string, Offer[]> {
   const offers = borrowSizes(snapshots.flatMap((snapshot) => snapshot.offers));
-  return Map.groupBy(offers, (offer) =>
+  const byKey = Map.groupBy(offers, (offer) =>
     offer.productKey && !isDoubtful(offer) ? offer.productKey : offer.id,
   );
+  return new Map([...byKey].map(([key, group]) => [key, namePlainListings(group, key)]));
 }
 
 /** Kept out of `Catalogue` because only a product page shows these pictures. */

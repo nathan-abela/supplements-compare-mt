@@ -249,17 +249,22 @@ describe("buildCatalogue on flavours", () => {
     });
   });
 
-  it("shows a listing that names no flavour for the unflavoured one only when no other does", () => {
-    const plain = offer("protein-malta", 6300, { imageUrl: `${CDN}/plain.jpg` });
+  it("takes a listing that names no flavour for the unflavoured one, when there is one", () => {
+    const plain = offer("titan-fuel", 2400, { imageUrl: `${CDN}/plain.jpg` });
     const vanilla = flavoured("Vanilla", `${CDN}/vanilla.jpg`);
-    expect(picturesOf(plain, vanilla, flavoured("Unflavoured", null))).toEqual({
+    const unflavoured = flavoured("Unflavoured", null);
+    expect(picturesOf(plain, vanilla, unflavoured)).toEqual({
       Unflavoured: `${CDN}/plain.jpg`,
       "Vanilla Ice Cream": `${CDN}/vanilla.jpg`,
     });
-    expect(picturesOf(plain, vanilla, flavoured("Unflavoured", `${CDN}/own.jpg`))).toEqual({
-      Unflavoured: `${CDN}/own.jpg`,
-      "Vanilla Ice Cream": `${CDN}/vanilla.jpg`,
+    const shopOf = (...offers: Offer[]): object | undefined =>
+      buildCatalogue([snapshot("titan-fuel", "2026-12-23", offers)]).products[0].shops.find(
+        (shop) => shop.shop === "titan-fuel",
+      );
+    expect(shopOf(plain, vanilla, unflavoured)).toMatchObject({
+      flavours: [{ name: "Unflavoured", priceCents: 2400 }],
     });
+    expect(shopOf(plain, vanilla)).not.toHaveProperty("flavours");
   });
 
   it("prefers an image network's picture to one on a shop's own server", () => {
