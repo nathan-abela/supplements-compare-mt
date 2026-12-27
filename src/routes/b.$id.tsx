@@ -1,5 +1,5 @@
 import { IconChevronLeft } from "@tabler/icons-react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { ClientOnly, createFileRoute, Link } from "@tanstack/react-router";
 import { cn } from "cn";
 import { useMemo } from "react";
 
@@ -49,26 +49,32 @@ const WIDE = {
   column: "ultra:contents",
 };
 
+/**
+ * Opened directly, the page starts from the empty `404.html`, so the first
+ * draw has to be empty too. `ClientOnly` sees to that.
+ */
 function BundlePending(): React.ReactNode {
   const categories = useCategoryEntries();
   return (
-    <Shell categories={categories} current={BUNDLES} search={<SearchField value="" />}>
-      <div className="max-w-327 pt-2" aria-hidden="true">
-        <Skeleton className="my-2.5 h-4 w-20 max-md:my-3.5" />
-        <div className="mt-2 flex flex-col gap-2 py-0.5">
-          <Skeleton className="h-6 w-96 max-w-full" />
-          <Skeleton className="h-4 w-56" />
-        </div>
-        <div className={LAYOUT}>
-          <Skeleton className="h-102 rounded-xl pinned:order-last" />
-          <div className="flex flex-col gap-3">
-            <Skeleton className="h-9" />
-            <Skeleton className="h-14" />
-            <Skeleton className="h-14" />
+    <ClientOnly>
+      <Shell categories={categories} current={BUNDLES} search={<SearchField value="" />}>
+        <div className="max-w-327 pt-2" aria-hidden="true">
+          <Skeleton className="my-2.5 h-4 w-20 max-md:my-3.5" />
+          <div className="mt-2 flex flex-col gap-2 py-0.5">
+            <Skeleton className="h-6 w-96 max-w-full" />
+            <Skeleton className="h-4 w-56" />
+          </div>
+          <div className={LAYOUT}>
+            <Skeleton className="h-102 rounded-xl pinned:order-last" />
+            <div className="flex flex-col gap-3">
+              <Skeleton className="h-9" />
+              <Skeleton className="h-14" />
+              <Skeleton className="h-14" />
+            </div>
           </div>
         </div>
-      </div>
-    </Shell>
+      </Shell>
+    </ClientOnly>
   );
 }
 

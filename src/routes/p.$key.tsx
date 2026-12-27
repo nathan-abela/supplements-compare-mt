@@ -1,5 +1,5 @@
 import { IconChevronLeft } from "@tabler/icons-react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { ClientOnly, createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo } from "react";
 
 import { BundleTable } from "#/components/bundles/bundle-table";
@@ -74,30 +74,36 @@ export const Route = createFileRoute("/p/$key")({
   pendingComponent: ProductPending,
 });
 
+/**
+ * Opened directly, the page starts from the empty `404.html`, so the first
+ * draw has to be empty too. `ClientOnly` sees to that.
+ */
 function ProductPending(): React.ReactNode {
   const categories = useCategoryEntries();
   return (
-    <Shell categories={categories} current={null} search={<SearchField value="" />}>
-      <div className="max-w-190 pt-2" aria-hidden="true">
-        <Skeleton className="my-2.5 h-4 w-20 max-md:my-3.5" />
-        <div className="mt-2 flex gap-7 max-md:flex-col max-md:gap-5">
-          <Skeleton className="size-50 shrink-0 rounded-xl max-md:self-center" />
-          <div className="flex flex-1 flex-col items-start gap-4">
-            <div className="flex flex-col gap-1.5 py-0.5">
-              <Skeleton className="h-4 w-32" />
-              <Skeleton className="h-6 w-64 max-w-full" />
-              <Skeleton className="h-4 w-28" />
+    <ClientOnly>
+      <Shell categories={categories} current={null} search={<SearchField value="" />}>
+        <div className="max-w-190 pt-2" aria-hidden="true">
+          <Skeleton className="my-2.5 h-4 w-20 max-md:my-3.5" />
+          <div className="mt-2 flex gap-7 max-md:flex-col max-md:gap-5">
+            <Skeleton className="size-50 shrink-0 rounded-xl max-md:self-center" />
+            <div className="flex flex-1 flex-col items-start gap-4">
+              <div className="flex flex-col gap-1.5 py-0.5">
+                <Skeleton className="h-4 w-32" />
+                <Skeleton className="h-6 w-64 max-w-full" />
+                <Skeleton className="h-4 w-28" />
+              </div>
+              <Skeleton className="h-9 w-64 max-md:h-12 max-md:w-full" />
+              <div className="flex flex-col gap-2">
+                <Skeleton className="h-12 w-72 max-w-full" />
+                <Skeleton className="h-5 w-48" />
+              </div>
+              <Skeleton className="h-11 w-48 max-md:h-12 max-md:w-full" />
             </div>
-            <Skeleton className="h-9 w-64 max-md:h-12 max-md:w-full" />
-            <div className="flex flex-col gap-2">
-              <Skeleton className="h-12 w-72 max-w-full" />
-              <Skeleton className="h-5 w-48" />
-            </div>
-            <Skeleton className="h-11 w-48 max-md:h-12 max-md:w-full" />
           </div>
         </div>
-      </div>
-    </Shell>
+      </Shell>
+    </ClientOnly>
   );
 }
 
