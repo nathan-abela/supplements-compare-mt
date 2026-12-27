@@ -1,9 +1,11 @@
 import { IconLayoutGrid, IconList } from "@tabler/icons-react";
 
 import { AmountControl } from "#/components/amount-control";
+import { ListActions } from "#/components/product-list/list-actions";
 import { SortSelect } from "#/components/sort-select";
 import type { SortOption } from "#/components/sort-select";
 import { ToggleGroup, ToggleGroupItem } from "#/components/ui/toggle-group";
+import { useMediaQuery } from "#/hooks/use-media-query";
 import { AMOUNT_PRESETS, formatAmount } from "#/lib/products/amount";
 import { VIEWS } from "#/lib/search/list-search";
 import type { View } from "#/lib/search/list-search";
@@ -23,7 +25,7 @@ interface ListToolbarProps {
   onAmount: (amount: number) => void;
   onSort: (sort: Sort) => void;
   onView: (view: View) => void;
-  /** Sits before the Amount control, ex. the Filters button of a mid-width screen. */
+  /** The Filters button of a screen without the sidebar. It comes first, and on a phone it sits beside the sort menu. */
   children?: React.ReactNode;
 }
 
@@ -45,7 +47,10 @@ function sortOptions(family: UnitFamily | null, amount: number): SortOption<Sort
   ];
 }
 
-/** The line above the results: heading, counts, and the amount, view and sort controls. */
+/**
+ * The line above the results: heading, counts, and the amount, view and sort controls.
+ * On a phone its parts stack straight into the page, so the last one can stick.
+ */
 export function ListToolbar({
   title,
   summary,
@@ -59,14 +64,15 @@ export function ListToolbar({
   onView,
   children,
 }: ListToolbarProps): React.ReactNode {
+  const isPhone = useMediaQuery("(max-width: 47.99rem)");
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-3 py-4">
-      <div className="flex flex-wrap items-baseline gap-x-3">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-3 py-4 max-md:contents">
+      <div className="flex flex-wrap items-baseline gap-x-3 max-md:pt-4 max-md:pb-3">
         <h1 className="type-heading">{title}</h1>
         <p className="type-meta text-muted-foreground">{summary}</p>
       </div>
-      <div className="flex flex-wrap items-center gap-3 max-md:w-full md:ml-auto">
-        {children}
+      <div className="flex flex-wrap items-center gap-3 max-md:contents md:ml-auto">
+        {!isPhone && children}
         {family && (
           <AmountControl family={family} presets={presets} amount={amount} onAmount={onAmount} />
         )}
@@ -88,12 +94,10 @@ export function ListToolbar({
             <IconLayoutGrid />
           </ToggleGroupItem>
         </ToggleGroup>
-        <SortSelect
-          options={sortOptions(family, amount)}
-          sort={sort}
-          onSort={onSort}
-          className="max-md:w-full"
-        />
+        <ListActions>
+          {isPhone && children}
+          <SortSelect options={sortOptions(family, amount)} sort={sort} onSort={onSort} />
+        </ListActions>
       </div>
     </div>
   );

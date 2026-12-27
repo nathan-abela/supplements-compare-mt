@@ -21,7 +21,7 @@ export function BundleMatches({ matches }: BundleMatchesProps): React.ReactNode 
   const shown = showsAll ? matches : matches.slice(0, limit);
 
   return (
-    <section className="mb-8">
+    <section className="mb-8 max-md:pt-3">
       <h2 className="pb-1 type-name font-bold">
         {matches.length} {matches.length === 1 ? "bundle" : "bundles"}
       </h2>

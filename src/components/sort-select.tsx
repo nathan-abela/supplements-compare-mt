@@ -1,5 +1,3 @@
-import { cn } from "cn";
-
 import {
   Select,
   SelectContent,
@@ -18,7 +16,6 @@ interface SortSelectProps<Key extends string> {
   options: SortOption<Key>[];
   sort: SortState<Key>;
   onSort: (sort: SortState<Key>) => void;
-  className?: string;
 }
 
 function valueOf({ key, descending }: SortState<string>): string {
@@ -33,7 +30,6 @@ export function SortSelect<Key extends string>({
   options,
   sort,
   onSort,
-  className,
 }: SortSelectProps<Key>): React.ReactNode {
   const find = (value: string | null): SortOption<Key> | undefined =>
     options.find((option) => valueOf(option) === value);
@@ -47,10 +43,7 @@ export function SortSelect<Key extends string>({
     >
       <SelectTrigger
         aria-label="Sort"
-        className={cn(
-          "font-medium data-[size=default]:h-9 touch:data-[size=default]:h-11",
-          className,
-        )}
+        className="font-medium max-md:min-w-0 max-md:flex-1 data-[size=default]:h-9 touch:data-[size=default]:h-11"
       >
         <SelectValue>{(value: string) => find(value)?.label}</SelectValue>
       </SelectTrigger>

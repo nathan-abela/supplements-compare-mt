@@ -7,7 +7,8 @@ import { BundleTable } from "#/components/bundles/bundle-table";
 import { BUNDLES } from "#/components/category-nav";
 import { ActiveFilters } from "#/components/product-list/active-filters";
 import { FilterPanel } from "#/components/product-list/filter-panel";
-import { FilterSheet, FiltersButton, FiltersPill } from "#/components/product-list/filter-sheet";
+import { FilterSheet, FiltersButton } from "#/components/product-list/filter-sheet";
+import { ListActions } from "#/components/product-list/list-actions";
 import { SearchField } from "#/components/search-field";
 import { categoryEntries, Shell } from "#/components/shell";
 import { formatDate } from "#/lib/dates";
@@ -156,16 +157,18 @@ function BundlesPage(): React.ReactNode {
       }
       footer={<SiteFooter />}
     >
-      <div className="flex min-h-17 flex-wrap items-center gap-x-4 gap-y-3 max-md:py-4">
-        <div className="flex flex-wrap items-baseline gap-x-3">
+      <div className="flex min-h-17 flex-wrap items-center gap-x-4 gap-y-3 max-md:contents">
+        <div className="flex flex-wrap items-baseline gap-x-3 max-md:pt-4 max-md:pb-3">
           <h1 className="type-heading">Bundles</h1>
           <p className="type-meta text-muted-foreground">
             {found} · checked {formatDate(catalogue.checkedAt)}
           </p>
         </div>
-        <div className="flex items-center gap-3 max-md:w-full md:ml-auto">
-          <FiltersButton count={active.length} onClick={() => setIsSheetOpen(true)} />
-          <BundleSortSelect sort={sort} onSort={onSort} />
+        <div className="max-md:contents md:ml-auto">
+          <ListActions>
+            <FiltersButton count={active.length} onClick={() => setIsSheetOpen(true)} />
+            <BundleSortSelect sort={sort} onSort={onSort} />
+          </ListActions>
         </div>
       </div>
       <ActiveFilters active={active} onChange={setFilters} />
@@ -187,7 +190,6 @@ function BundlesPage(): React.ReactNode {
           </EmptyContent>
         </Empty>
       )}
-      <FiltersPill count={active.length} onClick={() => setIsSheetOpen(true)} />
       <FilterSheet
         open={isSheetOpen}
         onOpenChange={setIsSheetOpen}

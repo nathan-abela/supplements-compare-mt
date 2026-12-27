@@ -11,7 +11,7 @@ import { ThemeToggle } from "#/components/theme-toggle";
 export function TopBar({ children }: { children: React.ReactNode }): React.ReactNode {
   return (
     <header className="sticky top-0 z-10 bg-background shadow-[inset_0_-1px_var(--border)]">
-      <div className="mx-auto flex h-14 max-w-frame items-center gap-3 pr-2 md:pr-6 ultra:max-w-frame-ultra">
+      <div className="mx-auto flex h-15 max-w-frame items-center gap-3 pr-2 md:h-14 md:pr-6 ultra:max-w-frame-ultra">
         <Link
           to="/"
           className="flex h-11 shrink-0 items-center gap-2.5 pl-4 type-wordmark max-md:-mr-2 max-md:pr-2 pinned:w-66 pinned:pl-5"

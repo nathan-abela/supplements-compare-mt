@@ -15,7 +15,10 @@ export function ActiveFilters<Filters>({
 }: ActiveFiltersProps<Filters>): React.ReactNode {
   if (active.length === 0) return null;
   return (
-    <ul aria-label="Filters in use" className="flex flex-wrap gap-1.5 pb-3 touch:gap-2.5">
+    <ul
+      aria-label="Filters in use"
+      className="flex flex-wrap gap-1.5 pb-3 max-md:pt-3 touch:gap-2.5"
+    >
       {active.map(({ key, label, rest }) => (
         <li key={key} className="max-w-full">
           <Badge

@@ -10,7 +10,7 @@ import { ActiveFilters } from "#/components/product-list/active-filters";
 import { BundleMatches } from "#/components/product-list/bundle-matches";
 import { FilterGroups } from "#/components/product-list/filter-groups";
 import { FilterPanel } from "#/components/product-list/filter-panel";
-import { FilterSheet, FiltersButton, FiltersPill } from "#/components/product-list/filter-sheet";
+import { FilterSheet, FiltersButton } from "#/components/product-list/filter-sheet";
 import { ListToolbar } from "#/components/product-list/list-toolbar";
 import { ProductGrid } from "#/components/product-list/product-grid";
 import { ProductTable } from "#/components/product-list/product-table";
@@ -290,7 +290,7 @@ function ListPage(): React.ReactNode {
       </ListToolbar>
       <ActiveFilters active={active} onChange={setFilters} />
       {elsewhere.length > 0 && (rows.length > 0 || active.length > 0) && (
-        <div className="mb-2 flex flex-wrap gap-x-5">
+        <div className="mb-2 flex flex-wrap gap-x-5 max-md:pt-2">
           {elsewhere.map(({ id, label, count }) => (
             <button
               key={id}
@@ -361,7 +361,6 @@ function ListPage(): React.ReactNode {
           </EmptyContent>
         </Empty>
       )}
-      <FiltersPill count={active.length} onClick={() => setSheetCategory(cat)} />
       <FilterSheet
         open={sheetCategory === cat}
         onOpenChange={(open) => setSheetCategory(open ? cat : null)}

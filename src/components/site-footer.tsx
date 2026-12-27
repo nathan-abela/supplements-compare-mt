@@ -30,7 +30,7 @@ export function AboutLinks({ className }: { className: string }): React.ReactNod
 /** The compact footer, for a page that is scanned and not read to its end. It goes in the shell's `footer`. */
 export function SiteFooter(): React.ReactNode {
   return (
-    <footer className="flex flex-wrap items-center gap-x-10 border-t px-4 max-md:flex-col-reverse max-md:items-stretch max-md:gap-y-2 max-md:pt-4 max-md:pb-24 md:px-8 md:py-1.5">
+    <footer className="flex flex-wrap items-center gap-x-10 border-t px-4 max-md:flex-col-reverse max-md:items-stretch max-md:gap-y-2 max-md:pt-4 max-md:pb-[calc(1.5rem+env(safe-area-inset-bottom))] md:px-8 md:py-1.5">
       <p className="type-meta text-muted-foreground">{DISCLAIMER}</p>
       <nav
         aria-label="About this site"

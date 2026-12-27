@@ -35,12 +35,12 @@ interface FiltersButtonProps {
   onClick: () => void;
 }
 
-/** The toolbar's button on screens where the sidebar is not pinned and a phone's pill is not used. */
+/** The toolbar's button on screens where the sidebar is not pinned. */
 export function FiltersButton({ count, onClick }: FiltersButtonProps): React.ReactNode {
   return (
     <Button
       variant="outline"
-      className="hidden h-9 px-3 md:max-pinned:inline-flex touch:h-11"
+      className="h-9 border-control-strong px-3 dark:border-control-strong touch:h-11 pinned:hidden"
       aria-haspopup="dialog"
       onClick={onClick}
     >
@@ -48,22 +48,6 @@ export function FiltersButton({ count, onClick }: FiltersButtonProps): React.Rea
       Filters
       <Count count={count} />
     </Button>
-  );
-}
-
-/** The phone's pill, pinned above the home bar. */
-export function FiltersPill({ count, onClick }: FiltersButtonProps): React.ReactNode {
-  return (
-    <button
-      type="button"
-      aria-haspopup="dialog"
-      className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-1/2 z-10 inline-flex h-12 -translate-x-1/2 items-center gap-2 rounded-full bg-foreground pr-5 pl-4.5 text-base font-semibold text-background shadow-float outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50 md:hidden"
-      onClick={onClick}
-    >
-      <IconFilter2 className="size-4.5" />
-      Filters
-      <Count count={count} />
-    </button>
   );
 }
 
@@ -106,9 +90,9 @@ const TITLE_CLASS = "flex-1 text-left type-name font-bold";
 const BODY_CLASS =
   "min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5 [scrollbar-width:thin]";
 /**
- * How long a press on a close button is ignored after the drawer opens, in
- * milliseconds. The button lands where the pill was, so the second tap of a
- * double tap would close it again.
+ * How long the drawer cannot be closed after it opens, in milliseconds. The
+ * second tap of a double tap on the Filters button lands outside the drawer
+ * and would close it again.
  */
 const DOUBLE_TAP_MS = 600;
 const FOOTER_CLASS = "border-t px-5 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))]";
@@ -136,9 +120,7 @@ export function FilterSheet({
       <Drawer
         open={open}
         onOpenChange={(next, details) => {
-          const isDoubleTap =
-            details.reason === "close-press" &&
-            performance.now() - openedAt.current < DOUBLE_TAP_MS;
+          const isDoubleTap = !next && performance.now() - openedAt.current < DOUBLE_TAP_MS;
           if (isDoubleTap) details.cancel();
           else onOpenChange(next);
         }}
