@@ -17,6 +17,7 @@ describe("flavourKey", () => {
     ["Cola Millions", "Millions Cola"],
     ["Vanilla IceCream", "Vanilla Ice-Cream"],
     ["Banana Milk Shake", "Banana Milkshake"],
+    ["Bubble Gum", "Bubblegum"],
     ["Chocolate Hazulnut", "Chocolate Hazelnut"],
     ["Sour Gummy Bears", "Sour Gummy Bear"],
     ["White (New)", "White"],
@@ -36,6 +37,13 @@ describe("flavourKey", () => {
   it("goes by the pack where it names a flavour in more words than the shop", () => {
     expect(isSame("Chocolate", "Choco Dessert", DIET_WHEY)).toBe(true);
     expect(isSame("Chocolate", "Vanilla", DIET_WHEY)).toBe(false);
+  });
+
+  it("reads the Bubble Gum and Slush Puppie of ABE as their tubs do", () => {
+    const abe = "applied-nutrition-abe-preworkout-375g";
+    expect(isSame("Bubble Gum", "Bubblegum Crush", abe)).toBe(true);
+    expect(isSame("Slush Puppie", "Slush Puppie Red & Blue Mix", abe)).toBe(true);
+    expect(isSame("Slush Puppie", "Slush Puppie Twisted Citrus", abe)).toBe(false);
   });
 
   it("knows a product in any pack size, but not another one whose name starts alike", () => {

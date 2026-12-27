@@ -33,16 +33,28 @@ const PACK_FLAVOURS: Record<string, Record<string, string[]>> = {
     "Salted Almond": ["Almond"],
     "Vanilla Cream": ["Vanilla"],
   },
+  "7nutrition-natural-peanut-butter": {
+    Crunchy: ["Natural Crunchy"],
+    Smooth: ["Natural Smooth"],
+  },
   "applied-nutrition-abe-energy-drink": {
+    "Grape Soda": ["American Grape Soda"],
+    Mixed: ["Mix"],
     "Orange Burst": ["Orange"],
-    "Slush Puppie Red & Blue Mix": ["Slush Puppie Red Blue"],
+    "Slush Puppie Red & Blue Mix": ["Slush Puppie", "Slush Puppie Red Blue"],
     "Slush Puppie Twisted Citrus": ["Slush Puppie Citrus"],
   },
   "applied-nutrition-abe-preworkout": {
-    "Slush Puppie Red & Blue Mix": ["Slush Puppie Red Blue"],
+    "Bubblegum Crush": ["Bubblegum"],
+    "Slush Puppie Red & Blue Mix": ["Slush Puppie", "Slush Puppie Red Blue"],
   },
   "applied-nutrition-abe-preworkout-gel": { "Tropical Vibes": ["Tropical"] },
+  "applied-nutrition-abe-pump": {
+    "Slush Puppie Red & Blue Mix": ["Slush Puppie", "Slush Puppie Red Blue"],
+  },
+  "applied-nutrition-abe-shot": { "Swizzels Drumstick": ["Drumstick", "Swizzles Drumstick"] },
   "applied-nutrition-amino-fuel-eaas": { "Millions Cola Blast": ["Cola Blast"] },
+  "applied-nutrition-beef-xp": { "Orange & Mango": ["Orange Mango Juicy"] },
   "applied-nutrition-body-fuel-electrolyte-vitamin-water": { "Icy Blue Raz": ["Blue Raz"] },
   "applied-nutrition-creatine-gummies-300mg": { "Cola Blast": ["Cola"] },
   "applied-nutrition-critical-whey": {
@@ -60,13 +72,17 @@ const PACK_FLAVOURS: Record<string, Record<string, string[]>> = {
     "Strawberry Milkshake": ["Strawberry"],
     "Vanilla Ice Cream": ["Vanilla"],
   },
+  "applied-nutrition-endurance-elite-energy-gel": { "Orange Burst": ["Orange"] },
   "applied-nutrition-endurance-energy-hydration": { "Orange Burst": ["Orange"] },
   "applied-nutrition-essential-protein": {
     "Strawberry Milkshake": ["Strawberry"],
     "Vanilla Ice Cream": ["Vanilla"],
   },
   "applied-nutrition-hydration-electrolyte": { "Strawberry & Raspberry": ["Strawberry"] },
-  "applied-nutrition-iso-xp": { "Chocolate Dessert": ["Chocolate"] },
+  "applied-nutrition-iso-xp": {
+    "Chocolate Dessert": ["Chocolate"],
+    "Chocolate Hazelnut": ["Chocolate Hazelnut (Choco Bueno)"],
+  },
   "applied-nutrition-liquid-l-carnitine-3000": { "Slush Puppie Blue Raspberry": ["Slush"] },
   "applied-nutrition-micellar-casein-protein": {
     "Chocolate Cream": ["Chocolate"],
@@ -77,6 +93,18 @@ const PACK_FLAVOURS: Record<string, Record<string, string[]>> = {
   "applied-nutrition-pump-3g-preworkout": { "Rainbow Unicorn": ["Rainbow"] },
   "applied-nutrition-shred-x": { "Sour Gummy Bear": ["Sour Gummy"] },
   "applied-nutrition-tri-magnesium": { "Lemon & Lime": ["Lemon"] },
+  "bodyattack-low-in-sugar-cookies": {
+    Almond: ["Almond Cookies"],
+    "Chocolate Chip": ["Chocolate Chip Cookies"],
+    Coconut: ["Coconut Cookies"],
+    Hazelnut: ["Hazelnut Cookies"],
+    "Peanut Chocolate": ["Peanut Chocolate Cookies"],
+  },
+  "bodyattack-protein-coffee": { "Coffee Latte": ["Latte"] },
+  "ghost-legend-preworkout": {
+    "Warheads Sour Watermelon": ["Sour Watermelon"],
+    "Welch's Grape": ["Grape"],
+  },
   "leap-nutrition-diet-f": { "Vanilla Cream": ["Vanilla"] },
   "leap-nutrition-pea-protein": { "Vanilla Cream": ["Vanilla"] },
   "leap-nutrition-whey-ahead": { "Chocolate Heaven": ["Chocolate"] },
@@ -94,16 +122,19 @@ const PACK_FLAVOURS: Record<string, Record<string, string[]>> = {
   "nutrend-micellar-casein": { "Chocolate & Cacao": ["Chocolate"] },
   "nutrend-n1-preworkout": { "Red Orange": ["Orange"] },
   "nutrend-voltage-energy-bar": { "Dark Chocolate": ["Dark Chocolate with Caffeine"] },
+  "olimp-r-weiler-shot": { "Orange Juice": ["Orange"] },
   "qnt-creatine-sparkling-water": {
     "Orange Pulse": ["Orange"],
     "Raspberry Lingonberry": ["Raspberry"],
   },
   "qnt-kick-drink": { "Lemon & Lime": ["Lemon"] },
   "qnt-l-carnitine-drink": { "Cranberry Lemon": ["Cranberry"], "Lemon & Lime": ["Lime"] },
+  "qnt-liife-protein-water": { "Blood Orange & Ginseng": ["Orange Ginseng"] },
   "qnt-liife-skinny-protein": { "Belgian Chocolate": ["Chocolate"] },
   "qnt-metapure": { "Belgian Chocolate": ["Chocolate"] },
   "qnt-milkii-protein-bar": { "Coconut Flakes": ["Chocolate & Coconut Flakes"] },
   "qnt-prime-whey": { "Belgian Chocolate Brownie": ["Belgian Chocolate"] },
+  "qnt-protein-joy": { "Crunchy Vanilla Ice Cream": ["Crunchy Vanilla Ice"] },
   "qnt-vegan-protein": { "Red Fruits Party": ["Red Fruits"] },
   "smarter-snacks-protein-pancake": {
     "Red Velvet White Chocolate Cream": ["Red Velvet White Chocolate"],
@@ -120,6 +151,7 @@ function wordsOf(name: string): string[] {
     .replace(FILLER_BRACKETS, " ")
     .replace(/\bmilk shake/g, "milkshake")
     .replace(/\bpassion fruit/g, "passionfruit")
+    .replace(/\bbubble gum/g, "bubblegum")
     .replace(/\bice[\s-]?cream/g, "icecream")
     .split(/[^\p{L}\p{N}]+/u)
     .filter((word) => word && !FILLER_WORDS.has(word));
