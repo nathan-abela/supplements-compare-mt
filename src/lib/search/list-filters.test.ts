@@ -66,53 +66,67 @@ describe("familyFor", () => {
 
 describe("filterProducts", () => {
   it("keeps everything without filters", () => {
-    expect(filterProducts(all, NO_FILTERS, "weight")).toEqual(all);
+    expect(filterProducts(all, NO_FILTERS, "weight", 1000)).toEqual(all);
   });
 
   it("shows a ticked shop's own price, not a cheaper one elsewhere", () => {
-    const [found] = filterProducts(all, { ...NO_FILTERS, shops: ["protein-malta"] }, "weight");
+    const [found] = filterProducts(
+      all,
+      { ...NO_FILTERS, shops: ["protein-malta"] },
+      "weight",
+      1000,
+    );
     expect(found.key).toBe("tub");
     expect(found.shops).toEqual([price("protein-malta", 2500)]);
   });
 
   it("filters by form, brand, stock and sale", () => {
-    expect(keys(filterProducts(all, { ...NO_FILTERS, forms: ["capsules"] }, "count"))).toEqual([
-      "capsules",
-    ]);
+    expect(keys(filterProducts(all, { ...NO_FILTERS, forms: ["capsules"] }, "count", 120))).toEqual(
+      ["capsules"],
+    );
     expect(
-      keys(filterProducts(all, { ...NO_FILTERS, brands: ["leap-nutrition"] }, "weight")),
+      keys(filterProducts(all, { ...NO_FILTERS, brands: ["leap-nutrition"] }, "weight", 1000)),
     ).toEqual(["small-tub"]);
-    expect(keys(filterProducts(all, { ...NO_FILTERS, inStock: true }, "weight"))).toEqual([
+    expect(keys(filterProducts(all, { ...NO_FILTERS, inStock: true }, "weight", 1000))).toEqual([
       "tub",
       "small-tub",
       "unsized",
     ]);
-    expect(keys(filterProducts(all, { ...NO_FILTERS, onSale: true }, "weight"))).toEqual([
+    expect(keys(filterProducts(all, { ...NO_FILTERS, onSale: true }, "weight", 1000))).toEqual([
       "small-tub",
     ]);
     const soldOut = product("sold-out", [
       price("boost", 900, { compareAtCents: 1200, inStock: false }),
     ]);
-    expect(filterProducts([soldOut], { ...NO_FILTERS, onSale: true }, "weight")).toEqual([]);
+    expect(filterProducts([soldOut], { ...NO_FILTERS, onSale: true }, "weight", 1000)).toEqual([]);
   });
 
   it("reads pack sizes in the ranked family only", () => {
-    expect(keys(filterProducts(all, { ...NO_FILTERS, sizes: ["under-300"] }, "weight"))).toEqual([
-      "small-tub",
-    ]);
-    expect(keys(filterProducts(all, { ...NO_FILTERS, sizes: ["300-600"] }, "weight"))).toEqual([
-      "tub",
-    ]);
-    expect(filterProducts(all, { ...NO_FILTERS, sizes: ["300-600"] }, "count")).toEqual(all);
+    expect(
+      keys(filterProducts(all, { ...NO_FILTERS, sizes: ["under-300"] }, "weight", 1000)),
+    ).toEqual(["small-tub"]);
+    expect(
+      keys(filterProducts(all, { ...NO_FILTERS, sizes: ["300-600"] }, "weight", 1000)),
+    ).toEqual(["tub"]);
+    expect(filterProducts(all, { ...NO_FILTERS, sizes: ["300-600"] }, "count", 120)).toEqual(all);
   });
 
-  it("drops what has no unit price when a price range is set", () => {
-    const range = { minCents: 400, maxCents: 600 };
-    expect(keys(filterProducts(all, { ...NO_FILTERS, price: range }, "weight"))).toEqual(["tub"]);
-    const open = { minCents: 600, maxCents: null };
-    expect(keys(filterProducts(all, { ...NO_FILTERS, price: open }, "weight"))).toEqual([
+  it("drops what has no cost for the amount when a price range is set", () => {
+    const range = { minCents: 4000, maxCents: 6000 };
+    expect(keys(filterProducts(all, { ...NO_FILTERS, price: range }, "weight", 1000))).toEqual([
+      "tub",
+    ]);
+    const open = { minCents: 6000, maxCents: null };
+    expect(keys(filterProducts(all, { ...NO_FILTERS, price: open }, "weight", 1000))).toEqual([
       "small-tub",
     ]);
+  });
+
+  it("holds the price range against whole packs of the amount", () => {
+    const budget = { ...NO_FILTERS, price: { minCents: null, maxCents: 2500 } };
+    expect(keys(filterProducts(all, budget, "weight", 250))).toEqual(["tub", "small-tub"]);
+    expect(keys(filterProducts(all, budget, "weight", 500))).toEqual(["tub"]);
+    expect(keys(filterProducts(all, budget, "weight", 1000))).toEqual([]);
   });
 });
 
@@ -203,11 +217,11 @@ describe("protein types", () => {
 
   it("keeps every ticked type", () => {
     const filters = { ...NO_FILTERS, types: ["whey" as const, "plant" as const] };
-    expect(keys(filterProducts(proteins, filters, "weight"))).toEqual(["vegan", "whey"]);
+    expect(keys(filterProducts(proteins, filters, "weight", 1000))).toEqual(["vegan", "whey"]);
   });
 
   it("counts the types without their own filter, in a fixed order", () => {
-    const { types } = filterFacets(proteins, { ...NO_FILTERS, types: ["whey"] }, "weight");
+    const { types } = filterFacets(proteins, { ...NO_FILTERS, types: ["whey"] }, "weight", 1000);
     expect(types.map(({ id, count }) => [id, count])).toEqual([
       ["whey", 1],
       ["isolate", 1],
@@ -216,11 +230,11 @@ describe("protein types", () => {
   });
 
   it("offers no type in a list that holds more than proteins", () => {
-    expect(filterFacets([...proteins, tub], NO_FILTERS, "weight").types).toEqual([]);
+    expect(filterFacets([...proteins, tub], NO_FILTERS, "weight", 1000).types).toEqual([]);
   });
 
   it("names a ticked type and takes it out again", () => {
-    const [chip] = activeFilters({ ...NO_FILTERS, types: ["whey"] }, "weight", new Map());
+    const [chip] = activeFilters({ ...NO_FILTERS, types: ["whey"] }, "weight", 1000, new Map());
     expect(chip.label).toBe("Type: Whey");
     expect(chip.rest).toEqual(NO_FILTERS);
   });
@@ -228,7 +242,7 @@ describe("protein types", () => {
 
 describe("filterFacets", () => {
   it("lists the shop with the most products first", () => {
-    const counts = filterFacets(all, NO_FILTERS, "weight").shops.map(({ count }) => count);
+    const counts = filterFacets(all, NO_FILTERS, "weight", 1000).shops.map(({ count }) => count);
     expect(counts).toEqual(counts.toSorted((a, b) => b - a));
     expect(counts[0]).toBeGreaterThan(0);
   });
@@ -238,6 +252,7 @@ describe("filterFacets", () => {
       all,
       { ...NO_FILTERS, shops: ["boost"] },
       "weight",
+      1000,
     );
     expect(shops.map(({ id, count }) => [id, count])).toContainEqual(["protein-malta", 2]);
     expect(shops.map(({ id, count }) => [id, count])).toContainEqual(["boost", 2]);
@@ -248,8 +263,8 @@ describe("filterFacets", () => {
     expect(brands).toEqual([{ id: "now-foods", label: "Now Foods", count: 1 }]);
   });
 
-  it("counts pack sizes and unit prices in the ranked family", () => {
-    const { sizes, histogram } = filterFacets(all, NO_FILTERS, "weight");
+  it("counts pack sizes and costs in the ranked family", () => {
+    const { sizes, histogram } = filterFacets(all, NO_FILTERS, "weight", 1000);
     expect(sizes.map(({ id, count }) => [id, count])).toEqual([
       ["under-300", 1],
       ["300-600", 1],
@@ -271,6 +286,7 @@ describe("filterFacets", () => {
       [wafer("wafer-1", 1), wafer("wafer-12", 12)],
       NO_FILTERS,
       "bars",
+      12,
     );
     expect(brands).toEqual([{ id: "qnt", label: "QNT", count: 1 }]);
     expect(forms).toEqual([{ id: "bar", label: "Bars", count: 1 }]);
@@ -291,6 +307,7 @@ describe("filterFacets", () => {
         price: { minCents: 100, maxCents: 200 },
       },
       "weight",
+      1000,
     );
     expect(brands).toEqual([{ id: "leap-nutrition", label: "Leap Nutrition", count: 0 }]);
     expect(histogram.bars.length).toBeGreaterThan(1);
@@ -303,12 +320,12 @@ describe("activeFilters", () => {
       ...NO_FILTERS,
       shops: ["boost" as const, "protein-malta" as const],
       sizes: ["300-600", "under-60"],
-      price: { minCents: 360, maxCents: null },
+      price: { minCents: 3600, maxCents: null },
       inStock: true,
     };
-    const active = activeFilters(filters, "weight", new Map());
+    const active = activeFilters(filters, "weight", 1000, new Map());
     expect(active.map(({ label }) => label)).toEqual([
-      "From €3.60 per 100g",
+      "From €36.00 for 1kg",
       "Shop: Boost",
       "Shop: Protein Malta",
       "Size: 300-600g",

@@ -139,7 +139,7 @@ function ListPage(): React.ReactNode {
   const catalogue = Route.useLoaderData();
   const { products, checkedAt } = catalogue;
   const search = Route.useSearch();
-  const { cat, q, type, form, shop, brand, size, price, stock, sale } = search;
+  const { cat, q, type, form, shop, brand, size, cost, stock, sale } = search;
   const navigate = Route.useNavigate();
   const [sheetCategory, setSheetCategory] = useState<string | null>(null);
   const [isTypingLink, setIsTypingLink] = useState(false);
@@ -157,8 +157,8 @@ function ListPage(): React.ReactNode {
     [linked, products, cat],
   );
   const filters = useMemo(
-    () => filtersFromSearch({ type, form, shop, brand, size, price, stock, sale }),
-    [type, form, shop, brand, size, price, stock, sale],
+    () => filtersFromSearch({ type, form, shop, brand, size, cost, stock, sale }),
+    [type, form, shop, brand, size, cost, stock, sale],
   );
   const family = useMemo(
     () => (UNRANKED.has(cat) ? null : familyFor(inCategory, filters.forms)),
@@ -180,8 +180,8 @@ function ListPage(): React.ReactNode {
     return result.products.filter((product) => product.category === cat);
   }, [inCategory, result, cat]);
   const facets = useMemo(
-    () => filterFacets(searched, filters, family),
-    [searched, filters, family],
+    () => filterFacets(searched, filters, family, amount),
+    [searched, filters, family, amount],
   );
   /** Where the search has more rows than here: the category most of them are in, then every category. */
   const elsewhere = useMemo((): Elsewhere[] => {
@@ -202,7 +202,7 @@ function ListPage(): React.ReactNode {
     [catalogue, showsBundles],
   );
   const { rows, lowestKey, offers, bundleMatches } = useMemo(() => {
-    const found = filterProducts(searched, filters, family);
+    const found = filterProducts(searched, filters, family, amount);
     const priced = foldSizes(toRows(found, family, amount));
     return {
       rows: sortRows(priced, sort),
@@ -212,15 +212,15 @@ function ListPage(): React.ReactNode {
         .reduce((total, shop) => total + shop.offerCount, 0),
       bundleMatches: searchBundles(bundles, {
         text: q ?? "",
-        listed: filterProducts(inCategory, filters, family),
+        listed: filterProducts(inCategory, filters, family, amount),
         found,
         shops: filters.shops,
       }),
     };
   }, [searched, inCategory, q, bundles, filters, family, amount, sort.key, sort.descending]);
   const active = useMemo(
-    () => activeFilters(filters, family, brandNamesOf(inCategory)),
-    [filters, family, inCategory],
+    () => activeFilters(filters, family, amount, brandNamesOf(inCategory)),
+    [filters, family, amount, inCategory],
   );
 
   const update = (changes: Partial<ListSearch>): void => {
@@ -250,7 +250,13 @@ function ListPage(): React.ReactNode {
   const matches = result && !result.isExact ? `No exact match, ${found} close` : found;
   const summary = `${matches} · ${plural(offers, "offer")} · checked ${formatDate(checkedAt)}`;
   const groups = (
-    <FilterGroups facets={facets} filters={filters} family={family} onChange={setFilters} />
+    <FilterGroups
+      facets={facets}
+      filters={filters}
+      family={family}
+      amount={amount}
+      onChange={setFilters}
+    />
   );
 
   return (
@@ -283,7 +289,7 @@ function ListPage(): React.ReactNode {
         amount={amount}
         sort={sort}
         view={view}
-        onAmount={(next) => update({ amount: amountValue(next, family) })}
+        onAmount={(next) => update({ amount: amountValue(next, family), cost: undefined })}
         onSort={(next) => update({ sort: sortValue(next, family) })}
         onView={(next) => update({ view: next })}
       >

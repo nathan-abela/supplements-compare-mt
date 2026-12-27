@@ -12,7 +12,7 @@ import {
 } from "#/components/ui/input-group";
 import { Switch } from "#/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "#/components/ui/toggle-group";
-import { AMOUNT_PRESETS } from "#/lib/products/amount";
+import { formatAmount } from "#/lib/products/amount";
 import type { FilterFacets, FilterOption, ListFilters } from "#/lib/search/list-filters";
 import type { UnitFamily } from "#/lib/model/units";
 
@@ -178,8 +178,10 @@ export function SwitchRow({ label, checked, onChange }: SwitchRowProps): React.R
 interface FilterGroupsProps {
   facets: FilterFacets;
   filters: ListFilters;
-  /** Null for a list that is not ranked, which then has no unit price or pack size group. */
+  /** Null for a list that is not ranked, which then has no price or pack size group. */
   family: UnitFamily | null;
+  /** The amount prices are worked out for, in the family's base unit. */
+  amount: number;
   onChange: (filters: ListFilters) => void;
 }
 
@@ -191,6 +193,7 @@ export function FilterGroups({
   facets,
   filters,
   family,
+  amount,
   onChange,
 }: FilterGroupsProps): React.ReactNode {
   const { types, forms, shops, brands, sizes, histogram } = facets;
@@ -199,7 +202,7 @@ export function FilterGroups({
   return (
     <div className="flex flex-col gap-5">
       {family && histogram.bars.length > 1 && (
-        <Group label={`Price per ${AMOUNT_PRESETS[family].unitLabel}`}>
+        <Group label={`Price for ${formatAmount(amount, family)}`}>
           <PriceRangeFilter
             histogram={histogram}
             value={filters.price}

@@ -57,8 +57,8 @@ export const ListSearchSchema = z.object({
   brand: text,
   /** Pack size bucket ids of the ranked family, ex. "300-600". */
   size: text,
-  /** A unit price range in euros, ex. "3.6-8". "0-8" has no low end and "3.6-" no high end. */
-  price: text,
+  /** What the amount costs, as a range in euros, ex. "20-40". "0-40" has no low end and "20-" no high end. */
+  cost: text,
   /** In stock only. */
   stock: flag,
   /** On sale only. */
@@ -166,7 +166,7 @@ export function resolveAmount(
 /** The URL keys that hold filters. Clearing these clears every filter. */
 export type FilterSearch = Pick<
   ListSearch,
-  "type" | "form" | "shop" | "brand" | "size" | "price" | "stock" | "sale"
+  "type" | "form" | "shop" | "brand" | "size" | "cost" | "stock" | "sale"
 >;
 
 const PRICE_RANGE = /^(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)?$/;
@@ -197,7 +197,7 @@ export function filtersFromSearch(search: FilterSearch): ListFilters {
     shops: known(search.shop, SHOP_IDS),
     brands: listOf(search.brand),
     sizes: listOf(search.size),
-    price: priceOf(search.price),
+    price: priceOf(search.cost),
     inStock: search.stock === 1,
     onSale: search.sale === 1,
   };
@@ -210,7 +210,7 @@ export interface FilterSearchPatch {
   shop: string | undefined;
   brand: string | undefined;
   size: string | undefined;
-  price: string | undefined;
+  cost: string | undefined;
   stock: 1 | undefined;
   sale: 1 | undefined;
 }
@@ -225,7 +225,7 @@ export function filtersToSearch(filters: ListFilters): FilterSearchPatch {
     shop: shops.join(",") || undefined,
     brand: brands.join(",") || undefined,
     size: sizes.join(",") || undefined,
-    price: price ? `${euros(price.minCents) || "0"}-${euros(price.maxCents)}` : undefined,
+    cost: price ? `${euros(price.minCents) || "0"}-${euros(price.maxCents)}` : undefined,
     stock: inStock ? 1 : undefined,
     sale: onSale ? 1 : undefined,
   };

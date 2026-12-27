@@ -45,6 +45,29 @@ for (const [group, category] of Object.entries(FILTER_GROUPS)) {
   });
 }
 
+test("a price range is for the amount and goes when the amount changes", async ({ page }) => {
+  await open(page, "./");
+  const all = await productCount(page);
+  const filters = await openFilters(page);
+  await expect(filters.getByText("Price for 1kg")).toBeVisible();
+  await filters.getByLabel("Highest price").press("ArrowLeft");
+  await expect.poll(() => productCount(page)).toBeLessThan(all);
+  // A phone's drawer cannot be closed in its first moments, see `DOUBLE_TAP_MS`.
+  await expect(async () => {
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toBeHidden({ timeout: 500 });
+  }).toPass();
+  const inUse = page.getByRole("list", { name: "Filters in use" });
+  await expect(inUse).toContainText("for 1kg");
+
+  await page
+    .getByRole("group", { name: "Amount" })
+    .getByRole("button", { name: "2kg", exact: true })
+    .click();
+  await expect.poll(() => productCount(page)).toBe(all);
+  await expect(inUse).toHaveCount(0);
+});
+
 for (const category of ["protein", "accessories"]) {
   test(`${category} sorts by every order in the menu`, async ({ page }) => {
     await open(page, `./?cat=${category}`);

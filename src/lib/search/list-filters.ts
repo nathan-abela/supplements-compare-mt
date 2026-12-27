@@ -1,4 +1,4 @@
-import { AMOUNT_PRESETS, unitPriceCents } from "../products/amount.ts";
+import { formatAmount, planFor } from "../products/amount.ts";
 import type { Product } from "../catalogue/catalogue.ts";
 import { PROTEIN_TYPES } from "../catalogue/protein-types.ts";
 import type { ProteinType } from "../catalogue/protein-types.ts";
@@ -10,7 +10,7 @@ import { slugify } from "../slug.ts";
 import { FORMS } from "../model/units.ts";
 import type { Form, UnitFamily } from "../model/units.ts";
 
-/** A unit price range in cents for the family's unit basis. A null end is open. */
+/** A range in cents of what the chosen amount costs in whole packs. A null end is open. */
 export interface PriceRange {
   minCents: number | null;
   /** Exclusive, so ranges that share an end do not overlap. */
@@ -121,9 +121,15 @@ function hasSize({ packSize }: Product, sizes: string[], family: UnitFamily | nu
   return packSize?.family === family && buckets.some((bucket) => inBucket(packSize.amount, bucket));
 }
 
-/** The unit price of the product's shown shop, or null when it is not sold in the family. */
-function unitPriceOf({ packSize, shops }: Product, family: UnitFamily | null): number | null {
-  return packSize?.family === family ? unitPriceCents(shops[0].priceCents, packSize) : null;
+/** What the amount costs at the product's shown shop, or null when it is not sold in the family. */
+function costOf(
+  { packSize, shops }: Product,
+  family: UnitFamily | null,
+  amount: number,
+): number | null {
+  return packSize?.family === family
+    ? planFor(packSize.amount, shops[0].priceCents, amount).costCents
+    : null;
 }
 
 function inPriceRange(cents: number | null, { minCents, maxCents }: PriceRange): boolean {
@@ -139,14 +145,16 @@ function isReduced({ shops: [best] }: Product): boolean {
 /**
  * The products that pass every filter. With shops ticked, a product keeps only
  * those shops' prices, so the price it shows and is ranked by is one the
- * visitor can use. Stock, sale and unit price are then judged on that price.
+ * visitor can use. Stock, sale and cost are then judged on that price.
  *
- * @param family The family unit prices and pack sizes are read in, see `familyFor`.
+ * @param family The family costs and pack sizes are read in, see `familyFor`.
+ * @param amount The amount the price range is for, in the family's base unit.
  */
 export function filterProducts(
   products: Product[],
   filters: ListFilters,
   family: UnitFamily | null,
+  amount: number,
 ): Product[] {
   const { types, forms, shops, brands, sizes, price, inStock, onSale } = filters;
   return products
@@ -164,7 +172,7 @@ export function filterProducts(
         hasSize(product, sizes, family) &&
         (!inStock || product.shops[0].inStock) &&
         (!onSale || isReduced(product)) &&
-        (!price || inPriceRange(unitPriceOf(product, family), price)),
+        (!price || inPriceRange(costOf(product, family, amount), price)),
     );
 }
 
@@ -176,7 +184,7 @@ export interface FilterOption<Id extends string = string> {
 }
 
 /**
- * Unit prices as bars of equal width. The last bar also holds everything above
+ * Costs as bars of equal width. The last bar also holds everything above
  * it, so a few dear outliers do not flatten the rest.
  */
 export interface PriceHistogram {
@@ -184,9 +192,9 @@ export interface PriceHistogram {
   startCents: number;
   /** The width of one bar, in cents. */
   stepCents: number;
-  /** Products per bar. Empty when nothing has a unit price. */
+  /** Products per bar. Empty when nothing has a cost. */
   bars: number[];
-  /** The highest unit price, which can sit far above the last bar's low end. */
+  /** The highest cost, which can sit far above the last bar's low end. */
   maxCents: number;
 }
 
@@ -205,7 +213,7 @@ export interface FilterFacets {
 
 const MIN_BARS = 5;
 const MAX_BARS = 20;
-/** The share of unit prices the bars are spread over. The rest lands in the last bar. */
+/** The share of costs the bars are spread over. The rest lands in the last bar. */
 const SPREAD_SHARE = 0.95;
 
 /** The smallest of 1, 2 and 5 times a power of ten that is at least `cents`. */
@@ -220,12 +228,12 @@ function barsFor(priceCount: number): number {
 }
 
 /**
- * Spreads unit prices, in cents, over bars with a round width. The fewer the
+ * Spreads costs, in cents, over bars with a round width. The fewer the
  * prices, the fewer and wider the bars, and never more than 20.
  */
-export function priceHistogram(unitPrices: number[]): PriceHistogram {
-  if (unitPrices.length === 0) return { startCents: 0, stepCents: 1, bars: [], maxCents: 0 };
-  const sorted = unitPrices.toSorted((a, b) => a - b);
+export function priceHistogram(costs: number[]): PriceHistogram {
+  if (costs.length === 0) return { startCents: 0, stepCents: 1, bars: [], maxCents: 0 };
+  const sorted = costs.toSorted((a, b) => a - b);
   const spreadEnd = sorted[Math.ceil(sorted.length * SPREAD_SHARE) - 1];
   const stepCents = roundStep((spreadEnd - sorted[0]) / barsFor(sorted.length));
   const startCents = Math.floor(sorted[0] / stepCents) * stepCents;
@@ -289,16 +297,17 @@ function countRowsBy<Id extends string>(
 /**
  * The choices of every filter group. A group's counts ignore its own filter,
  * so they say how many rows ticking one more choice would list. Form is counted without
- * pack size and unit price, which mean something else in another family. What is
+ * pack size and cost, which mean something else in another family. What is
  * in force is always listed, even with no match left, so it can be turned off.
  */
 export function filterFacets(
   products: Product[],
   filters: ListFilters,
   family: UnitFamily | null,
+  amount: number,
 ): FilterFacets {
   const without = (patch: Partial<ListFilters>): Product[] =>
-    filterProducts(products, { ...filters, ...patch }, family);
+    filterProducts(products, { ...filters, ...patch }, family, amount);
 
   const isAllProtein = products.every(({ proteinType }) => proteinType !== undefined);
   const typeCounts = countRowsBy(
@@ -313,9 +322,9 @@ export function filterFacets(
   for (const id of filters.brands) if (!brandCounts.has(id)) brandCounts.set(id, 0);
   const brandNames = new Map(products.map((product) => [brandSlug(product), product.brand]));
   const sized = without({ sizes: [] });
-  const unitPricesOf = (found: Product[]): number[] =>
-    found.map((product) => unitPriceOf(product, family)).filter((cents) => cents !== null);
-  const histogram = priceHistogram(unitPricesOf(without({ price: null })));
+  const costsOf = (found: Product[]): number[] =>
+    found.map((product) => costOf(product, family, amount)).filter((cents) => cents !== null);
+  const histogram = priceHistogram(costsOf(without({ price: null })));
   const needsWiderBars = filters.price !== null && histogram.bars.length < 2;
 
   return {
@@ -343,7 +352,7 @@ export function filterFacets(
       ),
     })),
     histogram: needsWiderBars
-      ? priceHistogram(unitPricesOf(filterProducts(products, NO_FILTERS, family)))
+      ? priceHistogram(costsOf(filterProducts(products, NO_FILTERS, family, amount)))
       : histogram,
   };
 }
@@ -357,11 +366,15 @@ export interface ActiveFilter<Filters = ListFilters> {
   rest: Filters;
 }
 
-function priceLabel({ minCents, maxCents }: PriceRange, family: UnitFamily | null): string {
-  const unit = family ? ` per ${AMOUNT_PRESETS[family].unitLabel}` : "";
-  if (minCents === null) return `Under ${formatEuro(maxCents ?? 0)}${unit}`;
-  if (maxCents === null) return `From ${formatEuro(minCents)}${unit}`;
-  return `${formatEuro(minCents)}-${formatEuro(maxCents)}${unit}`;
+function priceLabel(
+  { minCents, maxCents }: PriceRange,
+  family: UnitFamily | null,
+  amount: number,
+): string {
+  const target = family ? ` for ${formatAmount(amount, family)}` : "";
+  if (minCents === null) return `Under ${formatEuro(maxCents ?? 0)}${target}`;
+  if (maxCents === null) return `From ${formatEuro(minCents)}${target}`;
+  return `${formatEuro(minCents)}-${formatEuro(maxCents)}${target}`;
 }
 
 /**
@@ -373,6 +386,7 @@ function priceLabel({ minCents, maxCents }: PriceRange, family: UnitFamily | nul
 export function activeFilters(
   filters: ListFilters,
   family: UnitFamily | null,
+  amount: number,
   brandNames: ReadonlyMap<string, string>,
 ): ActiveFilter[] {
   const { types, forms, shops, brands, sizes, price, inStock, onSale } = filters;
@@ -381,7 +395,13 @@ export function activeFilters(
   const buckets = (family ? SIZE_BUCKETS[family] : []).filter(({ id }) => sizes.includes(id));
   return [
     ...(price
-      ? [{ key: "price", label: priceLabel(price, family), rest: { ...filters, price: null } }]
+      ? [
+          {
+            key: "price",
+            label: priceLabel(price, family, amount),
+            rest: { ...filters, price: null },
+          },
+        ]
       : []),
     ...PROTEIN_TYPES.filter(({ id }) => types.includes(id)).map(({ id, label }) => ({
       key: `type:${id}`,

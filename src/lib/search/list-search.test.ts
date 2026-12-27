@@ -125,7 +125,7 @@ describe("filters in the URL", () => {
       shop: "boost,protein-malta",
       brand: 1883,
       size: "300-600",
-      price: "3.6-8",
+      cost: "20-40",
       stock: 1,
       sale: "yes",
     });
@@ -135,27 +135,27 @@ describe("filters in the URL", () => {
       shops: ["protein-malta", "boost"],
       brands: ["1883"],
       sizes: ["300-600"],
-      price: { minCents: 360, maxCents: 800 },
+      price: { minCents: 2000, maxCents: 4000 },
       inStock: true,
       onSale: false,
     });
   });
 
   it("reads open price ranges", () => {
-    expect(filtersFromSearch({ price: "0-8" }).price).toEqual({ minCents: null, maxCents: 800 });
-    expect(filtersFromSearch({ price: "3.6-" }).price).toEqual({ minCents: 360, maxCents: null });
-    expect(filtersFromSearch({ price: "cheap" }).price).toBeNull();
+    expect(filtersFromSearch({ cost: "0-40" }).price).toEqual({ minCents: null, maxCents: 4000 });
+    expect(filtersFromSearch({ cost: "20-" }).price).toEqual({ minCents: 2000, maxCents: null });
+    expect(filtersFromSearch({ cost: "cheap" }).price).toBeNull();
   });
 
   it("writes filters back, leaving out what narrows nothing", () => {
-    const filters = filtersFromSearch({ shop: "boost", price: "0-8", stock: 1 });
+    const filters = filtersFromSearch({ shop: "boost", cost: "0-40", stock: 1 });
     expect(filtersToSearch(filters)).toEqual({
       type: undefined,
       form: undefined,
       shop: "boost",
       brand: undefined,
       size: undefined,
-      price: "0-8",
+      cost: "0-40",
       stock: 1,
       sale: undefined,
     });

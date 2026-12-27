@@ -5,7 +5,7 @@ import { edgesToRange, rangeToEdges } from "#/lib/search/list-filters";
 import type { PriceHistogram, PriceRange } from "#/lib/search/list-filters";
 import { formatEuro } from "#/lib/money";
 
-const THUMB_LABELS = ["Lowest unit price", "Highest unit price"] as const;
+const THUMB_LABELS = ["Lowest price", "Highest price"] as const;
 
 interface PriceRangeFilterProps {
   histogram: PriceHistogram;
@@ -14,7 +14,7 @@ interface PriceRangeFilterProps {
 }
 
 /**
- * Unit prices as bars over a two-thumb range. The thumbs move one bar at a
+ * Costs of the chosen amount as bars over a two-thumb range. The thumbs move one bar at a
  * time, and a thumb at an outer edge leaves that end open. The figures are the
  * filter's own, which sit between two bars when other filters redraw the bars.
  */
