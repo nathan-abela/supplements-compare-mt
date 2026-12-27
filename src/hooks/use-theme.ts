@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 const STORAGE_KEY = "theme";
-const THEME_COLOR = { light: "#ffffff", dark: "#0e0f12" };
+const THEME_COLOR = { light: "#ffffff", dark: "#121419" };
 
 /**
  * Sets the theme before the first paint, so a dark page never flashes white.

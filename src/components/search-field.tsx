@@ -59,7 +59,7 @@ export function SearchField({
   }, [takesFocus]);
 
   return (
-    <InputGroup className="h-10 max-w-130 border-transparent bg-muted touch:h-11">
+    <InputGroup className="h-10 max-w-130 border-transparent bg-muted">
       <InputGroupAddon>
         <IconSearch />
       </InputGroupAddon>
@@ -94,7 +94,7 @@ export function SearchField({
           <InputGroupButton
             size="icon-sm"
             aria-label="Clear search"
-            className="touch:size-11"
+            className="touch:h-10 touch:w-11"
             onClick={() => {
               send("", false);
               input.current?.focus();

@@ -9,9 +9,9 @@ const toggleVariants = cva(
       variant: {
         default: "bg-transparent",
         segment:
-          "px-3 font-normal text-muted-foreground transition-none hover:bg-transparent aria-pressed:bg-background aria-pressed:font-semibold aria-pressed:text-foreground",
+          "px-3 font-normal text-muted-foreground transition-none hover:bg-transparent aria-pressed:bg-segment aria-pressed:font-semibold aria-pressed:text-foreground",
         outline: "border border-input bg-transparent hover:bg-muted",
-        chip: "border border-input bg-background type-meta font-medium transition-none select-none hover:border-muted-foreground hover:bg-background aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground pinned:px-1.75 max-pinned:h-11 max-pinned:px-2.5 max-pinned:text-[0.9375rem]",
+        chip: "border border-control-strong bg-background type-meta font-medium transition-none select-none hover:border-muted-foreground hover:bg-background aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground pinned:px-1.75 max-pinned:h-11 max-pinned:px-2.5 max-pinned:text-[0.9375rem]",
       },
       size: {
         default:

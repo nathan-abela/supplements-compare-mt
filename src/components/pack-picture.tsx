@@ -109,7 +109,7 @@ interface PackPictureProps {
   className?: string;
 }
 
-const IMAGE = "absolute inset-0 size-full object-contain p-0.5";
+const IMAGE = "absolute inset-0 size-full object-contain p-0.5 dark:mix-blend-multiply";
 
 /**
  * A product's picture on a white tile. A skeleton holds the tile while the
@@ -129,7 +129,7 @@ export function PackPicture({
   return (
     <span
       className={cn(
-        "relative block shrink-0 overflow-hidden rounded-lg bg-tile ring-1 ring-border ring-inset",
+        "relative block shrink-0 overflow-hidden rounded-lg bg-tile ring-1 ring-border ring-inset dark:ring-0",
         dimmed && "[&>:is(img,svg)]:opacity-55 [&>:is(img,svg)]:grayscale",
         className,
       )}

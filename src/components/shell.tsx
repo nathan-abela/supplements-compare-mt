@@ -60,7 +60,7 @@ export function Shell({
         </CategorySidebar>
         <div className="flex min-w-0 flex-1 flex-col">
           <CategoryRow categories={categories} current={current} />
-          <main className="flex-1 px-4 pb-24 md:px-8 md:pb-12">{children}</main>
+          <main className="flex-1 px-4 pb-12 md:px-8">{children}</main>
           {footer}
         </div>
       </div>

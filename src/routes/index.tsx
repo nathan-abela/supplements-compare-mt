@@ -272,6 +272,7 @@ function ListPage(): React.ReactNode {
           {groups}
         </FilterPanel>
       }
+      footer={<SiteFooter />}
     >
       <ListToolbar
         title={title}
@@ -360,7 +361,6 @@ function ListPage(): React.ReactNode {
           </EmptyContent>
         </Empty>
       )}
-      <SiteFooter checkedAt={checkedAt} />
       <FiltersPill count={active.length} onClick={() => setSheetCategory(cat)} />
       <FilterSheet
         open={sheetCategory === cat}

@@ -6,7 +6,6 @@ import { PackPicture } from "#/components/pack-picture";
 import { AboutLinks, DISCLAIMER } from "#/components/site-footer";
 import { formatAmount } from "#/lib/products/amount";
 import type { Catalogue } from "#/lib/catalogue/catalogue";
-import { formatDate } from "#/lib/dates";
 import { formatEuro } from "#/lib/money";
 import { shelfPicks, shopHomes } from "#/lib/products/shelf";
 import type { ShelfPick } from "#/lib/products/shelf";
@@ -74,8 +73,7 @@ export function ShelfFooter({ catalogue }: { catalogue: Catalogue }): React.Reac
                 Supplement Prices <span className="font-normal">Malta</span>
               </span>
             </p>
-            <p className="pt-4">Prices checked {formatDate(catalogue.checkedAt)}</p>
-            <p className="pt-2 type-meta text-muted-foreground">{DISCLAIMER}</p>
+            <p className="pt-4 type-meta text-muted-foreground">{DISCLAIMER}</p>
           </div>
           <div className="flex gap-x-16 max-md:w-full max-md:flex-col max-md:gap-y-6">
             <nav

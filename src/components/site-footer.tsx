@@ -1,14 +1,11 @@
 import { Link } from "@tanstack/react-router";
 
-import { formatDate } from "#/lib/dates";
-
 /** Where the code lives, and where a wrong price is reported. */
 const REPOSITORY = "https://github.com/nathan-abela/supplements-compare-mt";
 /** What every footer says about where its prices come from. */
-export const DISCLAIMER =
-  "Prices come from each shop's own site. This site is not affiliated with any of them.";
+export const DISCLAIMER = "Prices come from each shop's own site. Not affiliated with any shop.";
 const LINK =
-  "inline-flex h-11 items-center rounded-sm font-medium text-link outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "flex h-11 items-center rounded-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring";
 
 /** The site's own pages and its repository, each link styled by the footer it sits in. */
 export function AboutLinks({ className }: { className: string }): React.ReactNode {
@@ -20,35 +17,27 @@ export function AboutLinks({ className }: { className: string }): React.ReactNod
       <Link to="/privacy" className={className}>
         Privacy
       </Link>
-      <a href={REPOSITORY} target="_blank" rel="noreferrer" className={className}>
-        Source on GitHub
-      </a>
       <a href={`${REPOSITORY}/issues/new`} target="_blank" rel="noreferrer" className={className}>
         Report a wrong price
+      </a>
+      <a href={REPOSITORY} target="_blank" rel="noreferrer" className={className}>
+        GitHub
       </a>
     </>
   );
 }
 
-interface SiteFooterProps {
-  /** The day of the latest crawl, as an ISO date. */
-  checkedAt: string;
-}
-
-/** The strip that ends a list. */
-export function SiteFooter({ checkedAt }: SiteFooterProps): React.ReactNode {
+/** The compact footer, for a page that is scanned and not read to its end. It goes in the shell's `footer`. */
+export function SiteFooter(): React.ReactNode {
   return (
-    <footer className="mt-12 border-t">
-      <div className="flex min-h-14 flex-wrap items-center gap-x-10 max-md:flex-col max-md:items-start max-md:pt-4 max-md:pb-2">
-        <p>Prices checked {formatDate(checkedAt)}</p>
-        <nav
-          aria-label="About this site"
-          className="flex flex-wrap gap-x-6 max-md:flex-col max-md:items-start"
-        >
-          <AboutLinks className={LINK} />
-        </nav>
-      </div>
+    <footer className="flex flex-wrap items-center gap-x-10 border-t px-4 max-md:flex-col-reverse max-md:items-stretch max-md:gap-y-2 max-md:pt-4 max-md:pb-24 md:px-8 md:py-1.5">
       <p className="type-meta text-muted-foreground">{DISCLAIMER}</p>
+      <nav
+        aria-label="About this site"
+        className="flex flex-wrap gap-x-6 max-md:grid max-md:grid-cols-2 max-md:gap-x-4 md:ml-auto"
+      >
+        <AboutLinks className={LINK} />
+      </nav>
     </footer>
   );
 }

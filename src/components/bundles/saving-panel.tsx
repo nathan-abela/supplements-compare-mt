@@ -1,3 +1,4 @@
+import { IconExternalLink } from "@tabler/icons-react";
 import { cn } from "cn";
 
 import { BundlePicture, posterOf } from "#/components/bundles/bundle-parts";
@@ -63,6 +64,7 @@ export function SavingPanel({ priced, checkedAt }: SavingPanelProps): React.Reac
         render={<a href={bundle.url} target="_blank" rel="noreferrer" />}
       >
         View at {shop}
+        <IconExternalLink aria-hidden="true" />
       </Button>
 
       {isCompared && (

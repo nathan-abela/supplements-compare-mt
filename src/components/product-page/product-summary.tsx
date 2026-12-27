@@ -1,3 +1,4 @@
+import { IconExternalLink } from "@tabler/icons-react";
 import { cn } from "cn";
 import { useState } from "react";
 
@@ -214,6 +215,7 @@ export function ProductSummary({
           render={<a href={price.url} target="_blank" rel="noreferrer" />}
         >
           View at {shop}
+          <IconExternalLink aria-hidden="true" />
         </Button>
       </div>
     </section>
