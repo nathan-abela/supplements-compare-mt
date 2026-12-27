@@ -1027,8 +1027,10 @@
   ],
   "protein-malta:bundle50": [
     { "offerId": "protein-malta:applied-nutrition-abe-cherry-cola-375g", "label": "ABE Pre-Workout 375g", "quantity": 2 },
-    { "offerId": "protein-malta:applied-nutrition-creatine-monohydrate-250g", "label": "Applied Nutrition Creatine Monohydrate 250g", "quantity": 1 },
-    { "offerId": "protein-malta:applied-nutrition-abe-shaker-black-400ml", "label": "ABE Shaker 400ml", "quantity": 1 }
+    { "offerId": null, "label": "Shaker or nasal strips", "quantity": 1, "choices": [
+      { "productKey": "applied-nutrition-abe-shaker-400ml", "label": "ABE Shaker 400ml" },
+      { "productKey": "applied-nutrition-performance-nasal-strips", "label": "Applied Nutrition Nasal Strips" }
+    ] }
   ],
   "protein-malta:bundle51": [
     { "offerId": "protein-malta:an-bcaa-amino-hydrate-green-apple-450g", "label": "Applied Nutrition BCAA Amino Hydrate 450g", "quantity": 2 },
@@ -1038,12 +1040,13 @@
   ],
   "protein-malta:bundle54": [
     { "offerId": "protein-malta:applied-nutrition-critical-whey-chocolate-2kg", "label": "Applied Nutrition Critical Whey 2kg", "quantity": 2 },
-    { "offerId": "protein-malta:bodyfuel-creatine-sticks-10x5g-unflavoured", "label": "Applied Nutrition BodyFuel Creatine Stick 5g", "quantity": 10 },
+    { "offerId": "protein-malta:applied-nutrition-creatine-monohydrate-250g", "label": "Applied Nutrition Creatine Monohydrate 250g", "quantity": 1 },
     { "offerId": "protein-malta:an-green-multi-vitamin-complex-60cap", "label": "Applied Nutrition Greens & Multivitamin 60 capsules", "quantity": 1 },
-    { "offerId": null, "label": "Free T-shirt or metal shaker", "quantity": 1 }
+    { "offerId": "protein-malta:applied-nutrition-shaker", "label": "Applied Nutrition Shaker", "quantity": 1 }
   ],
   "protein-malta:bundle54-1": [
     { "offerId": "protein-malta:applied-nutrition-critical-whey-chocolate-2kg", "label": "Applied Nutrition Critical Whey 2kg", "quantity": 3 },
+    { "offerId": "protein-malta:bodyfuel-creatine-sticks-10x5g-unflavoured", "label": "Applied Nutrition BodyFuel Creatine Stick 5g", "quantity": 30 },
     { "offerId": "protein-malta:applied-nutritionnasal-strips", "label": "Applied Nutrition Nasal Strips", "quantity": 1 }
   ],
   "protein-malta:bundle55": [
@@ -1076,7 +1079,10 @@
     { "offerId": "protein-malta:applied-nutrition-critical-whey-chocolate-2kg", "label": "Applied Nutrition Critical Whey 2kg", "quantity": 1 },
     { "offerId": "protein-malta:bodyfuel-creatine-sticks-10x5g-unflavoured", "label": "Applied Nutrition BodyFuel Creatine Stick 5g", "quantity": 10 },
     { "offerId": "protein-malta:an-green-multi-vitamin-complex-60cap", "label": "Applied Nutrition Greens & Multivitamin 60 capsules", "quantity": 1 },
-    { "offerId": null, "label": "Free T-shirt or metal shaker", "quantity": 1 }
+    { "offerId": null, "label": "Free T-shirt or metal shaker", "quantity": 1, "choices": [
+      { "productKey": null, "label": "Applied Nutrition T-shirt" },
+      { "productKey": "applied-nutrition-metal-shaker", "label": "Applied Nutrition Metal Shaker" }
+    ] }
   ],
   "protein-malta:bundle83": [
     { "offerId": "protein-malta:leap-nutrition-cre-ahead-creatine-monohydrate-300g", "label": "Leap Nutrition CreAhead Creatine 300g", "quantity": 1 },
