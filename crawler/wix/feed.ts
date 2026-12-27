@@ -30,7 +30,14 @@ export const WixProductSchema = z.object({
   options: z.array(
     z.object({
       title: z.string(),
-      selections: z.array(z.object({ id: z.number(), value: z.string() })),
+      selections: z.array(
+        z.object({
+          id: z.number(),
+          value: z.string(),
+          /** The pictures the page switches to when this option is picked. */
+          linkedMediaItems: z.array(z.object({ fullUrl: z.url() })).nullish(),
+        }),
+      ),
     }),
   ),
   /** One entry per combination of options that the shop tracks on its own. */

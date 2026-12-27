@@ -232,19 +232,34 @@ describe("buildCatalogue on flavours", () => {
     expect(pictures).toBeUndefined();
   });
 
-  it("takes no flavour picture from a shop's own server", () => {
+  it("reads a picture per flavour from a listing that sells several", () => {
     const pictures = picturesOf(
-      flavoured(
-        "Chocolate",
-        "https://maltaelitesupps.com/wp-content/uploads/chocolate-300x300.webp",
-      ),
-      flavoured(
-        "Vanilla",
-        "https://maltaelitesupps.com/wp-content/uploads/vanilla-300x300.webp",
-        6400,
-      ),
+      offer("protein-malta", 6325, {
+        flavours: [
+          { name: "Chocolate", inStock: true, imageUrl: `${CDN}/chocolate.jpg` },
+          { name: "Vanilla", inStock: true, imageUrl: `${CDN}/vanilla.jpg` },
+          { name: "Banana", inStock: true },
+        ],
+        imageUrl: `${CDN}/chocolate.jpg`,
+      }),
     );
-    expect(pictures).toBeUndefined();
+    expect(pictures).toEqual({
+      "Chocolate Milkshake": `${CDN}/chocolate.jpg`,
+      "Vanilla Ice Cream": `${CDN}/vanilla.jpg`,
+    });
+  });
+
+  it("prefers an image network's picture to one on a shop's own server", () => {
+    const own = "https://maltaelitesupps.com/wp-content/uploads";
+    const pictures = picturesOf(
+      flavoured("Chocolate", `${own}/chocolate-300x300.webp`),
+      flavoured("Chocolate", `${CDN}/chocolate.jpg`, 6400),
+      flavoured("Vanilla", `${own}/vanilla-300x300.webp`, 6500),
+    );
+    expect(pictures).toEqual({
+      "Chocolate Milkshake": `${CDN}/chocolate.jpg`,
+      "Vanilla Ice Cream": `${own}/vanilla-300x300.webp`,
+    });
   });
 });
 

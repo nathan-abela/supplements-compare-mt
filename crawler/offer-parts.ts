@@ -279,6 +279,14 @@ function pricing(
   };
 }
 
+/** The pictures that show one flavour of a pack and no other. */
+function ownPictures(sellables: Sellable[]): Set<string> {
+  const pictured = sellables.filter(({ flavour, imageUrl }) => flavour && imageUrl);
+  const byPicture = Map.groupBy(pictured, ({ imageUrl }) => imageUrl ?? "");
+  const own = [...byPicture].filter(([, shown]) => shown.length === 1).map(([url]) => url);
+  return new Set(own.length > 1 ? own : []);
+}
+
 /**
  * One offer per pack label, with the flavours sold in that pack collapsed into
  * it. A listing that is one flavour of a product gets that flavour from its
@@ -308,12 +316,14 @@ export function buildOffers(
       form,
       packSize,
     });
+    const own = ownPictures(group);
     const chosen: Flavour[] = group
       .filter((sellable) => sellable.flavour)
-      .map(({ flavour, inStock, priceCents }) => ({
+      .map(({ flavour, inStock, priceCents, imageUrl }) => ({
         name: flavour,
         inStock,
         ...(priceCents > 0 && priceCents !== price.priceCents && { priceCents }),
+        ...(imageUrl && own.has(imageUrl) && { imageUrl }),
       }));
     const titled: Flavour[] = product?.flavour
       ? [{ name: product.flavour, inStock: price.inStock }]

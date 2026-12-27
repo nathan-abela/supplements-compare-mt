@@ -11,6 +11,7 @@ import { ProductLink } from "#/components/product-link";
 import { Button } from "#/components/ui/button";
 import { AMOUNT_PRESETS, makeUp } from "#/lib/products/amount";
 import type { Product } from "#/lib/catalogue/catalogue";
+import { isOnImageNetwork } from "#/lib/catalogue/images";
 import { amountValue } from "#/lib/search/list-search";
 import { formatEuro } from "#/lib/money";
 import type { FlavourOption } from "#/lib/products/flavour-prices";
@@ -39,7 +40,11 @@ interface FlavourPicturesProps {
   onPeek: (flavour: string | null) => void;
 }
 
-/** One small picture per flavour. Picking one shows it in the product's large picture. */
+/**
+ * One small picture per flavour. Picking one shows it in the product's large
+ * picture. Only pictures on an image network are in the row, since loading a
+ * row of them is too much to ask of a shop's own server.
+ */
 function FlavourPictures({
   product,
   pictures,
@@ -53,7 +58,7 @@ function FlavourPictures({
       className="flex flex-wrap gap-1 max-md:max-w-full max-md:flex-nowrap max-md:overflow-x-auto max-md:p-0.5"
     >
       {product.flavours
-        .filter((flavour) => pictures[flavour])
+        .filter((flavour) => isOnImageNetwork(pictures[flavour] ?? null))
         .map((flavour) => (
           <li key={flavour}>
             <button

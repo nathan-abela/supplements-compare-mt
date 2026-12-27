@@ -65,6 +65,30 @@ describe("normaliseShopify", () => {
     ]);
   });
 
+  it("keeps a flavour's own picture and drops one that two flavours share", () => {
+    const picture = (name: string): Record<string, string> => ({
+      src: `https://cdn.shopify.com/s/files/1/${name}.jpg`,
+    });
+    const { snapshot } = normalise(
+      "supplemented-malta",
+      product({
+        options: [{ name: "Flavour" }],
+        variants: [
+          variant({ option1: "Cola", featured_image: picture("cola") }),
+          variant({ option1: "Mango", featured_image: picture("mango") }),
+          variant({ option1: "Lemon", featured_image: picture("tub") }),
+          variant({ option1: "Lime", featured_image: picture("tub") }),
+        ],
+      }),
+    );
+    expect(snapshot.offers[0].flavours.map(({ imageUrl }) => imageUrl)).toEqual([
+      picture("cola").src,
+      picture("mango").src,
+      undefined,
+      undefined,
+    ]);
+  });
+
   it("collapses flavours and leads with the cheapest one in stock", () => {
     const { snapshot } = normalise(
       "supplemented-malta",

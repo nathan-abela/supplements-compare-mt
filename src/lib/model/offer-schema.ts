@@ -23,6 +23,8 @@ export const FlavourSchema = z.object({
   inStock: z.boolean(),
   /** What this flavour costs. Left out when that is the offer's own price. */
   priceCents: cents.optional(),
+  /** The flavour's own picture. Left out when the shop shows the same one for another flavour. */
+  imageUrl: z.url().optional(),
 });
 
 /**

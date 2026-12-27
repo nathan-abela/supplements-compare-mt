@@ -2,18 +2,19 @@ import { readdirSync, readFileSync } from "node:fs";
 import { test as base, expect } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 
-import { buildCatalogue } from "../src/lib/catalogue/catalogue.ts";
+import { buildCatalogue, buildFlavourPictures } from "../src/lib/catalogue/catalogue.ts";
 import type { Product } from "../src/lib/catalogue/catalogue.ts";
 import type { ShopSnapshot } from "../src/lib/model/offer-schema.ts";
 
 const SNAPSHOTS = new URL("../data/snapshots/", import.meta.url);
 
-/** The catalogue the site shows, so a check picks products that exist after any crawl. */
-export const catalogue = buildCatalogue(
-  readdirSync(SNAPSHOTS).map(
-    (name) => JSON.parse(readFileSync(new URL(name, SNAPSHOTS), "utf8")) as ShopSnapshot,
-  ),
+const snapshots = readdirSync(SNAPSHOTS).map(
+  (name) => JSON.parse(readFileSync(new URL(name, SNAPSHOTS), "utf8")) as ShopSnapshot,
 );
+
+/** The catalogue the site shows, so a check picks products that exist after any crawl. */
+export const catalogue = buildCatalogue(snapshots);
+export const flavourPictures = buildFlavourPictures(snapshots);
 
 /** The product with the most of something. */
 export function productWithMost(count: (product: Product) => number): Product {

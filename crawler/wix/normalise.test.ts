@@ -60,6 +60,32 @@ function normalise(...products: Record<string, unknown>[]): NormaliseResult {
   return normaliseAt("j-supps", products);
 }
 
+describe("normaliseWix", () => {
+  it("takes the picture the shop linked to a flavour", () => {
+    const linked = (name: string): string => `https://static.wixstatic.com/media/${name}.png`;
+    const { snapshot } = normalise(
+      product({
+        options: [
+          {
+            title: "Flavour",
+            selections: [
+              { id: 1, value: "Cola", linkedMediaItems: [{ fullUrl: linked("cola") }] },
+              { id: 2, value: "Mango", linkedMediaItems: [{ fullUrl: linked("mango") }] },
+              { id: 3, value: "Mixed", linkedMediaItems: [] },
+            ],
+          },
+        ],
+        productItems: [1, 2, 3].map((id) => item({ optionsSelections: [id] })),
+      }),
+    );
+    expect(snapshot.offers[0].flavours).toEqual([
+      { name: "Cola", inStock: true, imageUrl: linked("cola") },
+      { name: "Mango", inStock: true, imageUrl: linked("mango") },
+      { name: "Mixed", inStock: true },
+    ]);
+  });
+});
+
 describe("extractWixProduct", () => {
   it("finds the product record inside the page data", () => {
     const record = { urlPart: "whey", productItems: [] };

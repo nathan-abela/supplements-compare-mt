@@ -336,9 +336,8 @@ function byPicture(offers: Offer[]): Offer[] {
 }
 
 /**
- * The picture of each flavour, from the listings that sell one flavour only.
- * Only a platform's image network is used: a product page shows a row of
- * these, and that row is not worth a request each to a shop's own server.
+ * The picture of each flavour: the one its shop shows for it, or that of a
+ * listing that sells one flavour only. An image network's comes first.
  */
 function flavourPicturesOf(
   offers: Offer[],
@@ -347,9 +346,15 @@ function flavourPicturesOf(
 ): Record<string, string> | null {
   const names = new Map(flavours.map((name) => [flavourKey(name, productKey), name]));
   const pictures: Record<string, string> = {};
-  for (const { flavours: sold, imageUrl } of byPicture(offers)) {
-    const name = sold.length === 1 ? names.get(flavourKey(sold[0].name, productKey)) : undefined;
-    if (name && imageUrl && isOnImageNetwork(imageUrl)) pictures[name] ??= imageUrl;
+  const shown = byPicture(offers).flatMap(({ flavours: sold, imageUrl }) =>
+    sold.map((flavour) => ({
+      name: names.get(flavourKey(flavour.name, productKey)),
+      imageUrl: flavour.imageUrl ?? (sold.length === 1 ? imageUrl : null),
+    })),
+  );
+  const onNetwork = shown.filter(({ imageUrl }) => isOnImageNetwork(imageUrl));
+  for (const { name, imageUrl } of [...onNetwork, ...shown]) {
+    if (name && imageUrl && thumbnailUrl(imageUrl, 1)) pictures[name] ??= imageUrl;
   }
   return new Set(Object.values(pictures)).size > 1 ? pictures : null;
 }

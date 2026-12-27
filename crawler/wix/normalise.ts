@@ -8,6 +8,7 @@ import { WixPageSchema } from "./feed.ts";
 import type { WixProduct } from "./feed.ts";
 
 type WixOption = WixProduct["options"][number];
+type WixSelection = WixOption["selections"][number];
 type WixItem = WixProduct["productItems"][number];
 
 const FLAVOUR_OPTION = /flavou?r|taste/i;
@@ -66,11 +67,14 @@ function flavourPart(option: WixOption, value: string): string {
 }
 
 /** The selections an item stands for, each with the option it belongs to. */
-function selectionsOf(product: WixProduct, item: WixItem): [option: WixOption, value: string][] {
+function selectionsOf(
+  product: WixProduct,
+  item: WixItem,
+): [option: WixOption, selection: WixSelection][] {
   return product.options.flatMap((option) =>
     option.selections
       .filter((selection) => item.optionsSelections.includes(selection.id))
-      .map((selection): [WixOption, string] => [option, selection.value]),
+      .map((selection): [WixOption, WixSelection] => [option, selection]),
   );
 }
 
@@ -78,7 +82,18 @@ function join(parts: string[], separator: string): string {
   return parts.filter(Boolean).join(separator);
 }
 
-function itemSellable(item: WixItem, label: string, flavour: string): Sellable {
+/** The picture linked to the flavour among these selections, if the shop linked one. */
+function linkedPicture(selections: [option: WixOption, selection: WixSelection][]): string | null {
+  const flavour = selections.find(([option]) => FLAVOUR_OPTION.test(option.title));
+  return flavour?.[1].linkedMediaItems?.[0]?.fullUrl ?? null;
+}
+
+function itemSellable(
+  item: WixItem,
+  label: string,
+  flavour: string,
+  imageUrl: string | null,
+): Sellable {
   const isReduced = item.comparePrice > 0 && item.comparePrice < item.price;
   return {
     label,
@@ -86,7 +101,7 @@ function itemSellable(item: WixItem, label: string, flavour: string): Sellable {
     priceCents: toCents(isReduced ? item.comparePrice : item.price),
     compareAtCents: isReduced ? toCents(item.price) : null,
     inStock: item.inventory.status === IN_STOCK,
-    imageUrl: null,
+    imageUrl,
   };
 }
 
@@ -97,9 +112,12 @@ function itemSellable(item: WixItem, label: string, flavour: string): Sellable {
 function untrackedSellables(product: WixProduct, item: WixItem): Sellable[] {
   const flavours = product.options
     .filter((option) => FLAVOUR_OPTION.test(option.title))
-    .flatMap((option) => option.selections.map((selection) => selection.value));
-  const names = flavours.length > 0 ? flavours : [""];
-  return names.map((flavour) => itemSellable(item, "", flavour));
+    .flatMap((option) =>
+      option.selections.map((selection) =>
+        itemSellable(item, "", selection.value, linkedPicture([[option, selection]])),
+      ),
+    );
+  return flavours.length > 0 ? flavours : [itemSellable(item, "", "", null)];
 }
 
 /** Items that differ only in a free gift or sample are the same thing to buy. */
@@ -127,14 +145,14 @@ function toSellables(product: WixProduct): Sellable[] {
     product.productItems.map((item) => {
       const selections = selectionsOf(product, item);
       const label = join(
-        selections.map(([option, value]) => packPart(option, value)),
+        selections.map(([option, { value }]) => packPart(option, value)),
         " ",
       );
       const flavour = join(
-        selections.map(([option, value]) => flavourPart(option, value)),
+        selections.map(([option, { value }]) => flavourPart(option, value)),
         " / ",
       );
-      return itemSellable(item, label, flavour);
+      return itemSellable(item, label, flavour, linkedPicture(selections));
     }),
   );
 }

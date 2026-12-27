@@ -3,6 +3,7 @@ import { flavourOptions, inFlavours } from "../src/lib/products/flavour-prices.t
 import {
   catalogue,
   expect,
+  flavourPictures,
   open,
   openFilters,
   productCount,
@@ -195,4 +196,30 @@ test("the bundles list filters and opens a bundle", async ({ page }) => {
   await expect(page).toHaveURL(/\/b\/.+/);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   expect(catalogue.bundles.length).toBeGreaterThan(0);
+});
+
+/** A flavour with a picture of its own, on a product that leads with another flavour's. */
+const pictured = catalogue.products
+  .flatMap(({ key, imageUrl }) =>
+    Object.entries(flavourPictures[key] ?? {}).map(([flavour, picture]) => ({
+      key,
+      flavour,
+      picture,
+      isMain: picture === imageUrl,
+    })),
+  )
+  .find(({ picture, isMain }) => !isMain && picture.startsWith("https://cdn.shopify.com/"));
+
+test("picking a flavour shows its picture", async ({ page }) => {
+  if (!pictured) throw new Error("No product has flavour pictures");
+  await open(page, `./p/${pictured.key}`);
+  const { pathname } = new URL(pictured.picture);
+  const small = page.getByRole("button", { name: pictured.flavour, exact: true });
+  // Pictures are blocked here, so what counts is that the page asks for the large one.
+  const asked = page.waitForRequest((request) => {
+    const url = new URL(request.url());
+    return url.pathname === pathname && Number(url.searchParams.get("width")) > 200;
+  });
+  await small.click();
+  await asked;
 });
