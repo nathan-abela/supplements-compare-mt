@@ -209,7 +209,14 @@ test("a favourite is kept, listed and marked until it is taken out", async ({ pa
   await favourites.click();
   await expect(page.getByRole("heading", { level: 1, name: "Favourites" })).toBeVisible();
   expect(await productCount(page)).toBe(1);
-  await expect(page.locator("main").getByText("Favourite", { exact: true })).toHaveCount(1);
+  const mark = page.locator("main").getByText("Favourite", { exact: true }).locator("..");
+  await expect(mark).toHaveCount(1);
+  const [markBox, pictureBox] = await Promise.all([
+    mark.boundingBox(),
+    mark.locator("xpath=preceding-sibling::*").boundingBox(),
+  ]);
+  const rightOf = (box: typeof markBox) => (box ? box.x + box.width : NaN);
+  expect(Math.abs(rightOf(markBox) - rightOf(pictureBox))).toBeLessThan(10);
 
   await productLinks(page).first().click();
   await page.getByRole("button", { name: "Favourite" }).click();
