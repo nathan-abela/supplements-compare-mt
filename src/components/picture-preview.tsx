@@ -13,8 +13,8 @@ const OPEN_DELAY_MS = 250;
 
 interface Preview {
   picture: Pictured;
-  /** The side of the small picture the pointer rests on, when it shows the same picture. */
-  shownAt?: number;
+  /** The side of the small picture the pointer rests on, in CSS pixels. */
+  shownAt: number;
 }
 
 const previews = PreviewCard.createHandle<Preview>();
@@ -45,25 +45,15 @@ interface PicturePreviewTriggerProps {
   picture: Pictured;
   /**
    * The side of the small picture inside, in CSS pixels. It stands in for the
-   * enlarged one while that loads. Left out when the small picture shows
-   * something else, ex. a bundle's first item for its poster.
+   * enlarged one while that loads.
    */
-  shownAt?: number;
+  shownAt: number;
   /**
    * The element that carries the hover: a link with `PREVIEW_LINK` in a row,
    * or a plain element inside a card that is a link already.
    */
   render: React.ReactElement;
   children: React.ReactNode;
-}
-
-/** Starts loading the enlarged picture, so it is there when the card opens. */
-function preload({ imageUrl }: Pictured): void {
-  const src = thumbnailUrl(imageUrl, PREVIEW_SIZE);
-  if (!src) return;
-  const image = new Image();
-  image.referrerPolicy = "no-referrer";
-  image.src = src;
 }
 
 /** Wraps a small picture so that resting the pointer on it opens the enlarged one. */
@@ -79,7 +69,6 @@ export function PicturePreviewTrigger({
       payload={{ picture, shownAt }}
       delay={OPEN_DELAY_MS}
       closeDelay={0}
-      onPointerEnter={shownAt === undefined ? () => preload(picture) : undefined}
       render={render}
     >
       {children}
@@ -91,8 +80,6 @@ export function PicturePreviewTrigger({
  * The enlarged picture, one for the whole site, mounted by the shell. It
  * opens away from the name, so the name stays readable, and flips over when
  * there is no room. The small picture stands in for it until it arrives.
- * Where the small picture shows something else, the enlarged one starts
- * loading as the pointer arrives.
  */
 export function PicturePreview(): React.ReactNode {
   const canHover = useCanHover();

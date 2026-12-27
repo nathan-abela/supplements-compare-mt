@@ -1,7 +1,7 @@
 import { IconExternalLink } from "@tabler/icons-react";
 import { cn } from "cn";
 
-import { BundleLink, BundleThumb, posterOf, Saving } from "#/components/bundles/bundle-parts";
+import { BundleLink, BundlePicture, posterOf, Saving } from "#/components/bundles/bundle-parts";
 import {
   hasPreview,
   PicturePreviewTrigger,
@@ -135,7 +135,7 @@ export function BundleTable({
             const { bundle, lines, singlesCents } = priced;
             const shop = shopById(bundle.shop).name;
             const note = contentsNote(lines);
-            const thumb = <BundleThumb priced={priced} size={48} />;
+            const thumb = <BundlePicture bundle={bundle} size={48} />;
             const poster = posterOf(bundle);
             return (
               <TableRow key={bundle.id} className="relative hover:bg-accent active:bg-accent">
@@ -144,6 +144,7 @@ export function BundleTable({
                     {canHover && hasPreview(poster) ? (
                       <PicturePreviewTrigger
                         picture={poster}
+                        shownAt={48}
                         render={
                           <BundleLink bundle={bundle} fromList={fromList} {...PREVIEW_LINK} />
                         }

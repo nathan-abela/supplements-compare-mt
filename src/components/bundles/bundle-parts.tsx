@@ -42,23 +42,6 @@ export function BundlePicture({ bundle, size, className }: BundlePictureProps): 
   );
 }
 
-/**
- * A bundle's picture for a row. A shop's own picture is a poster that reads as
- * a blur at this size, so the first item the shop sells on its own stands in
- * for it.
- */
-export function BundleThumb({
-  priced,
-  size,
-}: {
-  priced: PricedBundle;
-  size: number;
-}): React.ReactNode {
-  const product = priced.lines.find((line) => line.product)?.product;
-  if (!product) return <BundlePicture bundle={priced.bundle} size={size} />;
-  return <PackPicture product={product} size={size} dimmed={!priced.bundle.inStock} />;
-}
-
 interface SavingProps {
   priced: PricedBundle;
   /** Puts "Save" before the figure, for a place without a header that says so. */
