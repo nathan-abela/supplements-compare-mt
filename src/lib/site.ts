@@ -1,5 +1,6 @@
 export const SITE_NAME = "Supplement Prices Malta";
 export const SITE_DESCRIPTION = "Compare gym supplement prices across Maltese online shops.";
+export const CONTACT_EMAIL = "nathanabela7+supplements@gmail.com";
 
 /** Share previews need full addresses, and a prerendered page does not know its own host. */
 const ORIGIN = "https://nathan-abela.github.io";

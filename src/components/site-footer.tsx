@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 
-/** Where the code lives, and where a wrong price is reported. */
+import { CONTACT_EMAIL } from "#/lib/site";
+
 const REPOSITORY = "https://github.com/nathan-abela/supplements-compare-mt";
 /** What every footer says about where its prices come from. */
 export const DISCLAIMER = "Prices come from each shop's own site. Not affiliated with any shop.";
@@ -17,8 +18,8 @@ export function AboutLinks({ className }: { className: string }): React.ReactNod
       <Link to="/privacy" className={className}>
         Privacy
       </Link>
-      <a href={`${REPOSITORY}/issues/new`} target="_blank" rel="noreferrer" className={className}>
-        Report a wrong price
+      <a href={`mailto:${CONTACT_EMAIL}`} className={className}>
+        Contact
       </a>
       <a href={REPOSITORY} target="_blank" rel="noreferrer" className={className}>
         GitHub

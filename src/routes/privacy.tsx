@@ -3,16 +3,15 @@ import { createFileRoute } from "@tanstack/react-router";
 import { TextPage, TextSection } from "#/components/text-page";
 import { formatDate } from "#/lib/dates";
 import { PICTURE_SOURCES } from "#/lib/catalogue/images";
-import { pageMeta } from "#/lib/site";
+import { CONTACT_EMAIL, pageMeta } from "#/lib/site";
 import { loadCatalogue } from "#/load-catalogue";
 
 const TITLE = "Privacy";
 /** The day this text last changed, as an ISO date. */
-const UPDATED = "2026-12-24";
+const UPDATED = "2026-12-27";
 const NOTE = `Updated ${formatDate(UPDATED)}`;
 const GITHUB_PRIVACY =
   "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement";
-const ISSUES = "https://github.com/nathan-abela/supplements-compare-mt/issues";
 const LINK =
   "rounded-sm font-medium text-link outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
@@ -93,11 +92,11 @@ function PrivacyText(): React.ReactNode {
 
       <TextSection title="Questions">
         <p>
-          Open an issue{" "}
-          <a href={ISSUES} target="_blank" rel="noreferrer" className={LINK}>
-            on GitHub
+          Email{" "}
+          <a href={`mailto:${CONTACT_EMAIL}`} className={LINK}>
+            {CONTACT_EMAIL}
           </a>
-          . Issues are public.
+          .
         </p>
       </TextSection>
     </>
