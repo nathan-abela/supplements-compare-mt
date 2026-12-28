@@ -1,0 +1,227 @@
+/* The scene takes the height the page has left, so its floor meets the footer. */
+main:has(> .rest-frame) {
+  display: flex;
+  flex-direction: column;
+}
+
+.rest-frame {
+  --wall: var(--primary);
+  --wall-top: color-mix(in oklab, var(--primary), white 12%);
+  --floor: color-mix(in oklab, var(--primary), black 40%);
+
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  container-type: inline-size;
+  margin: 0 -1rem -3rem;
+}
+
+.dark .rest-frame {
+  --wall: color-mix(in oklab, var(--primary), black 42%);
+  --wall-top: color-mix(in oklab, var(--primary), black 52%);
+  --floor: color-mix(in oklab, var(--primary), black 70%);
+}
+
+/* The border image paints the wall and floor on to the window's right edge without making the page wider. */
+.rest-stage {
+  --drawing: min(46cqi, 100dvh - 25rem, 46rem);
+
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  padding-top: 2rem;
+  border-image: linear-gradient(
+      var(--wall-top),
+      var(--wall) calc(100% - var(--drawing) * 0.23),
+      var(--floor) calc(100% - var(--drawing) * 0.23)
+    )
+    fill 0 / 0 / 0 100vw 0 0;
+}
+
+.rest-heading {
+  margin-top: auto;
+  color: #fff;
+  font-size: clamp(3rem, min(15.4cqi, 13dvh), 7rem);
+  font-weight: 900;
+  font-stretch: 72%;
+  line-height: 0.9;
+  letter-spacing: -0.015em;
+}
+
+.rest-back {
+  height: 2.75rem;
+  padding-inline: 1.25rem;
+  background: #fff;
+  color: #0b46c9;
+  font-size: 1rem;
+}
+
+.rest-back:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .rest-back:hover {
+    background: #dfe9ff;
+  }
+}
+
+.rest-drawing {
+  height: var(--drawing);
+  max-width: 100%;
+  touch-action: pan-y;
+  margin-top: auto;
+}
+
+.rest-drawing :is(g, path) {
+  transform-box: view-box;
+  transform-origin: 0 0;
+}
+
+/* Below the sidebar's width the category pills sit right above. */
+@media (width < 68.75rem) {
+  .rest-frame {
+    margin-top: 0.75rem;
+  }
+}
+
+@container (width < 40rem) {
+  .rest-stage {
+    --drawing: 46cqi;
+  }
+}
+
+@media (width >= 48rem) {
+  .rest-frame {
+    margin-inline: -2rem;
+  }
+}
+
+/* A phone held sideways: the words stand beside the drawing. */
+@media (height < 32rem) and (orientation: landscape) {
+  .rest-stage {
+    --drawing: min(29cqi, 100dvh - 8rem);
+
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-content: end;
+    justify-items: start;
+    gap: 1rem;
+    padding: 0.5rem 0 0 1rem;
+  }
+
+  .rest-heading {
+    align-self: end;
+    font-size: clamp(2.5rem, 7cqi, 4rem);
+  }
+
+  .rest-back {
+    align-self: start;
+  }
+
+  .rest-drawing {
+    grid-area: 1 / 2 / span 2;
+    justify-self: center;
+    margin-top: 0;
+  }
+}
+
+.rest-sleeper {
+  animation: rest-breathe 4s ease-in-out 8;
+}
+
+.rest-lid {
+  animation: rest-lid 4s ease-in-out 8;
+}
+
+.rest-snore {
+  opacity: 0;
+  animation: rest-snore 4s linear 8;
+  animation-delay: calc(var(--turn) * 1.33s);
+}
+
+.rest-open-left,
+.rest-open-right {
+  opacity: 0;
+  transform: translate(calc(var(--look-x, 0) * 1.6px), calc(var(--look-y, 0) * 1.4px - 2.4px));
+}
+
+[data-peek="left"] > .rest-open-left,
+[data-peek="right"] > .rest-open-right {
+  opacity: 1;
+}
+
+[data-peek="left"] > .rest-shut-left,
+[data-peek="right"] > .rest-shut-right {
+  opacity: 0;
+}
+
+.rest-drawing:has([data-peek]) .rest-snores {
+  opacity: 0;
+}
+
+.rest-whey {
+  font-size: 5.6px;
+  font-weight: 900;
+  font-stretch: 72%;
+}
+
+.rest-sign {
+  font-size: 6.2px;
+  font-weight: 900;
+  font-stretch: 70%;
+}
+
+@keyframes rest-breathe {
+  0%,
+  100% {
+    transform: none;
+  }
+  45% {
+    transform: scale(1.025, 1.045);
+  }
+}
+
+@keyframes rest-lid {
+  0%,
+  20%,
+  80%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: translateY(-1.4px);
+  }
+}
+
+@keyframes rest-snore {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  20% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(9px, -13px) rotate(12deg) scale(1.5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rest-drawing * {
+    animation: none !important;
+  }
+
+  .rest-snore {
+    opacity: 1;
+    transform: translate(calc(var(--turn) * 4px), calc(var(--turn) * -5.5px))
+      scale(calc(0.7 + var(--turn) * 0.3));
+  }
+}

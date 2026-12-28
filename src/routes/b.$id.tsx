@@ -8,11 +8,11 @@ import { Receipt } from "#/components/bundles/receipt";
 import { SavingPanel } from "#/components/bundles/saving-panel";
 import { BUNDLES } from "#/components/category-nav";
 import { ListSearchField } from "#/components/list-search-field";
+import { NotFoundInShell } from "#/components/not-found";
 import { SearchField } from "#/components/search-field";
 import { Shell, useCategoryEntries } from "#/components/shell";
 import { ShelfFooter } from "#/components/shelf-footer";
-import { Button } from "#/components/ui/button";
-import { Empty, EmptyContent, EmptyHeader, EmptyTitle } from "#/components/ui/empty";
+import { SiteFooter } from "#/components/site-footer";
 import { Skeleton } from "#/components/ui/skeleton";
 import { useBackToList } from "#/hooks/use-back-to-list";
 import { packCount, priceBundles, relatedBundles } from "#/lib/bundles/bundles";
@@ -94,7 +94,7 @@ function BundlePage(): React.ReactNode {
       categories={categories}
       current={BUNDLES}
       search={<ListSearchField />}
-      footer={<ShelfFooter catalogue={catalogue} />}
+      footer={priced ? <ShelfFooter catalogue={catalogue} /> : <SiteFooter />}
     >
       {priced ? (
         <BundleView
@@ -103,23 +103,7 @@ function BundlePage(): React.ReactNode {
           checkedAt={catalogue.checkedAt}
         />
       ) : (
-        <Empty className="max-w-190 py-16">
-          <EmptyHeader>
-            <EmptyTitle>
-              <h1>Not in the last check</h1>
-            </EmptyTitle>
-          </EmptyHeader>
-          <EmptyContent>
-            <Button
-              variant="outline"
-              className="touch:h-11 touch:px-4"
-              nativeButton={false}
-              render={<Link to="/b" />}
-            >
-              All bundles
-            </Button>
-          </EmptyContent>
-        </Empty>
+        <NotFoundInShell />
       )}
     </Shell>
   );
