@@ -250,3 +250,12 @@ test("picking a flavour shows its picture", async ({ page }) => {
   await small.click();
   await asked;
 });
+
+for (const path of ["./nothing/here", "./p/nothing-here", "./b/nothing-here"]) {
+  test(`a dead link to ${path} says so and leads home`, async ({ page }) => {
+    await open(page, path);
+    await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+    await page.getByRole("link", { name: "Back home" }).click();
+    await expect(productLinks(page).first()).toBeVisible();
+  });
+}

@@ -4,14 +4,14 @@ import { useMemo } from "react";
 
 import { BundleTable } from "#/components/bundles/bundle-table";
 import { ListSearchField } from "#/components/list-search-field";
+import { NotFoundInShell } from "#/components/not-found";
 import { ProductSummary } from "#/components/product-page/product-summary";
 import { ShopsTable } from "#/components/product-page/shops-table";
 import { SizesTable } from "#/components/product-page/sizes-table";
 import { SearchField } from "#/components/search-field";
 import { ALL_LABEL, Shell, useCategoryEntries } from "#/components/shell";
 import { ShelfFooter } from "#/components/shelf-footer";
-import { Button } from "#/components/ui/button";
-import { Empty, EmptyContent, EmptyHeader, EmptyTitle } from "#/components/ui/empty";
+import { SiteFooter } from "#/components/site-footer";
 import { Skeleton } from "#/components/ui/skeleton";
 import { useBackToList } from "#/hooks/use-back-to-list";
 import { useMediaQuery } from "#/hooks/use-media-query";
@@ -114,24 +114,13 @@ function ProductPage(): React.ReactNode {
 
   if (!product) {
     return (
-      <Shell categories={categories} current={ALL_CATEGORIES} search={search}>
-        <Empty className="max-w-190 py-16">
-          <EmptyHeader>
-            <EmptyTitle>
-              <h1>Not in the last check</h1>
-            </EmptyTitle>
-          </EmptyHeader>
-          <EmptyContent>
-            <Button
-              variant="outline"
-              className="touch:h-11 touch:px-4"
-              nativeButton={false}
-              render={<Link to="/" search={{ cat: ALL_CATEGORIES }} />}
-            >
-              All prices
-            </Button>
-          </EmptyContent>
-        </Empty>
+      <Shell
+        categories={categories}
+        current={ALL_CATEGORIES}
+        search={search}
+        footer={<SiteFooter />}
+      >
+        <NotFoundInShell />
       </Shell>
     );
   }

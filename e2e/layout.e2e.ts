@@ -27,6 +27,9 @@ const PAGES = {
   "biggest bundle": `./b/${encodeURIComponent(bundle.id)}`,
   about: "./about",
   privacy: "./privacy",
+  "unknown address": "./nothing/here",
+  "product no shop lists": "./p/nothing-here",
+  "bundle no shop lists": "./b/nothing-here",
 };
 
 /** The narrowest a name may get, and the share of names that may be cut short. */

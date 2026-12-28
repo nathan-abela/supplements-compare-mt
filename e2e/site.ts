@@ -25,7 +25,8 @@ export function productWithMost(count: (product: Product) => number): Product {
 
 /**
  * A page that loads nothing but the site itself, so no check ever reaches a
- * shop, and that fails the test when the site logs an error.
+ * shop, and that fails the test when the site logs an error. Chrome logs one
+ * for an address that does not exist, which is right.
  */
 export const test = base.extend({
   page: async ({ page }, use) => {
@@ -36,7 +37,11 @@ export const test = base.extend({
     page.on("pageerror", ({ message }) => errors.push(message));
     page.on("console", (message) => {
       const isBlockedPicture = message.text().includes("net::ERR_FAILED");
-      if (message.type() === "error" && !isBlockedPicture) errors.push(message.text());
+      const isMissingAddress =
+        message.text().includes("status of 404") && message.location().url === page.url();
+      if (message.type() === "error" && !isBlockedPicture && !isMissingAddress) {
+        errors.push(message.text());
+      }
     });
     await use(page);
     expect(errors).toEqual([]);
