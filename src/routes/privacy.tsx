@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { TextPage, TextSection } from "#/components/text-page";
+import { TextLink, TextPage, TextSection } from "#/components/text-page";
 import { formatDate } from "#/lib/dates";
 import { PICTURE_SOURCES } from "#/lib/catalogue/images";
 import { CONTACT_EMAIL, pageMeta } from "#/lib/site";
@@ -9,12 +9,10 @@ import { loadCatalogue } from "#/load-catalogue";
 
 const TITLE = "Privacy";
 /** The day this text last changed, as an ISO date. */
-const UPDATED = "2026-12-27";
+const UPDATED = "2026-12-30";
 const NOTE = `Updated ${formatDate(UPDATED)}`;
 const GITHUB_PRIVACY =
   "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement";
-const LINK =
-  "rounded-sm font-medium text-link outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 export const Route = createFileRoute("/privacy")({
   ssr: false,
@@ -73,9 +71,9 @@ function PrivacyText(): React.ReactNode {
           GitHub hosts this site. It receives each page request with your IP address and the page's
           address, which includes any search and filters. GitHub logs IP addresses for security, and
           those logs are not available to this site. See{" "}
-          <a href={GITHUB_PRIVACY} target="_blank" rel="noreferrer" className={LINK}>
+          <TextLink href={GITHUB_PRIVACY} target="_blank" rel="noreferrer">
             GitHub's privacy statement
-          </a>
+          </TextLink>
           .
         </p>
         <p>
@@ -94,11 +92,8 @@ function PrivacyText(): React.ReactNode {
 
       <TextSection title="Questions">
         <p>
-          Email{" "}
-          <a href={`mailto:${CONTACT_EMAIL}`} className={LINK}>
-            {CONTACT_EMAIL}
-          </a>
-          .
+          <TextLink href={`mailto:${CONTACT_EMAIL}`}>Send an email</TextLink> about anything on this
+          page.
         </p>
       </TextSection>
     </>

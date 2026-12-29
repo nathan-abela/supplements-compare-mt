@@ -55,3 +55,13 @@ export function TextSection({ title, children }: TextSectionProps): React.ReactN
     </section>
   );
 }
+
+/** A link inside running text. */
+export function TextLink(props: React.ComponentProps<"a">): React.ReactNode {
+  return (
+    <a
+      {...props}
+      className="rounded-sm font-medium text-link outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    />
+  );
+}

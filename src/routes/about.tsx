@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { TextPage, TextSection } from "#/components/text-page";
+import { TextLink, TextPage, TextSection } from "#/components/text-page";
 import { Skeleton } from "#/components/ui/skeleton";
 import { formatDate } from "#/lib/dates";
-import { pageMeta } from "#/lib/site";
+import { CONTACT_EMAIL, pageMeta } from "#/lib/site";
 import { FONT_PRELOAD } from "#/font-preload";
 import { loadCatalogue } from "#/load-catalogue";
 
@@ -94,7 +94,19 @@ function AboutText({ checkedAt }: AboutTextProps): React.ReactNode {
       </TextSection>
 
       <TextSection title="When prices are checked">
-        <p>A check is run by hand a few times a year, so a shop's price may have changed since.</p>
+        <p>
+          A check is run by hand a few times a year, ex. around big sales, so a shop's price may
+          have changed since.
+        </p>
+        <p>
+          It opens a shop's public pages one at a time, with a pause after each, at about the pace
+          of a person browsing. That keeps the load on the shop's site small.
+        </p>
+        <p>
+          If a price or a product is wrong,{" "}
+          <TextLink href={`mailto:${CONTACT_EMAIL}`}>send an email</TextLink> and it will be
+          corrected.
+        </p>
         <div>
           Last check:{" "}
           {checkedAt ? (
