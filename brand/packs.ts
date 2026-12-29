@@ -213,26 +213,20 @@ function pouch(pack: Label, drawnHeight: number): string {
 
 /** Each takes the height to draw at, in pixels. */
 export const PACKS = {
-  /** A straight-sided white canister with a blue label. */
-  bulkGainer: (height: number) =>
-    tub(
+  /** A white pouch with a red corner and foot. */
+  milkProtein: (height: number) =>
+    pouch(
       {
-        jar: "#f4f6f9",
-        cap: "#eef0f4",
-        capRadius: 86,
-        shoulderY: 74,
-        labelY: [76, 262],
-        height: 296,
-        ground: "#f4f6f9",
-        art: `<path d="M10 122Q100 136 190 122V280H10Z" fill="#1d6fc4" />`,
-        ink: "#17467f",
-        nameInk: "#fff",
-        name: ["BULK", "GAINER"],
-        nameSize: 47,
-        nameY: 168,
-        over: "MUSCLE MASS",
-        overY: 104,
-        strip: { y: 213, ground: "#17467f", ink: "#fff", text: "CHOCOLATE" },
+        ground: "#fbfaf6",
+        art: `<path d="M118 0H200V88C184 86 180 74 172 62C160 46 128 52 118 0Z" fill="#e5383f" /><path d="M0 176C50 156 130 196 200 166V264H0Z" fill="#e5383f" />`,
+        ink: "#1b1c20",
+        nameInk: "#d92b33",
+        name: ["MILK"],
+        nameSize: 74,
+        nameY: 139,
+        over: "PROTEIN",
+        overY: 78,
+        strip: { y: 150, ground: "#1b1c20", ink: "#fff", text: "STRAWBERRY" },
         sizeInk: "#fff",
       },
       height,

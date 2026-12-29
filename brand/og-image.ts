@@ -21,12 +21,12 @@ const FONT = join(
 );
 
 /**
- * What 1kg cost on 25 Dec 2026, in cents: the cheapest protein of all, then well-known products of other types. In
- * order: Polleo Sport Bulk Gainer, Scitec Radical Whey, Leap Pea Protein and Applied Nutrition Diet Whey. Each pack
+ * What 1kg cost on 23 Dec 2026, in cents: the cheapest protein in stock, then well-known products of other types. In
+ * order: XXL Perfect Milk Protein, Scitec Radical Whey, Leap Pea Protein and Applied Nutrition Diet Whey. Each pack
  * is drawn in the shape and colours of the real one.
  */
 const ROWS = [
-  { name: "Bulk gainer", pack: PACKS.bulkGainer, cents: 2190 },
+  { name: "Milk protein", pack: PACKS.milkProtein, cents: 2699 },
   { name: "Whey protein", pack: PACKS.whey, cents: 2850 },
   { name: "Pea protein", pack: PACKS.peaProtein, cents: 2975 },
   { name: "Diet whey", pack: PACKS.dietWhey, cents: 3600 },
