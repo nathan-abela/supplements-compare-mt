@@ -9,6 +9,10 @@ export function ListSearchField(): React.ReactNode {
   return (
     <SearchField
       value=""
+      // A search opens the list without a link to load it ahead, and the page is blank until its script is in.
+      onFocusChange={(isFocused) => {
+        if (isFocused) void router.preloadRoute({ to: "/" });
+      }}
       onChange={(text) => {
         if (!text.trim()) return;
         void router.navigate({

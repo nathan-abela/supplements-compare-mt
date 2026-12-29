@@ -10,10 +10,12 @@ export function ThemeToggle(): React.ReactNode {
       variant="ghost"
       size="icon-lg"
       className="touch:size-11"
-      aria-label={dark ? "Use light theme" : "Use dark theme"}
+      aria-label="Switch theme"
       onClick={() => setDark(!dark)}
     >
-      {dark ? <IconSun /> : <IconMoon />}
+      {/* CSS picks the icon, since the prerendered page does not know the theme. */}
+      <IconMoon className="dark:hidden" />
+      <IconSun className="hidden dark:block" />
     </Button>
   );
 }

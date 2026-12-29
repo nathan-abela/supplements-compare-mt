@@ -23,7 +23,7 @@ export type NavId = ListSearch["cat"] | typeof BUNDLES;
 export interface CategoryEntry {
   id: NavId;
   label: string;
-  /** Products in the category, or bundles. Left out while the page is loading. */
+  /** Products in the category, or bundles. Left out while it is not known yet. */
   count?: number;
 }
 

@@ -2,12 +2,19 @@ interface FilterPanelProps {
   /** How many filters are in force. Clear shows from one. */
   count?: number;
   onClear?: () => void;
-  /** The filter groups. Left out while the page is loading. */
+  /** Draws the groups as a skeleton, which has their size because it is made of them. */
+  isLoading?: boolean;
+  /** The filter groups. */
   children?: React.ReactNode;
 }
 
 /** A list's filters, as the shell places them on screens with the pinned sidebar. */
-export function FilterPanel({ count = 0, onClear, children }: FilterPanelProps): React.ReactNode {
+export function FilterPanel({
+  count = 0,
+  onClear,
+  isLoading,
+  children,
+}: FilterPanelProps): React.ReactNode {
   return (
     <div className="mx-5 border-t pt-4 pb-6 wide:border-t-0 wide:pt-5.5">
       <div className="mb-3 flex h-6 items-center justify-between">
@@ -22,7 +29,13 @@ export function FilterPanel({ count = 0, onClear, children }: FilterPanelProps):
           </button>
         )}
       </div>
-      {children}
+      {isLoading ? (
+        <div data-skeleton inert aria-hidden="true">
+          {children}
+        </div>
+      ) : (
+        children
+      )}
     </div>
   );
 }

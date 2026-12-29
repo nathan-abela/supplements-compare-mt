@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 
+import skeletonFacets from "virtual:bundle-facets";
+
 import { BundleFilterGroups } from "#/components/bundles/bundle-filter-groups";
 import { BundleSortSelect } from "#/components/bundles/bundle-sort-select";
 import { BundleTable } from "#/components/bundles/bundle-table";
@@ -27,6 +29,7 @@ import {
 import type { BundleFilters } from "#/lib/bundles/bundle-filters";
 import { compareBundles, priceBundles } from "#/lib/bundles/bundles";
 import type { BundleSort } from "#/lib/bundles/bundles";
+import { FIRST_ROWS } from "#/lib/products/product-list";
 import {
   ALL_CATEGORIES,
   bundleFiltersFromSearch,
@@ -38,13 +41,15 @@ import {
 import type { BundlesSearch } from "#/lib/search/list-search";
 import { shopByUrl } from "#/lib/model/shops";
 import { pageMeta } from "#/lib/site";
+import { FONT_PRELOAD } from "#/font-preload";
 import { loadCatalogue } from "#/load-catalogue";
 
-const PENDING_ROWS = 12;
 const SEARCH_LABEL = "Search bundles";
 
 export const Route = createFileRoute("/b/")({
   ssr: false,
+  // The router leaves a pending component in the script every page loads, and this one holds a whole list.
+  codeSplitGroupings: [["component"], ["pendingComponent"]],
   validateSearch: BundlesSearchSchema,
   loader: () => loadCatalogue(),
   head: () => ({
@@ -53,6 +58,7 @@ export const Route = createFileRoute("/b/")({
       description: "Each bundle set against buying its items one by one at the same shop.",
       path: "b/",
     }),
+    links: [FONT_PRELOAD],
   }),
   staleTime: Infinity,
   pendingMinMs: 0,
@@ -67,7 +73,15 @@ function BundlesPending(): React.ReactNode {
       categories={categories}
       current={BUNDLES}
       search={<SearchField label={SEARCH_LABEL} value="" />}
-      filters={<FilterPanel />}
+      filters={
+        <FilterPanel isLoading>
+          <BundleFilterGroups
+            facets={skeletonFacets}
+            filters={NO_BUNDLE_FILTERS}
+            onChange={() => {}}
+          />
+        </FilterPanel>
+      }
     >
       <div aria-hidden="true">
         <div className="flex h-17 items-center justify-between">
@@ -75,7 +89,7 @@ function BundlesPending(): React.ReactNode {
           <Skeleton className="h-9 w-34 touch:h-11" />
         </div>
         <div className="h-9 border-b max-md:hidden" />
-        {Array.from({ length: PENDING_ROWS }, (_, index) => (
+        {Array.from({ length: FIRST_ROWS }, (_, index) => (
           <div key={index} className="flex h-16.25 items-center gap-3 border-b">
             <Skeleton className="size-12 rounded-lg" />
             <div className="flex flex-1 flex-col gap-2">

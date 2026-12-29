@@ -4,6 +4,7 @@ import { TextPage, TextSection } from "#/components/text-page";
 import { Skeleton } from "#/components/ui/skeleton";
 import { formatDate } from "#/lib/dates";
 import { pageMeta } from "#/lib/site";
+import { FONT_PRELOAD } from "#/font-preload";
 import { loadCatalogue } from "#/load-catalogue";
 
 const TITLE = "How prices are compared";
@@ -18,6 +19,7 @@ export const Route = createFileRoute("/about")({
         "How the cost for an amount is worked out and how listings are matched across shops.",
       path: "about/",
     }),
+    links: [FONT_PRELOAD],
   }),
   staleTime: Infinity,
   pendingMinMs: 0,

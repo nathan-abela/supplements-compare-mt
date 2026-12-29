@@ -2,6 +2,7 @@ import { cn } from "cn";
 import { useState } from "react";
 
 import { Skeleton } from "#/components/ui/skeleton";
+import { useIsClient } from "#/hooks/use-is-client";
 import type { Product } from "#/lib/catalogue/catalogue";
 import { thumbnailUrl } from "#/lib/catalogue/images";
 import type { Form } from "#/lib/model/units";
@@ -126,8 +127,9 @@ const IMAGE = "absolute inset-0 size-full object-contain p-0.5 dark:mix-blend-mu
 
 /**
  * A product's picture on a white tile. A skeleton holds the tile while the
- * shop's picture loads. The drawn pack is for a product with no picture, or
- * one whose picture fails.
+ * shop's picture loads. The prerendered page has none, since nothing could take
+ * it off before React runs, so a picture there shows as soon as it arrives. The
+ * drawn pack is for a product with no picture, or one whose picture fails.
  */
 export function PackPicture({
   product,
@@ -138,6 +140,7 @@ export function PackPicture({
 }: PackPictureProps): React.ReactNode {
   const src = thumbnailUrl(product.imageUrl, size);
   const placeholder = placeholderSize ? thumbnailUrl(product.imageUrl, placeholderSize) : null;
+  const isClient = useIsClient();
   const [status, setStatus] = useState<"loading" | "loaded" | "failed">("loading");
   return (
     <span
@@ -149,6 +152,7 @@ export function PackPicture({
       style={{ width: size, height: size }}
     >
       {src &&
+        isClient &&
         status === "loading" &&
         (placeholder ? (
           <img src={placeholder} alt="" referrerPolicy="no-referrer" className={IMAGE} />
@@ -170,7 +174,7 @@ export function PackPicture({
           referrerPolicy="no-referrer"
           onLoad={() => setStatus("loaded")}
           onError={() => setStatus("failed")}
-          className={cn(IMAGE, status !== "loaded" && "invisible")}
+          className={cn(IMAGE, isClient && status !== "loaded" && "invisible")}
         />
       )}
     </span>

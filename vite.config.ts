@@ -19,7 +19,12 @@ const config = defineConfig({
   plugins: [
     tailwindcss(),
     tanstackStart({
-      prerender: { enabled: true, crawlLinks: true },
+      prerender: {
+        enabled: true,
+        crawlLinks: true,
+        // The front page links to a few products. They are served by 404.html like every other one.
+        filter: ({ path }) => !path.includes("/p/"),
+      },
       spa: { enabled: true, maskPath: "/404", prerender: { outputPath: "/404.html" } },
     }),
     viteReact(),

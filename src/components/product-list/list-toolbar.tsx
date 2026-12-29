@@ -5,7 +5,6 @@ import { ListActions } from "#/components/product-list/list-actions";
 import { SortSelect } from "#/components/sort-select";
 import type { SortOption } from "#/components/sort-select";
 import { ToggleGroup, ToggleGroupItem } from "#/components/ui/toggle-group";
-import { useMediaQuery } from "#/hooks/use-media-query";
 import { AMOUNT_PRESETS, formatAmount } from "#/lib/products/amount";
 import { VIEWS } from "#/lib/search/list-search";
 import type { View } from "#/lib/search/list-search";
@@ -50,6 +49,7 @@ function sortOptions(family: UnitFamily | null, amount: number): SortOption<Sort
 /**
  * The line above the results: heading, counts, and the amount, view and sort controls.
  * On a phone its parts stack straight into the page, so the last one can stick.
+ * CSS picks where the Filters button goes, since the prerendered page does not know the screen.
  */
 export function ListToolbar({
   title,
@@ -64,7 +64,6 @@ export function ListToolbar({
   onView,
   children,
 }: ListToolbarProps): React.ReactNode {
-  const isPhone = useMediaQuery("(max-width: 47.99rem)");
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-3 py-4 max-md:contents">
       <div className="flex flex-wrap items-baseline gap-x-3 max-md:pt-4 max-md:pb-3">
@@ -72,7 +71,7 @@ export function ListToolbar({
         <p className="type-meta text-muted-foreground">{summary}</p>
       </div>
       <div className="flex flex-wrap items-center gap-3 max-md:contents md:ml-auto">
-        {!isPhone && children}
+        <div className="contents max-md:hidden">{children}</div>
         {family && (
           <AmountControl family={family} presets={presets} amount={amount} onAmount={onAmount} />
         )}
@@ -95,7 +94,7 @@ export function ListToolbar({
           </ToggleGroupItem>
         </ToggleGroup>
         <ListActions>
-          {isPhone && children}
+          <div className="contents md:hidden">{children}</div>
           <SortSelect options={sortOptions(family, amount)} sort={sort} onSort={onSort} />
         </ListActions>
       </div>
