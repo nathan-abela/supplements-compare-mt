@@ -1,3 +1,4 @@
+import type { CategoryId } from "../src/lib/model/categories.ts";
 import type { OfferClassification, Rule } from "./offer-parts.ts";
 
 /** Jam sold as jam. In a title that also names one of these foods it is a flavour. */
@@ -7,16 +8,24 @@ const JAM =
 /**
  * Gainers, which are mostly carbs, by the names shops sell them under. Some
  * shops label them and some file them with their proteins, so the name decides.
- * XXL's Advanced Post Workout is one by what its page states: 42g of carbs to
- * 19g of protein in a 70g serving.
+ * XXL's two post-workout powders are gainers by what is in them: 42g of carbs
+ * to 19g of protein in 70g of Advanced Post Workout, and about 59g to 16g in
+ * 100g of Muscle Grow.
  */
 const MASS_GAINER =
-  /\bmass\b|\bgainer\b|\bgain ?bolic\b|\bincredi ?bulk\b|\bmuscle (?:fuel|on)\b|\bbody ?builder\b|\bjumbo\b|\bvolumass\b|\bmyomax\b|\bbeef muscle\b|\badvanced post.?workout\b/;
+  /\bmass\b|\bgainer\b|\bgain ?bolic\b|\bincredi ?bulk\b|\bmuscle (?:fuel|on)\b|\bbody ?builder\b|\bjumbo\b|\bvolumass\b|\bmyomax\b|\bbeef muscle\b|\badvanced post.?workout\b|\bmuscle grow\b/;
+
+/**
+ * Drinks for after a workout with as many carbs as protein or more, ex. 24g to
+ * 21g in Applied Nutrition's. Some shops file them with their proteins.
+ */
+const RECOVERY_DRINK = /\brecovery\b|\bpro recover\b|\breco.?pro\b/;
 
 /** Titles that say more than the label of the shop, since shops file these products differently. */
 const OVERRIDES: [pattern: RegExp, rule: Rule][] = [
   [/\badvent calendar\b/, [null, "other"]],
   [/\bcream of rice\b/, ["bars-snacks", "other"]],
+  [/\balpro drink\b/, ["drinks", "drink"]],
 ];
 
 /**
@@ -61,9 +70,11 @@ export function ruleOverLabel(title: string, labelled: OfferClassification): Rul
   return OVERRIDES.find(([pattern]) => pattern.test(text))?.[1] ?? null;
 }
 
-/** Whether a product filed under protein is a mass gainer. */
-export function isMassGainer(title: string): boolean {
-  return MASS_GAINER.test(title.toLowerCase());
+/** The category of a product that is mostly something else than the protein it is filed under, or null. */
+export function categoryBesideProtein(title: string): CategoryId | null {
+  const text = title.toLowerCase();
+  if (MASS_GAINER.test(text)) return "mass-gainers";
+  return RECOVERY_DRINK.test(text) ? "endurance" : null;
 }
 
 /** The category and form a title points to, "skip" for food that is no supplement, or null. */

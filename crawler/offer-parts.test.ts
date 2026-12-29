@@ -126,11 +126,14 @@ describe("assemble", () => {
     ]);
   });
 
-  it("sets gainers apart from the proteins a shop files them with", () => {
+  it("moves gainers, recovery drinks and ready drinks out of the proteins", () => {
     const { snapshot } = assemble(shop, "2026-12-24", [
       product("AN Critical Mass Original Banana 6Kg", "protein"),
       product("JUMBO HARDCORE! 3.06kg", "protein"),
       product("Advanced Post Workout - 1050 gram", "protein"),
+      product("Muscle Grow Post-Workout - 1000 gram", "protein"),
+      product("Powerbar RECOVERY ACTIVE 1210g", "protein"),
+      product("Alpro Drink Protein Chocolate 1L", "protein"),
       product("AN Critical Whey Banana 2Kg", "protein"),
       product("Super Mass Gainer Protein Bar", "bars-snacks"),
     ]);
@@ -141,6 +144,9 @@ describe("assemble", () => {
       "AN Critical Mass Original Banana 6Kg": "mass-gainers",
       "JUMBO HARDCORE! 3.06kg": "mass-gainers",
       "Advanced Post Workout - 1050 gram": "mass-gainers",
+      "Muscle Grow Post-Workout - 1000 gram": "mass-gainers",
+      "Powerbar RECOVERY ACTIVE 1210g": "endurance",
+      "Alpro Drink Protein Chocolate 1L": "drinks",
       "AN Critical Whey Banana 2Kg": "protein",
       "Super Mass Gainer Protein Bar": "bars-snacks",
     });
