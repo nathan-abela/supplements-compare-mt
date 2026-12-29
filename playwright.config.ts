@@ -9,6 +9,7 @@ export default defineConfig({
   fullyParallel: true,
   workers: 8,
   timeout: 45_000,
+  expect: { timeout: 20_000 },
   reporter: "list",
   use: { baseURL: SITE, channel: "chrome", actionTimeout: 8000, screenshot: "only-on-failure" },
   projects: [

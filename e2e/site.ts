@@ -50,10 +50,18 @@ export const test = base.extend({
 
 export { expect };
 
+/** Waits until the catalogue is in and only the loaded page is left. */
+export async function expectLoaded(page: Page): Promise<void> {
+  await expect(page.getByRole("contentinfo")).toBeAttached();
+  // React keeps the prerendered copy for a moment, hidden, once its own shows.
+  await expect(page.locator("main")).toHaveCount(1);
+}
+
 /** Opens a page of the site and waits until it shows its content. */
 export async function open(page: Page, path: string): Promise<void> {
   await page.goto(path);
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expectLoaded(page);
 }
 
 /** How many products the list says it shows. */
@@ -69,6 +77,7 @@ export function productLinks(page: Page): Locator {
 
 /** The filters, which a phone keeps in a drawer. */
 export async function openFilters(page: Page): Promise<Locator> {
+  // The hidden one of the toolbar's two spots has no role, so at most one is found.
   const button = page.getByRole("button", { name: /^Filters/ });
   if (!(await button.last().isVisible())) return page.locator("body");
   await button.last().click();

@@ -14,12 +14,14 @@ interface SearchFieldProps {
   /** What the box searches, as its name and placeholder. */
   label?: string;
   /**
-   * Left out while the page is loading, which makes the field read-only.
+   * Left out until a search can be carried out, which makes the field read-only.
    * `isPasted` tells text that arrived in one piece from text typed key by key.
    */
   onChange?: (value: string, isPasted: boolean) => void;
   /** The Enter key. */
   onSubmit?: () => void;
+  /** Whether the box has the cursor, each time that changes. */
+  onFocusChange?: (isFocused: boolean) => void;
   /** Puts the cursor after the text on arrival, for a search that began on another page. */
   takesFocus?: boolean;
 }
@@ -34,6 +36,7 @@ export function SearchField({
   label = "Search products",
   onChange,
   onSubmit,
+  onFocusChange,
   takesFocus,
 }: SearchFieldProps): React.ReactNode {
   const [text, setText] = useState(value);
@@ -75,6 +78,11 @@ export function SearchField({
         spellCheck={false}
         value={text}
         readOnly={!onChange}
+        onFocus={() => onFocusChange?.(true)}
+        onBlur={(event) => {
+          // A box the page takes away loses the cursor too, which is not the visitor leaving it.
+          if (event.currentTarget.checkVisibility()) onFocusChange?.(false);
+        }}
         onPaste={() => {
           isPasting.current = true;
         }}

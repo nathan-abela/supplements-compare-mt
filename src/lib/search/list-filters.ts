@@ -31,6 +31,9 @@ export interface ListFilters {
   onSale: boolean;
 }
 
+/** How many brands the filters show before "Show all". Ticked ones always show. */
+export const BRANDS_SHOWN = 6;
+
 export const NO_FILTERS: ListFilters = {
   types: [],
   forms: [],

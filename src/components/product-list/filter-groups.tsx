@@ -13,11 +13,9 @@ import {
 import { Switch } from "#/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "#/components/ui/toggle-group";
 import { formatAmount } from "#/lib/products/amount";
+import { BRANDS_SHOWN } from "#/lib/search/list-filters";
 import type { FilterFacets, FilterOption, ListFilters } from "#/lib/search/list-filters";
 import type { UnitFamily } from "#/lib/model/units";
-
-/** How many brands show before "Show all". Ticked ones always show. */
-const BRANDS_SHOWN = 6;
 
 function toggled<Value>(values: Value[], value: Value): Value[] {
   return values.includes(value) ? values.filter((other) => other !== value) : [...values, value];
@@ -169,7 +167,7 @@ interface SwitchRowProps {
 export function SwitchRow({ label, checked, onChange }: SwitchRowProps): React.ReactNode {
   return (
     <label className="flex h-9 items-center justify-between gap-2.5 max-pinned:h-11 touch:h-11">
-      {label}
+      <span>{label}</span>
       <Switch checked={checked} onCheckedChange={onChange} />
     </label>
   );

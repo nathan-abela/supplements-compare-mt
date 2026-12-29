@@ -4,6 +4,12 @@ import type { Catalogue, Product, ShopPrice } from "../catalogue/catalogue.ts";
 import { listingKey } from "../model/shops.ts";
 import type { UnitFamily } from "../model/units.ts";
 
+/**
+ * How many rows a list has before the catalogue is in, as products or as grey
+ * bars. Enough to fill most tall screens.
+ */
+export const FIRST_ROWS = 20;
+
 export const SORT_KEYS = ["cost", "unit", "pack", "name"] as const;
 export type SortKey = (typeof SORT_KEYS)[number];
 
@@ -126,6 +132,23 @@ export function sortRows(rows: ListRow[], { key, descending }: Sort): ListRow[] 
 export function lowestCostKey(rows: ListRow[]): string | null {
   const buyable = rows.filter((row) => row.plan && row.best.inStock);
   return buyable.toSorted((a, b) => compareByCost(a.plan, b.plan))[0]?.product.key ?? null;
+}
+
+/** The rows of a list, and what its heading and its "Lowest" mark say about all of them. */
+export function listRows(
+  products: Product[],
+  family: UnitFamily | null,
+  amount: number,
+  sort: Sort,
+): { rows: ListRow[]; lowestKey: string | null; offerCount: number } {
+  const rows = foldSizes(toRows(products, family, amount));
+  return {
+    rows: sortRows(rows, sort),
+    lowestKey: lowestCostKey(rows),
+    offerCount: products
+      .flatMap((product) => product.shops)
+      .reduce((total, shop) => total + shop.offerCount, 0),
+  };
 }
 
 /**

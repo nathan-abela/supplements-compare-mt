@@ -330,3 +330,58 @@
     cursor: pointer;
   }
 }
+
+/*
+ * Turns real components into their own skeleton: texts become bars, controls
+ * become blocks, and every size stays what it is once loaded.
+ */
+[data-skeleton] {
+  --bar: var(--sidebar-accent);
+  animation: var(--animate-pulse);
+
+  & *,
+  & ::placeholder {
+    border-color: transparent;
+    background-color: transparent;
+    color: transparent;
+  }
+  & :is(legend, span:not([data-slot], :has(*)), button:not([data-slot])) {
+    border-radius: var(--radius-sm);
+    background: linear-gradient(var(--bar), var(--bar)) center / 100% 0.75em no-repeat;
+  }
+  & label > .truncate {
+    flex: 0 1 auto;
+    margin-inline-end: auto;
+  }
+  &
+    :is(
+      i,
+      button[data-slot],
+      [data-slot="input-group"],
+      [data-slot="checkbox"],
+      [data-slot="switch"],
+      [data-slot="slider-track"]
+    ) {
+    background-color: var(--bar);
+  }
+  & [data-slot="slider-thumb"] {
+    visibility: hidden;
+  }
+}
+
+/*
+ * The prerendered front page marks its own category in the menu. A link to
+ * another list gets the same HTML, so the mark is taken off until React knows
+ * the category. Not in a layer, so it wins over the utilities.
+ */
+[data-custom-list]
+  :is([data-slot="sidebar-menu-button"], [aria-label="Category"] > a)[aria-current] {
+  border-color: var(--input);
+  background: none;
+  color: inherit;
+  font-weight: inherit;
+
+  & + [data-slot="sidebar-menu-badge"] {
+    color: var(--muted-foreground);
+  }
+}

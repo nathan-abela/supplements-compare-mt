@@ -5,10 +5,18 @@ import type { Plugin } from "vite-plus";
 import { packCatalogue } from "./src/lib/catalogue/catalogue-file.ts";
 import { buildCatalogue, buildFlavourPictures } from "./src/lib/catalogue/catalogue.ts";
 import type { ShopSnapshot } from "./src/lib/model/offer-schema.ts";
+import {
+  buildBundleFacets,
+  buildFrontList,
+  countCategories,
+} from "./src/lib/products/prerendered.ts";
 
 /** What each virtual module holds, by module id. */
 const MODULES = new Map<string, (snapshots: ShopSnapshot[]) => unknown>([
   ["virtual:catalogue", (snapshots) => packCatalogue(buildCatalogue(snapshots))],
+  ["virtual:category-counts", (snapshots) => countCategories(buildCatalogue(snapshots))],
+  ["virtual:bundle-facets", (snapshots) => buildBundleFacets(buildCatalogue(snapshots))],
+  ["virtual:front-list", (snapshots) => buildFrontList(buildCatalogue(snapshots))],
   ["virtual:flavour-pictures", buildFlavourPictures],
 ]);
 const RESOLVED_PREFIX = "\0";
@@ -17,6 +25,9 @@ const SNAPSHOTS = join(import.meta.dirname, "data", "snapshots");
 /**
  * Serves `virtual:catalogue`, every shop's snapshot built into one
  * `CatalogueFile`, so the browser does not fetch and group the raw offers.
+ * `virtual:category-counts` is the category menu's figures, which every page has in its HTML.
+ * `virtual:bundle-facets` is what the bundles' filter skeleton is drawn from.
+ * `virtual:front-list` is the start of the front page's list, which is in its HTML.
  * `virtual:flavour-pictures` is a file of its own, so only product pages load it.
  */
 export function catalogue(): Plugin {

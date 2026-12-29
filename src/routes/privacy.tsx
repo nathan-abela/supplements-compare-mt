@@ -4,6 +4,7 @@ import { TextPage, TextSection } from "#/components/text-page";
 import { formatDate } from "#/lib/dates";
 import { PICTURE_SOURCES } from "#/lib/catalogue/images";
 import { CONTACT_EMAIL, pageMeta } from "#/lib/site";
+import { FONT_PRELOAD } from "#/font-preload";
 import { loadCatalogue } from "#/load-catalogue";
 
 const TITLE = "Privacy";
@@ -24,6 +25,7 @@ export const Route = createFileRoute("/privacy")({
       description: "What this site collects, what stays in your browser and who else sees a visit.",
       path: "privacy/",
     }),
+    links: [FONT_PRELOAD],
   }),
   staleTime: Infinity,
   pendingMinMs: 0,

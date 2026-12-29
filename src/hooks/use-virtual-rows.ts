@@ -1,6 +1,8 @@
-import { useWindowVirtualizer } from "@tanstack/react-virtual";
+import { defaultRangeExtractor, useWindowVirtualizer } from "@tanstack/react-virtual";
 import type { VirtualItem } from "@tanstack/react-virtual";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+
+import { FIRST_ROWS } from "#/lib/products/product-list";
 
 interface VirtualRows<T> {
   /** Goes on the element that holds the rows. */
@@ -41,14 +43,34 @@ export function useVirtualRows<T extends HTMLElement>(
     setTop(Math.round(holder.getBoundingClientRect().top + window.scrollY));
   });
 
+  // The prerendered rows are drawn whole wherever the page is scrolled to, since
+  // hydrating has to find the same rows.
+  const isShort = count <= FIRST_ROWS;
+  const [isFirstLayout, setIsFirstLayout] = useState(true);
   const virtualizer = useWindowVirtualizer({
     count,
     estimateSize: () => size,
     gap,
-    overscan: 8,
+    overscan: isShort ? count : 8,
+    // Without a height the server renders no rows at all.
+    ...(isShort && { initialRect: { width: 0, height: 1 } }),
     scrollMargin: top,
+    // A row left out counts as `size` tall. The prerendered rows above the screen had their real
+    // height, so the first layout keeps them, or the rows on screen would move.
+    rangeExtractor: (range) =>
+      defaultRangeExtractor(
+        isFirstLayout && range.startIndex < 2 * FIRST_ROWS ? { ...range, startIndex: 0 } : range,
+      ),
     ...(keyOf && { getItemKey: keyOf, initialMeasurementsCache: lastMeasured }),
   });
+  const items = virtualizer.getVirtualItems();
+  // A long list gets its rows one render after it mounts.
+  const hasRows = items.length > 0;
+  useEffect(() => {
+    if (hasRows) setIsFirstLayout(false);
+  }, [hasRows]);
+  // Those rows are laid out at their real height, so measuring them moves nothing to make up for.
+  virtualizer.shouldAdjustScrollPositionOnItemSizeChange = isFirstLayout ? () => false : undefined;
   const isKeyed = keyOf !== undefined;
   useEffect(() => {
     if (!isKeyed) return;
@@ -56,7 +78,6 @@ export function useVirtualRows<T extends HTMLElement>(
       lastMeasured = virtualizer.takeSnapshot();
     };
   }, [virtualizer, isKeyed]);
-  const items = virtualizer.getVirtualItems();
   const first = items.at(0);
   const last = items.at(-1);
   return {
@@ -64,6 +85,7 @@ export function useVirtualRows<T extends HTMLElement>(
     measure: virtualizer.measureElement,
     items,
     before: first ? first.start - top : 0,
-    after: last ? virtualizer.getTotalSize() - (last.end - top) : 0,
+    // Before the first rows it is the whole list, or the page would be too short to stay scrolled.
+    after: virtualizer.getTotalSize() - (last ? last.end - top : 0),
   };
 }

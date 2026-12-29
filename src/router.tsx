@@ -2,13 +2,24 @@ import { createRouter as createTanStackRouter } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
 
 export function getRouter() {
+  const isRevisit = typeof window !== "undefined" && Boolean(window.history.state?.__TSR_key);
+  let firstKey: string | undefined;
   const router = createTanStackRouter({
     routeTree,
-    scrollRestoration: true,
+    // The visitor can scroll the first page before the router runs, which would then move it back
+    // to the top. A page the router already ran on returns to the position it saved.
+    scrollRestoration: ({ location }) => {
+      if (typeof window === "undefined" || isRevisit) return true;
+      if (location.state.__TSR_key !== firstKey || window.scrollY === 0) return true;
+      // The router saves only what it saw scroll.
+      document.dispatchEvent(new Event("scroll"));
+      return false;
+    },
     defaultPreload: "intent",
     defaultPreloadStaleTime: 0,
   });
-
+  // Not when a page first renders, since the visitor may have gone on to another by then.
+  if (typeof window !== "undefined") firstKey = router.history.location.state.__TSR_key;
   return router;
 }
 

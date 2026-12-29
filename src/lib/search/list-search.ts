@@ -69,6 +69,9 @@ export const ListSearchSchema = z.object({
 
 export type ListSearch = z.infer<typeof ListSearchSchema>;
 
+/** The URL keys that change the list. Any other, ex. a tracking parameter, leaves it as it opens. */
+export const LIST_SEARCH_KEYS = Object.keys(ListSearchSchema.shape);
+
 /**
  * What a category link carries over from the page it sits on. Another page's
  * value under the same key, ex. the bundles list's sort, is dropped. So is a
