@@ -1,6 +1,7 @@
 import * as z from "zod";
 
 import type { PacedBrowser } from "../browser.ts";
+import { countPages } from "../progress.ts";
 import type { Checkpoint } from "../raw-store.ts";
 
 const WARMUP_DATA =
@@ -98,15 +99,17 @@ export async function fetchWixFeed(
   const urls = [...sitemap.matchAll(SITEMAP_URL)].flatMap((match) => match[1] ?? []);
   if (urls.length === 0) throw new Error(`${domain} lists no products in its sitemap`);
 
+  const saved = urls.filter((url) => checkpoint.get(url) !== undefined);
+  const nextPage = countPages(urls.length, saved.length);
   const pages: unknown[] = [];
   let failuresInARow = 0;
   for (const url of urls) {
-    const saved = checkpoint.get(url);
-    if (saved !== undefined) {
-      pages.push(saved);
+    const earlier = checkpoint.get(url);
+    if (earlier !== undefined) {
+      pages.push(earlier);
       continue;
     }
-    const html = await browser.getText(url).catch(() => null);
+    const html = await browser.getText(url, nextPage()).catch(() => null);
     failuresInARow = html === null ? failuresInARow + 1 : 0;
     if (failuresInARow >= MAX_FAILURES_IN_A_ROW) {
       throw new Error(`${domain} failed ${failuresInARow} pages in a row, stopping`);

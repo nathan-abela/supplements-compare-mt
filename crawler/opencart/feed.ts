@@ -158,12 +158,13 @@ export async function fetchOpenCartFeed(
 ): Promise<unknown[]> {
   const found = new Map<string, OpenCartProduct>();
 
-  async function readPage(listing: string, page: number): Promise<ListingPage> {
+  async function readPage(listing: string, page: number, pages?: number): Promise<ListingPage> {
     const separator = listing.includes("?") ? "&" : "?";
     const url = `https://www.${domain}/${listing}${page > 1 ? `${separator}page=${page}` : ""}`;
     const saved = checkpoint.get(url);
     if (saved !== undefined) return ListingPageSchema.parse(saved);
-    const read = extractListingPage(await browser.getText(url), listing);
+    const progress = `page ${page}${pages ? `/${pages}` : ""}`;
+    const read = extractListingPage(await browser.getText(url, progress), listing);
     await checkpoint.set(url, read);
     return read;
   }
@@ -183,7 +184,7 @@ export async function fetchOpenCartFeed(
     }
     add(first.products, [category]);
     for (let page = 2; page <= first.pages; page++) {
-      add((await readPage(category, page)).products, [category]);
+      add((await readPage(category, page, first.pages)).products, [category]);
     }
   }
 

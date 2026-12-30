@@ -2,8 +2,12 @@ import { chromium } from "playwright-core";
 
 /** The only way the crawler talks to a shop. Every request goes through its pacing. */
 export interface PacedBrowser {
-  /** Loads the address and returns the response body. Throws when the shop keeps refusing. */
-  getText(url: string): Promise<string>;
+  /**
+   * Loads the address and returns the response body. Throws when the shop keeps refusing.
+   *
+   * @param progress How far the crawl is, ex. "104/322", printed before the address.
+   */
+  getText(url: string, progress?: string): Promise<string>;
   /** Like `getText`, for an address that answers with JSON. */
   getJson(url: string): Promise<unknown>;
   close(): Promise<void>;
@@ -55,8 +59,9 @@ export async function openPacedBrowser(
     nextAllowedAt.set(host, Date.now() + delay + extraMs);
   }
 
-  async function getText(url: string): Promise<string> {
+  async function getText(url: string, progress?: string): Promise<string> {
     const host = new URL(url).hostname;
+    const label = progress ? `[${progress}] ` : "";
     for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
       await waitForTurn(host);
       const response = await page.goto(url, { waitUntil: "domcontentloaded" });
@@ -64,11 +69,11 @@ export async function openPacedBrowser(
       if (response && status >= 200 && status < 300) {
         const body = await response.text();
         bookNextTurn(host);
-        console.log(`${status} ${url} (${body.length} chars)`);
+        console.log(`${label}${status} ${url} (${body.length} chars)`);
         return body;
       }
       const isBusy = BUSY_STATUSES.has(status);
-      console.warn(`${status} ${url} (attempt ${attempt} of ${MAX_ATTEMPTS})`);
+      console.warn(`${label}${status} ${url} (attempt ${attempt} of ${MAX_ATTEMPTS})`);
       bookNextTurn(host, isBusy ? retryAfterMs(response?.headers()["retry-after"]) : 0);
       if (!isBusy) break;
     }
