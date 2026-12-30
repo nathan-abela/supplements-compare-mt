@@ -146,6 +146,32 @@ test("an amount picked on a product page changes what it costs", async ({ page }
   await expect(price).not.toHaveText(first);
 });
 
+test("picking an amount or a flavour on a product page keeps the scroll position", async ({
+  page,
+}) => {
+  await open(page, `./p/${tub.key}`);
+  const scrolled = (): Promise<number> => page.evaluate(() => scrollY);
+  // Far enough to notice a jump, with both controls still on screen.
+  await page.evaluate(() => scrollTo(0, 100));
+  await expect.poll(scrolled).toBe(100);
+  await page
+    .getByRole("group", { name: "Amount" })
+    .locator('button[aria-pressed="false"]')
+    .last()
+    .click();
+  await expect(page).toHaveURL(/amount=/);
+  await page.waitForTimeout(500);
+  expect(await scrolled()).toBe(100);
+
+  await page.getByRole("combobox", { name: "Flavour" }).click();
+  // Playwright scrolls the page to reach an option while the menu is still opening.
+  await page.waitForTimeout(500);
+  await page.getByRole("option").nth(1).click();
+  await expect(page).toHaveURL(/flavour=/);
+  await page.waitForTimeout(500);
+  expect(await scrolled()).toBe(100);
+});
+
 for (const view of ["list", "grid"]) {
   test(`going back returns to the same place in the ${view}`, async ({ page }) => {
     await open(page, `./?cat=vitamins&view=${view}`);

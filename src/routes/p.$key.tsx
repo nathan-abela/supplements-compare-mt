@@ -208,6 +208,7 @@ function ProductView({
       search: (previous) => ({ ...previous, ...changes }),
       state: true,
       replace: true,
+      resetScroll: false,
     });
   };
 
