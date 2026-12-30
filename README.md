@@ -66,19 +66,21 @@ pnpm crawl
 pnpm crawl j-supps boost
 ```
 
-| Shop ID                 | Shop                  |
-| ----------------------- | --------------------- |
-| `protein-malta`         | Protein Malta         |
-| `malta-elite-supps`     | Malta Elite Supps     |
-| `j-supps`               | J Supps Malta         |
-| `prime-health`          | Prime Health          |
-| `boost`                 | Boost                 |
-| `supplemented-malta`    | Supplemented Malta    |
-| `supplements-malta`     | Supplements Malta     |
-| `malta-nutrition`       | Malta Nutrition       |
-| `titan-fuel`            | Titan Fuel            |
-| `top-supplements-malta` | Top Supplements Malta |
-| `xxl-nutrition`         | XXL Nutrition Malta   |
+| Shop ID                 | Shop                  | Usual time     |
+| ----------------------- | --------------------- | -------------- |
+| `protein-malta`         | Protein Malta         | Under 1 minute |
+| `malta-elite-supps`     | Malta Elite Supps     | 3 minutes      |
+| `j-supps`               | J Supps Malta         | 30 minutes     |
+| `prime-health`          | Prime Health          | Under 1 minute |
+| `boost`                 | Boost                 | Under 1 minute |
+| `supplemented-malta`    | Supplemented Malta    | Under 1 minute |
+| `supplements-malta`     | Supplements Malta     | 2 minutes      |
+| `malta-nutrition`       | Malta Nutrition       | 12 minutes     |
+| `titan-fuel`            | Titan Fuel            | Under 1 minute |
+| `top-supplements-malta` | Top Supplements Malta | 50 minutes     |
+| `xxl-nutrition`         | XXL Nutrition Malta   | Under 1 minute |
+
+J Supps Malta and Top Supplements Malta take the longest, since they have no product feed and every product page is opened on its own.
 
 To rebuild from the saved feeds without loading any shop (this also takes shop ids):
 
