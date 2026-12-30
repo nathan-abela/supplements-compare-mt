@@ -84,6 +84,20 @@ describe("normaliseWoo", () => {
     ]);
   });
 
+  it("notes the larger copy of a picture, but never a full-size file", () => {
+    const folder = `${SITE}/wp-content/uploads`;
+    const pictured = (srcset: string): string | null | undefined => {
+      const images = [{ src: `${folder}/a.png`, thumbnail: `${folder}/a-300x300.png`, srcset }];
+      return normalise("malta-elite-supps", item({ images })).snapshot.offers[0]?.imageUrl;
+    };
+    const full = `${folder}/a.png 1080w, ${folder}/a-300x300.png 300w`;
+    expect(pictured(`${full}, ${folder}/a-768x768.png 768w, ${folder}/a-600x640.png 600w`)).toBe(
+      `${folder}/a-300x300.png#600x640`,
+    );
+    expect(pictured(full)).toBe(`${folder}/a-300x300.png`);
+    expect(pictured(`${folder}/a.png 500w`)).toBe(`${folder}/a-300x300.png#500`);
+  });
+
   it("keeps the regular price when the product is reduced", () => {
     const prices = { price: "1599", regular_price: "1999", currency_minor_unit: 2 };
     expect(normalise("malta-elite-supps", item({ prices })).snapshot.offers[0]).toMatchObject({

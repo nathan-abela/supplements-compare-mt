@@ -29,8 +29,13 @@ export const WooItemSchema = z.object({
   /** The price as the shop's pages display it, with the old one struck through. */
   price_html: z.string().nullish(),
   is_in_stock: z.boolean(),
-  /** `thumbnail` is the shop's own small copy, 300px in a standard WooCommerce setup. */
-  images: z.array(z.object({ src: z.url(), thumbnail: z.url().optional() })),
+  /**
+   * `thumbnail` is the shop's own small copy, 300px in a standard WooCommerce
+   * setup. `srcset` lists every copy with its width, the full-size file included.
+   */
+  images: z.array(
+    z.object({ src: z.url(), thumbnail: z.url().optional(), srcset: z.string().optional() }),
+  ),
   categories: z.array(z.object({ name: z.string(), link: z.string() })),
   brands: z.array(z.object({ name: z.string() })).optional(),
   attributes: z.array(z.object({ name: z.string(), has_variations: z.boolean() })),

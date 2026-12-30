@@ -32,6 +32,14 @@ describe("thumbnailUrl", () => {
     expect(largestSide(copies[1], 480)).toBe(228);
   });
 
+  it("asks a shop for its larger copy only when the small one is not enough", () => {
+    const folder = "https://maltaelitesupps.com/wp-content/uploads/2024/11";
+    const copy = `${folder}/ala-300x300.webp#600x750`;
+    expect(thumbnailUrl(copy, 48)).toBe(`${folder}/ala-300x300.webp`);
+    expect(thumbnailUrl(copy, 560)).toBe(`${folder}/ala-600x750.webp`);
+    expect(thumbnailUrl(`${folder}/ala-300x300.webp#500`, 560)).toBe(`${folder}/ala.webp`);
+  });
+
   it("loads nothing from a server it does not know", () => {
     expect(thumbnailUrl("https://example.com/uploads/ala-300x300.webp", 48)).toBeNull();
     expect(thumbnailUrl(null, 48)).toBeNull();
@@ -54,6 +62,12 @@ describe("largestSide", () => {
   it("stops a shop's own copy at the pixels it has", () => {
     const small = "https://maltaelitesupps.com/wp-content/uploads/2024/11/ala-300x300.webp";
     expect(largestSide(small, 560)).toBe(300);
+  });
+
+  it("reaches the side of a shop's larger copy", () => {
+    const small = "https://maltaelitesupps.com/wp-content/uploads/2024/11/ala-300x300.webp";
+    expect(largestSide(`${small}#600x600`, 560)).toBe(560);
+    expect(largestSide(`${small}#500`, 560)).toBe(500);
   });
 
   it("has no side for a picture that is not loaded", () => {

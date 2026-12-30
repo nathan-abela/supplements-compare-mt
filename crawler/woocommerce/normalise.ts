@@ -80,13 +80,44 @@ function packOptions(options: Map<string, string>[]): Set<string> {
   return names;
 }
 
+/** The width an enlarged picture needs, and the widest file worth asking a shop's server for, in pixels. */
+const LARGER_COPY = { wanted: 560, limit: 800 };
+
 /**
- * The small copy of an item's first picture, or null without one. These files
- * sit on the shop's own server, so the site never asks it for the full-size
- * one. A picture that was small to begin with is its own small copy.
+ * The larger copy the shop made of a picture, as `images.ts` reads it: "#600x600"
+ * from the name of the copy, "#500" for an original no wider than that, or
+ * nothing when there is only the small copy or a full-size file.
+ */
+function largerCopy(thumbnail: string, srcset: string): string {
+  const [size] = /-\d+x\d+\.\w+$/.exec(thumbnail) ?? [];
+  if (!size) return "";
+  const base = thumbnail.slice(0, -size.length);
+  const extension = size.slice(size.lastIndexOf("."));
+  const copies = srcset
+    .split(", ")
+    .map((entry) => entry.trim().split(" "))
+    .map(([url = "", width = ""]) => ({ url, width: Number.parseInt(width, 10) }))
+    .filter(({ url, width }) => {
+      const isSamePicture = url.startsWith(base) && url.endsWith(extension);
+      return isSamePicture && width > 300 && width <= LARGER_COPY.limit;
+    })
+    .map(({ url, width }) => ({ name: url.slice(base.length, -extension.length), width }))
+    .filter(({ name }) => /^(?:-\d+x\d+)?$/.test(name))
+    .sort((a, b) => a.width - b.width);
+  const copy = copies.find(({ width }) => width >= LARGER_COPY.wanted) ?? copies.at(-1);
+  return copy ? `#${copy.name.slice(1) || copy.width}` : "";
+}
+
+/**
+ * The small copy of an item's first picture, with a note of the larger one, or
+ * null without a picture. These files sit on the shop's own server, so the site
+ * never asks it for the full-size one. A picture that was small to begin with
+ * is its own small copy.
  */
 function pictureOf(item: WooItem): string | null {
-  return item.images[0]?.thumbnail ?? null;
+  const [image] = item.images;
+  if (!image?.thumbnail) return null;
+  return image.thumbnail + largerCopy(image.thumbnail, image.srcset ?? "");
 }
 
 /**
