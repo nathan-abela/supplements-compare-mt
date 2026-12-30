@@ -16,7 +16,12 @@ export interface AmountPresets {
 /** From design.md's amount model. A weight target of 1000 means 1kg. */
 export const AMOUNT_PRESETS: Record<UnitFamily, AmountPresets> = {
   weight: { presets: [250, 500, 1000, 2000], default: 1000, unitBasis: 100, unitLabel: "100g" },
-  count: { presets: [60, 120, 240], default: 120, unitBasis: 1, unitLabel: "capsule" },
+  count: {
+    presets: [30, 60, 90, 120, 180, 240],
+    default: 120,
+    unitBasis: 1,
+    unitLabel: "capsule",
+  },
   bars: { presets: [1, 12, 24], default: 12, unitBasis: 1, unitLabel: "bar" },
   drinks: { presets: [1, 12, 24], default: 12, unitBasis: 1, unitLabel: "drink" },
   volume: { presets: [100, 250, 500, 1000], default: 500, unitBasis: 100, unitLabel: "100ml" },

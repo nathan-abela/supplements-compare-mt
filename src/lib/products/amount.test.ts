@@ -137,6 +137,10 @@ describe("presetsIn", () => {
 });
 
 describe("AMOUNT_PRESETS", () => {
+  it("offers whole months of capsules from the pack up", () => {
+    expect(presetsFrom(AMOUNT_PRESETS.count.presets, 90)).toEqual([90, 120, 180, 240]);
+  });
+
   it("has a default that is one of the presets", () => {
     for (const { presets, default: fallback } of Object.values(AMOUNT_PRESETS)) {
       expect(presets).toContain(fallback);
