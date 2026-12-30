@@ -1,0 +1,6 @@
+# Renders
+out
+
+# Written by `refresh.sh` from the snapshots and the built site
+public/screens
+src/data

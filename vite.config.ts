@@ -10,7 +10,7 @@ import { catalogue } from "./catalogue-plugin.ts";
 const config = defineConfig({
   base: "/supplements-compare-mt/",
   lint: {
-    ignorePatterns: ["src/routeTree.gen.ts", "design/**"],
+    ignorePatterns: ["src/routeTree.gen.ts", "design/**", "brand/video/**"],
     options: { typeAware: true, typeCheck: true },
   },
   fmt: { ignorePatterns: ["src/routeTree.gen.ts", "design/**", "design.md", "data/**"] },

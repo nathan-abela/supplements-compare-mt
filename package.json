@@ -14,7 +14,7 @@
     "fix": "vp check --fix",
     "test": "vp test",
     "check:ui": "playwright test",
-    "clean": "node -e \"for (const path of ['node_modules', 'dist', '.tanstack', 'coverage', 'test-results', 'playwright-report']) fs.rmSync(path, { recursive: true, force: true, maxRetries: 5 })\"",
+    "clean": "node -e \"for (const path of ['node_modules', 'brand/video/node_modules', 'dist', '.tanstack', 'coverage', 'test-results', 'playwright-report']) fs.rmSync(path, { recursive: true, force: true, maxRetries: 5 })\"",
     "crawl": "node crawler/run.ts crawl",
     "normalise": "node crawler/run.ts normalise",
     "review": "node crawler/run.ts review",

@@ -17,6 +17,7 @@ The mark is a supplement tub on an app-icon tile. The wordmark is "Supplement Pr
 | `generate.py`                                             | Writes the files above                                   |
 | `og-image.ts`                                             | Writes `public/og.png`, the share image                  |
 | `packs.ts`                                                | The supplement packs in the share image                  |
+| `video`                                                   | The video that shows the site, with its own README       |
 
 On the site the mark is drawn by `src/components/logo.tsx`, which takes its blue from the `primary` token.
 
