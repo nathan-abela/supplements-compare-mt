@@ -41,6 +41,21 @@ function toCents(amount: string, minorUnit: number): number {
   return Math.round(Number(amount) * 10 ** (2 - minorUnit));
 }
 
+/**
+ * The price a shopper sees, or null when none or a range is displayed. A
+ * discount plugin changes this text and leaves the feed's price fields alone:
+ * Malta Elite Supps takes 10% off nearly every product this way.
+ */
+function displayedCents(html: string): number | null {
+  const current = /<ins\b[^>]*>(.*?)<\/ins>/s.exec(html)?.[1] ?? html;
+  const text = current
+    .replace(/<span class="screen-reader-text">.*?<\/span>/gs, " ")
+    .replace(/<[^>]+>|&#?\w+;/g, " ");
+  const amounts = text.match(/\d[\d,]*(?:\.\d+)?/g) ?? [];
+  const [amount] = amounts;
+  return amounts.length === 1 && amount ? Math.round(Number(amount.replace(/,/g, "")) * 100) : null;
+}
+
 /** Splits "Flavour: Cola, Size: 500g" by the option names the product declares. */
 function variationValues(variation: string, names: string[]): Map<string, string> {
   const found = names
@@ -74,13 +89,17 @@ function pictureOf(item: WooItem): string | null {
   return item.images[0]?.thumbnail ?? null;
 }
 
+/**
+ * The regular price counts as an old price only when the shop reduced this
+ * product. A discount on the whole shop is simply what everything costs there.
+ */
 function toSellable(item: WooItem, label = "", flavour = ""): Sellable {
   const { price, regular_price: regularPrice, currency_minor_unit: minorUnit } = item.prices;
   return {
     label,
     flavour,
-    priceCents: toCents(price, minorUnit),
-    compareAtCents: toCents(regularPrice, minorUnit),
+    priceCents: displayedCents(item.price_html ?? "") ?? toCents(price, minorUnit),
+    compareAtCents: price === regularPrice ? null : toCents(regularPrice, minorUnit),
     inStock: item.is_in_stock,
     imageUrl: pictureOf(item),
   };

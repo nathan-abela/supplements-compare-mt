@@ -26,6 +26,8 @@ export const WooItemSchema = z.object({
     regular_price: z.string(),
     currency_minor_unit: z.number(),
   }),
+  /** The price as the shop's pages display it, with the old one struck through. */
+  price_html: z.string().nullish(),
   is_in_stock: z.boolean(),
   /** `thumbnail` is the shop's own small copy, 300px in a standard WooCommerce setup. */
   images: z.array(z.object({ src: z.url(), thumbnail: z.url().optional() })),

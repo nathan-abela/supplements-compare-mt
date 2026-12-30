@@ -92,6 +92,40 @@ describe("normaliseWoo", () => {
     });
   });
 
+  describe("a price the feed's own fields leave out", () => {
+    const amount = (euro: string): string =>
+      `<span class="woocommerce-Price-amount amount"><span class="woocommerce-Price-currencySymbol" dir="auto">&euro;</span>${euro}</span>`;
+    const reduced = `<del aria-hidden="true">${amount("15.99")}</del> <span class="screen-reader-text">Original price was: &euro;15.99.</span><ins>${amount("14.39")}</ins>`;
+    const priced = (price: string, regular: string, html: string): NormaliseResult =>
+      normalise(
+        "malta-elite-supps",
+        item({
+          prices: { price, regular_price: regular, currency_minor_unit: 2 },
+          price_html: html,
+        }),
+      );
+
+    it("reads the displayed price, without calling a shop-wide discount a sale", () => {
+      expect(priced("1599", "1599", reduced).snapshot.offers[0]).toMatchObject({
+        priceCents: 1439,
+        compareAtCents: null,
+      });
+    });
+
+    it("keeps the old price of a product the shop reduced", () => {
+      expect(priced("1399", "1599", reduced).snapshot.offers[0]).toMatchObject({
+        priceCents: 1439,
+        compareAtCents: 1599,
+      });
+    });
+
+    it("reads thousands, and leaves a price range to the feed", () => {
+      expect(priced("1", "1", amount("1,249.50")).snapshot.offers[0]?.priceCents).toBe(124950);
+      const range = `${amount("2.35")} &ndash; ${amount("47.00")}`;
+      expect(priced("235", "235", range).snapshot.offers[0]?.priceCents).toBe(235);
+    });
+  });
+
   it("prices each pack of a variable product from its own variations", () => {
     const { snapshot } = normalise(
       "malta-elite-supps",
