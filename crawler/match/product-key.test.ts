@@ -220,14 +220,14 @@ describe("identifyProduct", () => {
   it("applies the aliases for names that shops write differently", () => {
     const leap = { brand: "Leap Nutrition", category: "creatine" as const };
     expect(keyOf("Leap Nutrition CreAhead 300g", { ...leap, packSize: grams(300) })).toBe(
-      "leap-nutrition-cre-ahead-300g",
+      "leap-nutrition-creahead-creatine-monohydrate-300g",
     );
     expect(
       keyOf("Leap Nutrition Cre Ahead 300g (Creatine)", { ...leap, packSize: grams(300) }),
-    ).toBe("leap-nutrition-cre-ahead-300g");
+    ).toBe("leap-nutrition-creahead-creatine-monohydrate-300g");
     expect(
       keyOf("Leap Nutrition Creahead CREATINE Monohydrate 1kg", { ...leap, packSize: grams(1000) }),
-    ).toBe("leap-nutrition-cre-ahead-1kg");
+    ).toBe("leap-nutrition-creahead-creatine-monohydrate-1kg");
   });
 
   it("reads the flavour out of a name that an alias stands for", () => {

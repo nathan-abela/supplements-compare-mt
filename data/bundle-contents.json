@@ -1057,7 +1057,7 @@
     { "offerId": null, "label": "Performance supplement", "quantity": 1, "choices": [
       { "productKey": "leap-nutrition-loaded-bcaa-4-1-1", "label": "Leap Nutrition Loaded BCAA 4:1:1" },
       { "productKey": "leap-nutrition-zingg-supreme-preworkout-300g", "label": "Leap Nutrition ZINGG Pre-Workout 300g" },
-      { "productKey": "leap-nutrition-cre-ahead-300g", "label": "Leap Nutrition CreAhead Creatine 300g" }
+      { "productKey": "leap-nutrition-creahead-creatine-monohydrate-300g", "label": "Leap Nutrition CreAhead Creatine 300g" }
     ] },
     { "offerId": "protein-malta:leap-nutrition-shaker-green-500ml", "label": "Leap Nutrition Shaker", "quantity": 1 }
   ],

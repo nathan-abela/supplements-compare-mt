@@ -290,9 +290,9 @@ export const NAME_ALIASES: Record<string, Record<string, string | FlavouredName>
     "vitamin d3 @unsized": "vitamin d3 2000iu",
   },
   "leap-nutrition": {
-    "cre ahead creatine": "cre ahead",
-    "cre ahead creatine monohydrate": "cre ahead",
-    "creahead creatine monohydrate": "cre ahead",
+    "cre ahead": "creahead creatine monohydrate",
+    "cre ahead creatine": "creahead creatine monohydrate",
+    "cre ahead creatine monohydrate": "creahead creatine monohydrate",
     "diet f protein": "diet f",
     "green shaker 500ml": { name: "shaker 500ml", flavour: "Green" },
     "pea protein isolate": "pea protein",
