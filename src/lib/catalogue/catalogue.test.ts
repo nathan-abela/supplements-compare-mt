@@ -111,6 +111,13 @@ describe("displayName", () => {
     );
   });
 
+  it("gives a capital to a word every shop writes without one, except small words", () => {
+    expect(displayName("creatine-monohydrate", ["ASL Creatine monohydrate 250g"])).toBe(
+      "Creatine Monohydrate",
+    );
+    expect(displayName("cream-of-rice", ["cream of rice 2kg"])).toBe("Cream of Rice");
+  });
+
   it("prefers a spelling in mixed case when two are as common", () => {
     const titles = ["100% WHEY PROTEIN (1kg)", "100% Whey protein 4Kg"];
     expect(displayName("whey-protein", titles)).toBe("Whey Protein");
@@ -126,6 +133,15 @@ describe("displayName", () => {
   it("joins no words that are not a figure", () => {
     expect(displayName("pre-workout-2", ["ABE Pre-Workout 2"])).toBe("Pre Workout 2");
     expect(displayName("vitamin-d3-k2", ["Vitamin D3, K2", "Vitamin D3 K2"])).toBe("Vitamin D3 K2");
+  });
+
+  it("keeps the dots of an abbreviation", () => {
+    expect(displayName("n-o-ko-pump", ["Polleo N.O.KO PUMP Pre-Workout, 500 g"])).toBe(
+      "N.O.KO PUMP",
+    );
+    expect(displayName("vitamin-e-400-i-u", ["Amix Vitamin E 400 I.U."])).toBe(
+      "Vitamin E 400 I.U.",
+    );
   });
 
   it("keeps the sign most titles write between two words, and a word's accents", () => {

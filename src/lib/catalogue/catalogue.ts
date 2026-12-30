@@ -111,6 +111,11 @@ function mostCommon<T>(values: (T | null)[]): T | null {
 /** Longer words in capitals are a shop shouting, not an abbreviation such as "BCAA". */
 const LONGEST_ABBREVIATION = 4;
 
+/** Words that stay in lower case inside a name, as in "Cream of Rice", and units, as in "60 caps". */
+const LOWER_CASE_WORDS = new Set(
+  "a and as at by de for from in of on or per the to with caps cps g kg mcg mg ml srv x".split(" "),
+);
+
 /** Orders spellings that are as common: "Whey" before "WHEY" before "whey". */
 function casingRank(word: string): number {
   if (word === word.toLowerCase()) return 2;
@@ -155,9 +160,16 @@ const JOINER = /^[.,:/-]$/;
 /** A sign that stands between two words of a name, as in "Rosemary & Garlic" and "Magnesium + B6". */
 const CONNECTOR = /^\s+([&+])\s+$/;
 
-/** Whether the two words can be one figure: digits on both sides of the gap, or a count before letters. */
+/** An abbreviation with a dot after each letter, without its last dot, as in "I.U" and "N.O.KO". */
+const DOTTED = /(?<![\p{L}\p{N}])(?:\p{L}\.)+\p{L}+/gu;
+
+/**
+ * Whether the two words can be one: digits on both sides of the gap, a count
+ * before letters, or a dot after a single letter.
+ */
 function canJoin(left: string, right: string, joiner: string): boolean {
   if (/\d$/.test(left) && /^\d/.test(right)) return true;
+  if (joiner === ".") return /^\p{L}$/u.test(left) && /^\p{L}/u.test(right);
   return joiner === "-" && /^\d+$/.test(left);
 }
 
@@ -213,16 +225,23 @@ function abbreviation(ways: Map<string, number> | undefined): string | undefined
 
 /**
  * Writes a name slug the way the shops write its words, ex. "abe-pre-workout"
- * becomes "ABE Pre Workout". A word no title here writes in mixed case gets a
- * capital letter, unless the other products write it in capitals. A long word
- * that is only ever written in capitals gets one too. Spellings that are as
- * common are settled by `casingRank`. A figure keeps the mark the titles
- * write inside it and the sign they write after it, ex. "bcaa-2-1-1" becomes
- * "BCAA 2:1:1" and "100-whey" becomes "100% Whey". Two words keep the "&" or
- * "+" most titles write between them, and a word keeps its accents.
+ * becomes "ABE Pre Workout".
+ * - Words written in mixed case in any title are capitalised, unless the
+ *   remaining titles consistently write them in capitals.
+ * - Words written in lower case in any title are also capitalised, except for
+ *   `LOWER_CASE_WORDS` after the first word.
+ * - Long words written only in capitals are treated as ordinary words rather
+ *   than abbreviations. Where spellings differ in casing, `casingRank` decides
+ *   which to use.
  *
- * @param elsewhere how the whole catalogue spells each word, which tells an
- *   abbreviation from a word when a product's own titles are all in capitals
+ * Figures keep the punctuation and signs used in the titles, ex. "bcaa-2-1-1"
+ * becomes "BCAA 2:1:1" and "100-whey" becomes "100% Whey". Words retain the
+ * "&" or "+" most titles place between them, accents are preserved, and
+ * abbreviations retain their dots, ex. "I.U.".
+ *
+ * @param elsewhere how the whole catalogue spells each word, helping
+ *   distinguish abbreviations from ordinary words when a product's own titles
+ *   write everything in capitals
  */
 export function displayName(
   nameSlug: string,
@@ -236,8 +255,10 @@ export function displayName(
   return words
     .map((word, index) => {
       const written = commonest(spellings.get(word)) ?? abbreviation(elsewhere.get(word));
+      const staysLower = index > 0 && LOWER_CASE_WORDS.has(word);
       const isShouted = written === written?.toUpperCase() && word.length > LONGEST_ABBREVIATION;
-      const plain = written && !isShouted ? written : capitalise(word);
+      const spelling = written && !isShouted ? written : word;
+      const plain = staysLower && written ? spelling : capitalise(spelling);
       const spelt = plain + (commonest(signs.get(word)) ?? "");
       const next = words[index + 1];
       if (next === undefined) return spelt;
@@ -247,7 +268,10 @@ export function displayName(
       const isKept = gap.length > 1 || (gap !== " " && canJoin(word, next, gap));
       return spelt + (isKept ? gap : " ");
     })
-    .join("");
+    .join("")
+    .replace(DOTTED, (short) =>
+      titles.some((title) => title.includes(`${short}.`)) ? `${short}.` : short,
+    );
 }
 
 function nameSlug(offer: Offer, key: string): string | null {
