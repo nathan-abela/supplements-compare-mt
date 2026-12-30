@@ -65,12 +65,12 @@ export function ListToolbar({
   children,
 }: ListToolbarProps): React.ReactNode {
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-3 py-4 max-md:contents">
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 py-4 max-md:contents">
       <div className="flex flex-wrap items-baseline gap-x-3 max-md:pt-4 max-md:pb-3">
         <h1 className="type-heading">{title}</h1>
         <p className="type-meta text-muted-foreground">{summary}</p>
       </div>
-      <div className="flex flex-wrap items-center gap-3 max-md:contents md:ml-auto">
+      <div className="flex flex-wrap items-center gap-3 max-md:contents">
         <div className="contents max-md:hidden">{children}</div>
         {family && (
           <AmountControl family={family} presets={presets} amount={amount} onAmount={onAmount} />
