@@ -1,5 +1,7 @@
 import { formatEuro } from "../src/lib/money.ts";
+import { formatPackSize } from "../src/lib/products/amount.ts";
 import { flavourOptions, inFlavours } from "../src/lib/products/flavour-prices.ts";
+import { cheaperSize, sizeRows } from "../src/lib/products/product-page.ts";
 import {
   catalogue,
   expect,
@@ -27,6 +29,15 @@ const tub = productWithMost(({ category, packSize, shops, flavours }) =>
     ? new Set(shops.map((shop) => shop.flavours?.length)).size * 100 + shops.length
     : 0,
 );
+
+/** A 1kg tub that also comes as one of 500g, for less. */
+const pairOfSizes = catalogue.products
+  .filter(({ packSize }) => packSize?.family === "weight" && packSize.amount === 1000)
+  .map((large) => ({
+    large,
+    small: cheaperSize(sizeRows(catalogue.products, large, 500), large.key)?.product,
+  }))
+  .find(({ small }) => small?.packSize?.amount === 500)!;
 
 for (const [group, category] of Object.entries(FILTER_GROUPS)) {
   test(`${group} narrows the list and can be taken off again`, async ({ page }) => {
@@ -144,6 +155,21 @@ test("an amount picked on a product page changes what it costs", async ({ page }
     .then(() => price.innerText());
   await amounts.last().click();
   await expect(price).not.toHaveText(first);
+});
+
+test("an amount another size reaches for less opens that size", async ({ page }) => {
+  const { large } = pairOfSizes;
+  const small = pairOfSizes.small!;
+  await open(page, `./p/${large.key}`);
+  const amount = page
+    .getByRole("group", { name: "Amount" })
+    .getByRole("button", { name: formatPackSize(small.packSize!), exact: true });
+  await amount.click();
+  await expect(page).toHaveURL(new RegExp(`/p/${small.key}\\?`));
+  await expect(page.locator("main .type-verdict")).toHaveText(
+    formatEuro(small.shops[0].priceCents),
+  );
+  await expect(amount, "the control keeps the keyboard's place").toBeFocused();
 });
 
 test("picking an amount or a flavour on a product page keeps the scroll position", async ({

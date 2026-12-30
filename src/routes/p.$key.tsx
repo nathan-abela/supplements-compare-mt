@@ -203,13 +203,20 @@ function ProductView({
     return bundlesWith(priceBundles(catalogue), new Set([product.key, ...keys]));
   }, [catalogue, product]);
   const isWide = useMediaQuery("(min-width: 137.5rem)");
-  const update = (changes: Partial<ProductSearch>): void => {
+  const update = (changes: Partial<ProductSearch>, key = product.key): void => {
     void navigate({
+      params: { key },
       search: (previous) => ({ ...previous, ...changes }),
       state: true,
       replace: true,
       resetScroll: false,
     });
+  };
+  /** Opens the size that reaches the amount for the least money, ex. the 500g tub for 500g. */
+  const pickAmount = (next: number): void => {
+    const rows = sizeRows(catalogue.products, product, next, flavour);
+    const size = cheaperSize(rows, product.key)?.product;
+    update({ amount: amountValue(next, family) }, size?.key);
   };
 
   return (
@@ -217,7 +224,7 @@ function ProductView({
       <BackLink product={product} />
       <div className="mt-2 grid gap-x-14 gap-y-10 min-[1400px]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] ultra:grid-cols-2 wide:grid-cols-[minmax(0,10fr)_minmax(0,11fr)_minmax(0,11fr)]">
         <ProductSummary
-          key={product.key}
+          key={`${product.brand} ${product.name}`}
           product={priced}
           flavours={flavours}
           pictures={pictures}
@@ -225,7 +232,7 @@ function ProductView({
           cheaper={cheaperSize(sizes, product.key)}
           presets={presets}
           amount={amount}
-          onAmount={(next) => update({ amount: amountValue(next, family) })}
+          onAmount={pickAmount}
           onFlavour={(next) => update({ flavour: next === null ? undefined : slugify(next) })}
         />
         <div className="flex flex-col gap-10 wide:contents">
