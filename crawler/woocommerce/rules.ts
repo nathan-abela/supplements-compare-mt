@@ -44,10 +44,19 @@ const ELITE_PATHS: [pattern: RegExp, rule: Rule][] = [
   [/^christmas-gifts$/, ["bars-snacks", "other"]],
 ];
 
-/** The shop files its gift vouchers under "Bundles". */
+/** Names more than one product, ex. "Critical Whey 2kg + Cream of Rice 2kg". A free gift does not count. */
+const ELITE_BUNDLE_TITLE = /\bbundles?\b|\bstack\b|\(x\s?\d\)|\s\+\s(?!free\b)/i;
+
+/**
+ * The shop files its gift vouchers under "Bundles". Its seasonal label, ex.
+ * "December Offers & Bundles", holds reduced single tubs as well, so there the
+ * title decides.
+ */
 function classifyElite(labels: WooLabels): Classification {
   if (/gift voucher/i.test(labels.title)) return SKIP;
   if (labels.names.includes("bundles")) return BUNDLE;
+  const isInOffers = labels.names.some((name) => /\boffers & bundles$/.test(name));
+  if (isInOffers && ELITE_BUNDLE_TITLE.test(labels.title)) return BUNDLE;
   return toClassification(firstMatch(labels.paths, ELITE_PATHS));
 }
 

@@ -226,6 +226,7 @@ describe("titles from the first crawl", () => {
     ["Big Protein Flapjack (100g) x12", ["weight", 1200]],
     ["Angel Dust Pre-Workout (270 g)", ["weight", 270]],
     ["7Nutrition 5-HTP 120 vege caps", ["count", 120]],
+    ["BioCare Magnesium Taurate 60 Vegetable Capsules", ["count", 60]],
     ["HealthAid 5-HTP 50mg Prolonged Release Tablets 60s", ["count", 60]],
     ["WeightWorld Vitamin K2 MK-7 Tablets 200µg 365 Tabs", ["count", 365]],
     ["Warrior Crunch Protein Bar 64g X 12", ["bars", 12]],

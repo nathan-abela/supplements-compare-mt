@@ -52,7 +52,7 @@ const SIZES = [
     String.raw`(?<![\d.,])${NUMBER}\s*(?:kgs?|g|gr|gms?|grams?|ml|l|lt|ltr|litres?|lbs?|oz)\b`,
     "g",
   ),
-  /\b\d+\s*(?:veg(?:e|an|gie)?\s*)?(?:v?caps?|capsules?|tabs?|tablets?|tbl|soft\s?gels?|gels|gummies|chewables?|lozenges|sachets?|sticks?|pcs|pieces|bars?|shots?|cans?|bottles?|ampoules?|pack)\b/g,
+  /\b\d+\s*(?:veg(?:e|an|gie|etable)?\s*)?(?:v?caps?|capsules?|tabs?|tablets?|tbl|soft\s?gels?|gels|gummies|chewables?|lozenges|sachets?|sticks?|pcs|pieces|bars?|shots?|cans?|bottles?|ampoules?|pack)\b/g,
   BARE_COUNT,
 ];
 /** Units that follow a number, for closing the gap in "500 ml". */
@@ -84,6 +84,7 @@ function toWords(title: string, hasPackSize: boolean): string[] {
     .toLowerCase()
     .normalize("NFD")
     .replace(/\p{M}|['’‘`]/gu, "")
+    .replace(/[µμ]g\b/g, "mcg")
     .replace(SIZE_OPTIONS, " ")
     .replace(PRICE, " ")
     .replace(FREE_GIFT, " ")

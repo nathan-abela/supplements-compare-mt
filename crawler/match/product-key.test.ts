@@ -265,6 +265,16 @@ describe("identifyProduct", () => {
       ],
       ["QNT Skinny Lipitek 90 Caps", "QNT Easy Body Lipitek 90 Caps", pills("QNT")],
       [
+        "QNT Skinny Waterless (Anti-Water Retention)90 caps",
+        "Easy Body Skinny Waterless 90 Capsules (QNT)",
+        pills("QNT"),
+      ],
+      [
+        "WeightWorld Vitamin K2 Tablets 200µg 90 Tabs",
+        "WeightWorld Vitamin K2 Tablets 200mcg 90 Tabs",
+        pills("WeightWorld"),
+      ],
+      [
         "QNT Metapure Mass Vanilla 1815g",
         "QNT Metapure Whey Isolate Gainer – 1815g",
         { brand: "QNT", packSize: grams(1815) },

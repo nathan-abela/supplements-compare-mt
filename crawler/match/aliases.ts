@@ -401,6 +401,7 @@ export const NAME_ALIASES: Record<string, Record<string, string | FlavouredName>
     "carnitine drink": "l carnitine drink",
     "cla 90 gel": "cla",
     "easy body lipitek": "skinny lipitek",
+    "easy body skinny waterless qnt": "water less anti water retention",
     "iso whey metapure protein water drink": "iso whey metapure",
     "l carnitine 2000": "l carnitine drink",
     "life protein shake tetra": "life protein shake",

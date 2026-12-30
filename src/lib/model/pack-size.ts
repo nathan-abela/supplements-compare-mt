@@ -91,7 +91,7 @@ const COUNT_NOUN =
   "(capsules?|caps?|v-?caps?|tablets?|tabs?|tbl|soft\\s?gels?|gel\\s?caps?|gummies|gummy|chewables?|chews|lozenges?|pills?)";
 /** A count, also when written as a multiplier, ex. "x90 caps". In "3 x 60 caps" the 3 stays a multiplier. */
 const COUNT = new RegExp(
-  `(?<![\\w.-])(?:(?<!\\d\\s?)x\\s?)?(\\d+)\\s*(?:(?:veg(?:e|gie|an|etarian)?\\.?|chewing|chewable)\\s*)?${COUNT_NOUN}${END}`,
+  `(?<![\\w.-])(?:(?<!\\d\\s?)x\\s?)?(\\d+)\\s*(?:(?:veg(?:e|gie|an|etarian|etable)?\\.?|chewing|chewable)\\s*)?${COUNT_NOUN}${END}`,
   "g",
 );
 /** The count written after the noun, ex. "Tablets 60s". */

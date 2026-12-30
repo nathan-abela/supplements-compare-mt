@@ -185,6 +185,21 @@ describe("normaliseWoo", () => {
     expect(snapshot.bundles).toMatchObject([{ id: "malta-elite-supps:offer", priceCents: 1999 }]);
   });
 
+  it("tells the stacks from the single tubs in the shop's seasonal offers", () => {
+    const offers = [CREATINE, category("December Offers &amp; Bundles", "december-offers")];
+    const { snapshot } = normalise(
+      "malta-elite-supps",
+      item({ slug: "stack", name: "Winter Arc: Whey 2KG + Creatine 500g", categories: offers }),
+      item({ slug: "two", name: "January Offer: Creatine 500g (X2)", categories: offers }),
+      item({ slug: "tub", name: "Creatine 500g + FREE Shaker", categories: offers }),
+    );
+    expect(snapshot.bundles.map((bundle) => bundle.id)).toEqual([
+      "malta-elite-supps:stack",
+      "malta-elite-supps:two",
+    ]);
+    expect(snapshot.offers.map((offer) => offer.id)).toEqual(["malta-elite-supps:tub"]);
+  });
+
   it("files kombucha under drinks, though the shop calls it health", () => {
     const kombucha = item({
       name: "YAYA Organic Kombucha Mate 330ml",
