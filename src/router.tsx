@@ -32,5 +32,7 @@ declare module "@tanstack/react-router" {
     fromList?: boolean;
     /** Set when a search starts on another page, so the list's search box takes the cursor. */
     focusSearch?: boolean;
+    /** The visitor chose this category for the search in the URL, so the list stays in it. */
+    isCategoryPicked?: boolean;
   }
 }

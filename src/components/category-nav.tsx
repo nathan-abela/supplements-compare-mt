@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { createLink } from "@tanstack/react-router";
 import { cn } from "cn";
 
 import {
@@ -38,33 +38,33 @@ interface CategorySidebarProps extends CategoryNavProps {
 }
 
 /**
- * The router marks a link as the current page when its search is part of the
- * URL's, which the default category's always is. Asking for an exact match
- * leaves the mark to `isCurrent`.
+ * The router marks a link as the current page when its address is, which a
+ * search can be shown in another category than. This one goes by `isCurrent`.
  */
-const ONLY_THIS_PAGE = { exact: true };
+const NavLink = createLink(
+  ({ isCurrent, ...props }: { isCurrent: boolean } & React.ComponentProps<"a">) => (
+    <a {...props} aria-current={isCurrent ? "page" : undefined} />
+  ),
+);
 
 function CategoryLink({
   id,
-  isCurrent,
   ...props
 }: { id: NavId; isCurrent: boolean } & React.ComponentProps<"a">): React.ReactNode {
-  const marked = { ...props, "aria-current": isCurrent ? ("page" as const) : undefined };
   if (id === BUNDLES) {
     return (
-      <Link
-        {...marked}
+      <NavLink
+        {...props}
         to="/b"
-        activeOptions={ONLY_THIS_PAGE}
         search={(previous) => BundlesCarriedSearchSchema.parse(previous)}
       />
     );
   }
   return (
-    <Link
-      {...marked}
+    <NavLink
+      {...props}
       to="/"
-      activeOptions={ONLY_THIS_PAGE}
+      state={{ isCategoryPicked: true }}
       search={(previous) => ({ cat: id, ...CarriedSearchSchema.parse(previous) })}
     />
   );

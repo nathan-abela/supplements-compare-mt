@@ -70,6 +70,7 @@ import { FIRST_ROWS, listRows, productsByLink, rowKey } from "#/lib/products/pro
 import type { Sort } from "#/lib/products/product-list";
 import { shopByUrl } from "#/lib/model/shops";
 import { pageMeta } from "#/lib/site";
+import { searchCategory } from "#/lib/search/search-category";
 import { mainCategory, searchProducts } from "#/lib/search/text-search";
 import { FONT_PRELOAD } from "#/font-preload";
 import { loadCatalogue } from "#/load-catalogue";
@@ -277,7 +278,17 @@ function ListPage(): React.ReactNode {
   const catalogue = Route.useLoaderData();
   const { products, checkedAt } = catalogue;
   const search = Route.useSearch();
-  const { cat, q, type, form, shop, brand, size, cost, stock, sale } = search;
+  const { q, type, form, shop, brand, size, cost, stock, sale } = search;
+  const isCategoryPicked = useRouterState({
+    select: (state) => state.location.state.isCategoryPicked,
+  });
+  const linked = useMemo(() => (q ? productsByLink(catalogue, q) : null), [catalogue, q]);
+  /** What the search finds in every category. Null without one, and for a link. */
+  const result = useMemo(
+    () => (q && !linked ? searchProducts(products, q) : null),
+    [products, linked, q],
+  );
+  const cat = result && !isCategoryPicked ? searchCategory(search, result.products) : search.cat;
   const navigate = Route.useNavigate();
   // Here too, for a catalogue that arrives before React has drawn `ListPending`.
   useTapBeforeReact();
@@ -298,7 +309,6 @@ function ListPage(): React.ReactNode {
     () => new Set(productsIn(products, FAVOURITES, favourites).map(rowKey)),
     [products, favourites],
   );
-  const linked = useMemo(() => (q ? productsByLink(catalogue, q) : null), [catalogue, q]);
   const inCategory = useMemo(
     () => linked ?? productsIn(products, cat, favourites),
     [linked, products, cat, favourites],
@@ -316,11 +326,6 @@ function ListPage(): React.ReactNode {
   const sort = resolveSort(search.sort, family);
   const view = isPhone ? "list" : (search.view ?? "list");
 
-  /** What the search finds in every category. Null without one, and for a link. */
-  const result = useMemo(
-    () => (q && !linked ? searchProducts(products, q) : null),
-    [products, linked, q],
-  );
   const searched = useMemo(() => {
     return result ? productsIn(result.products, cat, favourites) : inCategory;
   }, [inCategory, result, cat, favourites]);
@@ -363,9 +368,20 @@ function ListPage(): React.ReactNode {
     [filters, family, amount, inCategory],
   );
 
-  const update = useUpdateSearch();
+  /** Changes the list that is shown, which settles on its category from then on. */
+  const update = (changes: Partial<ListSearch>): void => {
+    void navigate({
+      search: (previous) => ({ ...previous, cat, ...changes }),
+      state: { isCategoryPicked: true },
+      replace: true,
+    });
+  };
+  const searchFor = useUpdateSearch();
   const searchIn = (id: ListSearch["cat"]): void => {
-    void navigate({ search: { cat: id, q, view: search.view } });
+    void navigate({
+      search: { cat: id, q, view: search.view },
+      state: { isCategoryPicked: true },
+    });
   };
   const setFilters = (next: ListFilters): void => update(filtersToSearch(next));
   const clearFilters = (): void => setFilters(NO_FILTERS);
@@ -409,7 +425,7 @@ function ListPage(): React.ReactNode {
           takesFocus={takesFocus || handoff === "search"}
           onChange={(text, isPasted) => {
             setIsTypingLink(!isPasted);
-            update({ q: text.trim() || undefined });
+            searchFor({ q: text.trim() || undefined });
           }}
           onSubmit={() => setIsTypingLink(false)}
         />

@@ -1,3 +1,5 @@
+import type { Locator } from "@playwright/test";
+
 import { formatEuro } from "../src/lib/money.ts";
 import { formatPackSize } from "../src/lib/products/amount.ts";
 import { flavourOptions, inFlavours } from "../src/lib/products/flavour-prices.ts";
@@ -238,6 +240,40 @@ test("a search stays when the category changes and says where else it matches", 
   await expect(page).toHaveURL(/q=creatine/);
   await expect(page.getByRole("searchbox").first()).toHaveValue("creatine");
   expect(await productCount(page)).toBeGreaterThan(0);
+});
+
+test("a search on the front page opens the category its results are in", async ({ page }) => {
+  await open(page, "./");
+  const box = page.getByRole("searchbox").first();
+  const title = page.getByRole("heading", { level: 1 });
+  await box.pressSequentially("Creatine Monohydrate");
+  await expect(title).toHaveText("Creatine");
+  expect(await productCount(page)).toBeGreaterThan(0);
+  const entry = (name: RegExp): Locator =>
+    page.getByRole("link", { name }).filter({ visible: true }).first();
+  await expect(entry(/^Creatine/)).toHaveAttribute("aria-current", "page");
+  await expect(entry(/^Protein/)).not.toHaveAttribute("aria-current");
+  await page.reload();
+  await expect(title).toHaveText("Creatine");
+
+  await box.fill("");
+  await expect(title).toHaveText("Protein");
+  expect(await productCount(page)).toBeGreaterThan(0);
+});
+
+test("a category picked during a search stays", async ({ page }) => {
+  await open(page, "./");
+  await page.getByRole("searchbox").first().fill("creatine");
+  const title = page.getByRole("heading", { level: 1 });
+  await expect(title).toHaveText("Creatine");
+  await page
+    .getByRole("link", { name: /^Protein/ })
+    .first()
+    .click();
+  await expect(title).toHaveText("Protein");
+  await expect(page.getByText("No products match")).toBeVisible();
+  await page.getByRole("button", { name: /in Creatine/ }).click();
+  await expect(title).toHaveText("Creatine");
 });
 
 test("the bundles list filters and opens a bundle", async ({ page }) => {
