@@ -90,8 +90,8 @@ function BundlesPending(): React.ReactNode {
         </div>
         <div className="h-9 border-b max-md:hidden" />
         {Array.from({ length: FIRST_ROWS }, (_, index) => (
-          <div key={index} className="flex h-16.25 items-center gap-3 border-b">
-            <Skeleton className="size-12 rounded-lg" />
+          <div key={index} className="flex h-18.25 items-center gap-3 border-b">
+            <Skeleton className="size-14 rounded-lg" />
             <div className="flex flex-1 flex-col gap-2">
               <Skeleton className="h-4 w-64 max-w-full" />
               <Skeleton className="h-3 w-40" />

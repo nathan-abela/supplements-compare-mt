@@ -5,11 +5,15 @@ import { BundlePicture, posterOf } from "#/components/bundles/bundle-parts";
 import { PictureZoom } from "#/components/picture-zoom";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
+import { useMediaQuery } from "#/hooks/use-media-query";
 import { contentsNote } from "#/lib/bundles/bundles";
 import type { PricedBundle } from "#/lib/bundles/bundles";
 import { formatDate } from "#/lib/dates";
 import { formatEuro } from "#/lib/money";
 import { shopById } from "#/lib/model/shops";
+
+/** The side of the picture, in CSS pixels: the panel's whole width where it stands beside the receipt. */
+const POSTER_SIZE = { pinned: 312, stacked: 144 };
 
 interface SavingPanelProps {
   priced: PricedBundle;
@@ -25,13 +29,15 @@ export function SavingPanel({ priced, checkedAt }: SavingPanelProps): React.Reac
   const saves = isCompared && savingCents > 0;
   const unpriced = lines.filter((line) => line.singleCents === null);
   const { anywhereCents } = priced;
+  const isPinned = useMediaQuery("(min-width: 68.75rem)");
+  const side = POSTER_SIZE[isPinned ? "pinned" : "stacked"];
   const gapCents = anywhereCents === null ? 0 : anywhereCents - bundle.priceCents;
 
   return (
     <aside aria-label="Saving" className="flex flex-col gap-4 rounded-xl bg-muted p-6 max-md:p-4">
       <div className="flex flex-wrap items-center gap-4">
-        <PictureZoom picture={posterOf(bundle)} shownAt={104} className="rounded-lg">
-          <BundlePicture bundle={bundle} size={104} />
+        <PictureZoom picture={posterOf(bundle)} shownAt={side} className="rounded-lg">
+          <BundlePicture bundle={bundle} size={side} />
         </PictureZoom>
         <div className="min-w-0">
           <p className="type-meta text-muted-foreground">

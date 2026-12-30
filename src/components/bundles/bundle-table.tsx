@@ -30,6 +30,9 @@ const LISTED_ITEMS = 4;
 /** An item, its single price and the shop that asks less. */
 const CONTENTS_LINE = "grid grid-cols-[minmax(0,18rem)_4.5rem_11rem] gap-x-3";
 
+/** The side of a bundle's picture, in CSS pixels. */
+const PICTURE_SIZE = 56;
+
 interface BundleTableProps {
   /** In the order to show them. */
   bundles: PricedBundle[];
@@ -135,7 +138,7 @@ export function BundleTable({
             const { bundle, lines, singlesCents } = priced;
             const shop = shopById(bundle.shop).name;
             const note = contentsNote(lines);
-            const thumb = <BundlePicture bundle={bundle} size={48} />;
+            const thumb = <BundlePicture bundle={bundle} size={PICTURE_SIZE} />;
             const poster = posterOf(bundle);
             return (
               <TableRow key={bundle.id} className="relative hover:bg-accent active:bg-accent">
@@ -144,7 +147,7 @@ export function BundleTable({
                     {canHover && hasPreview(poster) ? (
                       <PicturePreviewTrigger
                         picture={poster}
-                        shownAt={48}
+                        shownAt={PICTURE_SIZE}
                         render={
                           <BundleLink bundle={bundle} fromList={fromList} {...PREVIEW_LINK} />
                         }

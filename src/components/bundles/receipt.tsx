@@ -36,7 +36,7 @@ const LINK =
 const WIDE_RECEIPT_ONLY = "@max-2xl:hidden";
 
 /** The side of an item's picture, in CSS pixels. */
-const ITEM_PICTURE = 40;
+const ITEM_PICTURE = 56;
 
 function euro(cents: number | null): string {
   return cents === null ? "-" : formatEuro(cents);

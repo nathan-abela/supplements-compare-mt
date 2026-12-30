@@ -65,11 +65,11 @@ function BundlePending(): React.ReactNode {
             <Skeleton className="h-4 w-56" />
           </div>
           <div className={LAYOUT}>
-            <Skeleton className="h-102 rounded-xl pinned:order-last" />
+            <Skeleton className="h-88 rounded-xl pinned:order-last pinned:h-160" />
             <div className="flex flex-col gap-3">
               <Skeleton className="h-9" />
-              <Skeleton className="h-14" />
-              <Skeleton className="h-14" />
+              <Skeleton className="h-20" />
+              <Skeleton className="h-20" />
             </div>
           </div>
         </div>
