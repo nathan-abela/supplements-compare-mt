@@ -115,6 +115,12 @@ describe("resolveAmount", () => {
     expect(resolveAmount(250, "weight", [1000, 2000])).toBe(1000);
     expect(resolveAmount(undefined, "weight", [2000])).toBe(2000);
   });
+
+  it("raises an amount below the smallest on offer to that one", () => {
+    expect(resolveAmount(250, "weight", [500, 1000, 2000])).toBe(500);
+    expect(resolveAmount(30, "count", [90, 120, 180, 240])).toBe(90);
+    expect(resolveAmount(12, "weight", [500, 1000, 2000])).toBe(1000);
+  });
 });
 
 describe("filters in the URL", () => {

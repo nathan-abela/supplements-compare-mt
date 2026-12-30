@@ -154,7 +154,8 @@ export function sortValue(sort: Sort, family: UnitFamily | null): ListSearch["so
 /**
  * The amount prices are worked out for: the one in the URL when it is on
  * offer, or the family's default, or the smallest on offer when the default is
- * not.
+ * not. A preset below the smallest on offer, ex. 250g for a 500g tub, becomes
+ * that smallest one, since both cost the same one pack.
  *
  * @param offered The amounts to pick from. The family's presets when left out.
  */
@@ -163,8 +164,9 @@ export function resolveAmount(
   family: UnitFamily,
   offered: readonly number[] = AMOUNT_PRESETS[family].presets,
 ): number {
+  const { presets, default: fallback } = AMOUNT_PRESETS[family];
   if (value !== undefined && offered.includes(value)) return value;
-  const fallback = AMOUNT_PRESETS[family].default;
+  if (value !== undefined && presets.includes(value) && value < offered[0]) return offered[0];
   return offered.includes(fallback) ? fallback : offered[0];
 }
 
