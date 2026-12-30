@@ -42,6 +42,9 @@ describe("searching the way people type", () => {
     ["beta-alanine", "beta alanine"],
     ["lion's mane", "lions mane"],
     ["creatine 500 g", "creatine 500g"],
+    ["my protein", "myprotein"],
+    ["my protein impact whey 1kg", "myprotein impact whey 1kg"],
+    ["biotech usa", "biotechusa"],
   ])("finds the same for %s and %s", (one, other) => {
     expect(keysOf(search(one)).length).toBeGreaterThan(0);
     expect(keysOf(search(one))).toEqual(keysOf(search(other)));

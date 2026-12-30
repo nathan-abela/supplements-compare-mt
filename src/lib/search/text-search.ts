@@ -255,11 +255,20 @@ export interface SearchResult {
 /** The share of a query's words a product needs to count as close. */
 const CLOSE = 0.6;
 
+/** A query with each two neighbouring words as one in turn, so "my protein" finds MyProtein. */
+function joinedQueries(query: SearchQuery): SearchQuery[] {
+  return query.words.slice(1).map((word, index) => ({
+    ...query,
+    words: query.words.toSpliced(index, 2, query.words[index] + word),
+  }));
+}
+
 /**
- * The products that have every word of a search. When there are none, a last
- * word of one or two letters is taken as not typed out yet and left out. Then a
- * typing slip is let through, and then the products with the most of the words
- * are taken, as long as they have more than half.
+ * The products that have every word of a search. When there are none, two words
+ * are tried as one, and then a last word of one or two letters is taken as not
+ * typed out yet and left out. Then a typing slip is let through, and then the
+ * products with the most of the words are taken, as long as they have more than
+ * half.
  */
 export function searchProducts(products: Product[], text: string): SearchResult {
   const query = parseQuery(text);
@@ -269,6 +278,10 @@ export function searchProducts(products: Product[], text: string): SearchResult 
       .map((product) => inSearchedFlavours(product, wanted, false));
   const exact = matches(query);
   if (exact.length > 0) return { products: exact, isExact: true };
+  for (const joined of joinedQueries(query)) {
+    const written = matches(joined);
+    if (written.length > 0) return { products: written, isExact: true };
+  }
   if (query.words.length > 1 && (query.words.at(-1) ?? "").length <= 2) {
     const typedOut = matches({ ...query, words: query.words.slice(0, -1) });
     if (typedOut.length > 0) return { products: typedOut, isExact: true };
